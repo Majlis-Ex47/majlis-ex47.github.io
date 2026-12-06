@@ -146,10 +146,11 @@ $('sndBtn').onclick=()=>{save.sound=!save.sound;if(!save.sound){save.snd.off++;c
 const _renderSet=renderSet;renderSet=function(){_renderSet();const vi=$('optToggles').querySelector('input[type=range]');if(vi)vi.addEventListener('change',()=>{save.snd.vol++;persist()})};
 
 /* --- rules: BalotCom vs game-only, and the disputed-rules table --- */
-const DISPUTED=[['تعادل الأبناط في الدور المدبّل','اللي قال دبل خسران'],['الأشكل','للي على يسار الموزّع وللموزّع بس، والإكة ما تتشكّل'],['الإكة المكشوفة والصن','إذا انشرت حكم ما تقلب صن، والموزّع في الجولة الثانية يقول «حكم ثاني» أول'],['المشاريع في الدبل','ما تنحسب، الحساب بالأبناط بس، والبلوت ينحسب'],['مية السرد ومية الأربع صور','مية السرد أكبر'],['تساوي المشروعين','الأسبق بالإعلان ياخذه'],['المشتري تعادل مع خصمه','المشتري خسران والخصم ياخذ الدور كامل']];
+const DISPUTED=[['تعادل الأبناط في الدور المدبّل','اللي قال دبل خسران'],['الأشكل','في الجولة الأولى والثانية، للي على يسار الموزّع وللموزّع بس، والإكة ما تتشكّل'],['الإكة المكشوفة والصن','إذا انشرت حكم ما تقلب صن، والموزّع في الجولة الثانية يقول «حكم ثاني» أول'],['المشاريع في الدبل','ما تنحسب، الحساب بالأبناط بس، والبلوت ينحسب'],['مية السرد ومية الأربع صور','مية السرد أكبر'],['تساوي المشروعين','الأسبق بالإعلان ياخذه'],['المشتري تعادل مع خصمه','المشتري خسران والخصم ياخذ الدور كامل']];
 const GAMEONLY=[['كشف المشروع ٥ ثواني في اللفة الثانية','عشان تقدر تقيّد على شي واضح. في المجالس ما فيه كشف'],['البطولة لفة وحدة لكل مرحلة','والتعادل يفصل بالأبناط مع المشاريع'],['التهويش بالمشاريع والقيد عليه','تقدر تطفيه من التخصيص'],['اللعب الحر وقيد المخالفات','تقدر تلعب أي ورقة والخصم يقيّد. إذا طفيته اللعبة تمنعك من الغلط'],['وقت الدور ٢٥ ثانية','إذا خلص تنلعب ورقة عنك'],['سوا','إذا قلتها غلط ينقيّد عليك']];
+const TAHREEB=[['التهريب باللون (عكسي)','إذا رميت ♥ هاص يعني تبي خويك يلعب لك ♦ ديمن، وإذا رميت ♦ تبي ♥. وإذا رميت ♠ سبيت تبي ♣ شيريا، وإذا رميت ♣ تبي ♠'],['حجم الورقة','ورقة كبيرة (إكة أو عشرة) تعني «أنا قوي في هالنوع، العب لي منه». ورقة صغيرة (٧ أو ٨) تعني «أتخلص منها، أنا ضعيف في هالنوع لا تلعبه»'],['أشكل في الجولة الأولى','إذا خويك قال أشكل، العب له نفس لون ورقة الأرض بس الشكل الثاني: الأرض ♥ ← ♦، ♦ ← ♥، ♠ ← ♣، ♣ ← ♠'],['أشكل في الجولة الثانية','تنعكس القاعدة: العب له عكس لون ورقة الأرض. الأرض حمراء (♥ أو ♦) ← سوداء (♠ أو ♣)، والأرض سوداء ← حمراء']];
 function rulesHTML(){const tr=a=>a.map(([x,y])=>`<tr><td>${x}</td><td>${y}</td></tr>`).join('');
-  return `<h4>قواعد BalotCom المعتمدة</h4><p class="nt">الشرا والدبل والحساب في «قوانين اللعبة» تحت الصفحة الرئيسية، وكلها على قواعد BalotCom.</p><h4>وش اعتمدنا في الحالات المختلف عليها</h4><table class="rtbl">${tr(DISPUTED)}</table><h4>مزايا خاصة باللعبة <span class="game-only">مب من المجالس</span></h4><table class="rtbl">${tr(GAMEONLY)}</table>`}
+  return `<h4>قواعد BalotCom المعتمدة</h4><p class="nt">الشرا والدبل والحساب في «قوانين اللعبة» تحت الصفحة الرئيسية، وكلها على قواعد BalotCom.</p><h4>وش اعتمدنا في الحالات المختلف عليها</h4><table class="rtbl">${tr(DISPUTED)}</table><h4>مزايا خاصة باللعبة <span class="game-only">مب من المجالس</span></h4><table class="rtbl">${tr(GAMEONLY)}</table><h4>التهريب والأشكل <span class="game-only">البوتات تلعب فيها</span></h4><p class="nt">أعراف بين الخويين: ترمي ورقة تقول لخويك وش يلعب لك.</p><table class="rtbl">${tr(TAHREEB)}</table>`}
 function openRules(){overlay('<h2>القوانين</h2>'+rulesHTML()+'<div class="btns"><button id="rlX">تمام</button></div>');$('rlX').onclick=closeOv}
 (()=>{const d=document.querySelector('details.rules');if(d){const x=document.createElement('div');x.innerHTML=rulesHTML();d.appendChild(x)}
   const lb=$('labBack');if(lb){const b=document.createElement('button');b.className='ghost';b.textContent='القوانين';b.onclick=openRules;lb.parentNode.insertBefore(b,lb)}})();
@@ -219,6 +220,79 @@ syncPlay=function(){if(!P.db||!P.uid||devOn())return;const i=lvInfo(save.xp);con
 /* --- developer mode: run the scoring tests --- */
 const _renderDev=renderDev;renderDev=function(){_renderDev();if(!P.owner||!save.dev.on)return;const b=$('devBox');const d=document.createElement('div');d.className='tg';const s=document.createElement('span');s.textContent='اختبارات الحساب ('+TESTS.length+' حالة)'+(save.st.calcMismatch?' · فروقات في اللعب: '+save.st.calcMismatch:'');
   const x=document.createElement('button');x.textContent='شغّل';x.onclick=()=>{const r=runTests();overlay('<h2>اختبارات الحساب</h2><div id="tr"></div><div class="btns"><button id="trX">تمام</button></div>');r.forEach(t=>{const p=document.createElement('p');p.textContent=(t.ok?'✓ ':'✗ ')+t.n+(t.ok?'':' — المتوقع '+t.exp.join('/')+' والناتج '+t.got.join('/'));$('tr').appendChild(p)});$('trX').onclick=closeOv};d.append(s,x);b.appendChild(d)};
+
+/* ---------- v3: signalling (تهريب) and ashkal conventions ---------- */
+SN[0]='سبيت';SN[2]='شيريا';
+const SIS=[2,3,0,1];
+const HIGH=c=>c.r==='A'||c.r==='10',LOW=c=>c.r==='7'||c.r==='8';
+function wantedSuits(p){const pa=(p+2)%4,out=[],avoid=new Set();
+  if(G.ashkal&&G.buyer===pa&&G.ashkalSuit!=null){const e=G.ashkalSuit;if(G.ashkalRound===2)[0,1,2,3].filter(s=>RED[s]!==RED[e]).forEach(s=>out.push(s));else out.push(SIS[e])}
+  for(const g of (G.sig&&G.sig[pa])||[]){if(g.avoid!=null)avoid.add(g.avoid);if(!out.includes(g.s)&&!avoid.has(g.s))out.push(g.s)}
+  return{want:out.filter(s=>!(G.mode==='hokm'&&s===G.trump)),avoid}}
+const _midAdd=midAdd;midAdd=function(p,c,center){_midAdd(p,c,center);if(center||!G||!G.trick||G.trick.length<2||!G.sig)return;
+  const lead=G.trick[0].c.s;if(c.s===lead||isT(c,G))return;
+  const g=HIGH(c)?{s:c.s,c,t:G.trickNo}:{s:SIS[c.s],avoid:LOW(c)?c.s:null,c,t:G.trickNo};G.sig[p].unshift(g);
+  if(p===2&&save.bluffOn!==undefined)sigNote()};
+function sigNote(){let el=$('sigNote');if(!el){el=document.createElement('div');el.id='sigNote';el.className='projs';$('projs').after(el)}
+  if(!G||!G.sig){el.textContent='';return}const w=wantedSuits(0).want;
+  el.textContent=w.length?'خويك يبيك تلعب له: '+w.map(s=>SUITS[s]+' '+SN[s]).join(' أو '):'';
+  if(w.length&&(save.tips.sig||0)<3){save.tips.sig=(save.tips.sig||0)+1;persist();toast(G.ashkal&&G.buyer===2?'خويك قال أشكل: العب له '+SUITS[w[0]]+' '+SN[w[0]]:'خويك هرّب لك: يبيك تلعب '+SUITS[w[0]]+' '+SN[w[0]])}}
+const useSig=p=>p===0||Math.random()<.45+.55*G.skill*persOf(p).play;
+function sigDiscard(p,L){const nt=L.filter(c=>!isT(c,G));if(!nt.length)return null;const h=G.hands[p];
+  let S=null,best=0;for(let s=0;s<4;s++){if(G.mode==='hokm'&&s===G.trump)continue;const cs=h.filter(c=>c.s===s);const v=cs.filter(c=>isMaster(c,p)).length*2+cs.filter(c=>c.r==='A').length;if(v>best){best=v;S=s}}
+  const low=a=>a.reduce((x,y)=>str(y,G)<str(x,G)?y:x);
+  if(S!==null){const sis=nt.filter(c=>c.s===SIS[S]&&!HIGH(c));if(sis.length)return low(sis);const other=nt.filter(c=>c.s!==S&&!HIGH(c));if(other.length)return low(other)}
+  const small=nt.filter(c=>!HIGH(c));return small.length?low(small):null}
+smartCard=function(p){
+  const h=G.hands[p],L=legal(h,G.trick,G,p);if(L.length===1)return L[0];
+  const minBy=(a,f)=>a.reduce((x,y)=>f(y)<f(x)?y:x),maxBy=(a,f)=>a.reduce((x,y)=>f(y)>f(x)?y:x);
+  const cheap=c=>pts(c,G)*10+str(c,G)+(isT(c,G)?300:0);const sig=G.sig&&useSig(p);
+  if(!G.trick.length){
+    if(G.mode==='hokm'&&team(p)===team(G.buyer)){const mt=L.filter(c=>isT(c,G)&&isMaster(c,p));
+      const out=deck().filter(c=>isT(c,G)&&!G.played.has(key(c))&&!h.some(x=>key(x)===key(c))).length;if(mt.length&&out)return mt[0]}
+    const m=L.filter(c=>!isT(c,G)&&isMaster(c,p));if(m.length)return maxBy(m,c=>pts(c,G));
+    if(sig){const ws=wantedSuits(p);for(const s of ws.want){const cs=L.filter(c=>c.s===s);if(cs.length)return minBy(cs,c=>str(c,G))}
+      const ok=L.filter(c=>!ws.avoid.has(c.s));if(ok.length)return minBy(ok,cheap)}
+    return minBy(L,cheap)}
+  const cur=winner(G.trick,G),last=G.trick.length===3,lead=G.trick[0].c.s,voidLead=!L.some(c=>c.s===lead);
+  if(team(cur.p)===team(p)){if(last||isMaster(cur.c,p))return maxBy(L,c=>pts(c,G)-(isT(c,G)?40:0));
+    if(sig&&voidLead){const d=sigDiscard(p,L);if(d)return d}return minBy(L,cheap)}
+  const w=L.filter(c=>beats(c,cur.c,G));
+  if(w.length){if(last)return minBy(w,c=>str(c,G));const m=w.filter(c=>isMaster(c,p));return m.length?minBy(m,c=>str(c,G)):minBy(w,c=>str(c,G))}
+  if(sig&&voidLead){const d=sigDiscard(p,L);if(d)return d}
+  return minBy(L,cheap)};
+const _runDeal3=runDeal;runDeal=function(){if(G){G.sig=[[],[],[],[]];G.ashkalSuit=null;G.ashkalRound=0;const el=$('sigNote');if(el)el.textContent=''}return _runDeal3()};
+bidding=async function(){
+  const ex=G.exposed,isA=ex.r==='A';let bid=null,by=null;
+  const label=b=>b.t==='sun'?(b.ashkal?'أشكل!':pick(LINES.sun)):b.t==='hokm'?pick(LINES.hokm(b.s)):'';
+  for(let round=1;round<=2&&!bid;round++){
+    for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;G.turn=p;renderSeats();if(bid&&bid.t==='sun')break;
+      const partnerBid=bid&&team(by)===team(p);
+      const canSun=!bid||(bid.t==='hokm'&&!partnerBid&&!isA);
+      if(bid&&!canSun){if(p===0)say(partnerBid?'ما تقدر تشتري على خويك':'الإكة ما تقلب صن إذا انشرت حكم');await sleep(500);continue}
+      const canAshkal=!bid&&!isA&&i>=3;
+      let b;
+      if(p===0){const o=[];
+        if(!bid){if(round===1)o.push(['حكم '+SUITS[ex.s],{t:'hokm',s:ex.s}]);else if(i===4&&isA)o.push(['حكم ثاني',{t:'hokm2'}]);else for(let s=0;s<4;s++)if(s!==ex.s)o.push(['حكم '+SUITS[s],{t:'hokm',s}])}
+        o.push(['صن',{t:'sun'}]);if(canAshkal)o.push(['أشكل',{t:'sun',ashkal:true}]);o.push([round===1?'بس':'ولا',{t:'pass'},'ghost']);
+        say(bid?'فيه حكم، تبي تحوّلها صن؟':round===1?'دورك: تشتري؟':'الجولة الثانية: تشتري؟');b=await askChoice('',o)}
+      else{await sleep(rnd(650,950));b=botBid(p,ex,round,bid,canAshkal)}
+      if(!G||G.dead)return null;
+      if(round===2&&i===4&&isA&&(b.t==='hokm'||b.t==='hokm2')){
+        announce(p,'حكم ثاني!');SFX.knock();await sleep(800);if(!G||G.dead)return null;let over=null;
+        for(const q of [(p+1)%4,(p+3)%4]){G.turn=q;renderSeats();let d;
+          if(q===0){say('الموزّع قال حكم ثاني. تاخذها صن؟');d=await askChoice('',[['صن',true],['بس',false,'ghost']])}else{await sleep(700);d=botBid(q,ex,2,{t:'hokm'}).t==='sun'}
+          if(!G||G.dead)return null;
+          if(d){over=q;break}announce(q,'بس');await sleep(400)}
+        if(over!==null){announce(over,pick(LINES.sun));bid={t:'sun'};by=over;await sleep(650);break}
+        if(b.t==='hokm2'){G.turn=0;renderSeats();say('سمِّ الحكم');b=await askChoice('',[0,1,2,3].filter(s=>s!==ex.s).map(s=>['حكم '+SUITS[s],{t:'hokm',s}]));if(!G||G.dead)return null}
+      }
+      if(b.t==='pass'){announce(p,pick(round===1?LINES.pass1:LINES.pass2));SFX.knock()}else{announce(p,label(b));bid=b;by=p;if(b.ashkal){G.ashkalSuit=ex.s;G.ashkalRound=round}}
+      await sleep(650)}
+  }
+  return bid?{bid,by}:null};
+const _fin3=finishDeal;finishDeal=function(q){_fin3(q);if(G&&G.ashkal&&G.ashkalSuit!=null)save.st['ashkal'+G.ashkalRound]=(save.st['ashkal'+G.ashkalRound]||0)+1};
+const _doubling3=doubling;doubling=async function(){await _doubling3();if(G&&G.ashkal&&G.buyer===2&&G.ashkalSuit!=null)sigNote()};
 
 try{speechSynthesis.getVoices()}catch(e){}
 ensureDaily();applyLook();renderMenu();
