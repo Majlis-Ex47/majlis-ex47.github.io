@@ -1,0 +1,273 @@
+/* ---------- company-approved additions (v2) ---------- */
+(()=>{const st=document.createElement('style');st.textContent=`
+.why{margin:8px 0;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}.why summary{font-weight:800;cursor:pointer;min-height:30px}.why ol{margin:6px 0 0;padding-inline-start:20px}.why li{margin:3px 0}
+.back-card{background:linear-gradient(135deg,#0f4a3c,#0a3a2f);color:#f3e9da;border-radius:18px;padding:14px 16px;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.back-card p{margin:0;flex:1 1 220px;font-weight:700}.back-card button{min-height:38px;font-size:14px}.back-card button.ghost{color:#f3e9da;border-color:#ffffff44}
+.streak{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.streak b{color:var(--sadu);font-size:18px}.streak small{color:var(--mut)}
+.lbtabs{display:flex;gap:6px;margin-top:8px}.lbtabs button{min-height:32px;padding:2px 10px;font-size:13px}.lbtabs button.on{background:var(--felt);color:#fff;border-color:var(--felt)}
+.rtbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.rtbl td{border-bottom:1px solid var(--line);padding:5px;vertical-align:top}.rtbl td:first-child{font-weight:700;width:38%}
+.game-only{font-size:12px;background:var(--gold);color:#2a1a12;border-radius:6px;padding:0 6px;margin-inline-start:4px}`;document.head.appendChild(st)})();
+const dkey=o=>{const d=new Date(Date.now()-o*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const cap=(a,n)=>a.length>n?a.slice(-n):a;
+for(const k of ['qlog','revlog','calcErr'])if(!Array.isArray(save[k]))save[k]=[];
+save.streak=Object.assign({n:0,last:'',best:0,pend:false},save.streak||{});
+save.snd=Object.assign({off:0,offScr:{},vol:0,heard:0,rxDone:0,rxQuit:0},save.snd||{});
+save.after=Object.assign({},save.after||{});
+
+/* --- scoring model (mirror of finishDeal) used for the explanation + a self-check --- */
+function scoreDeal(S){
+  const sun=S.mode==='sun',tot=sun?26:16,B=team(S.buyer),O=1-B,M=S.mult||1,why=[];let g=[0,0];
+  const T=t=>t===0?'لنا':'لهم';
+  const projOf=t=>{let v=0;for(const p of [t,t+2])if(S.decl[p])v+=PG[S.mode][S.decl[p]];return v};
+  let pw=null,best=[null,null],pwWhy='';
+  for(const p of S.declOrder){const t=team(p);if(best[t]===null||RK[S.decl[p]]>RK[S.decl[best[t]]])best[t]=p}
+  if(best[0]!==null&&best[1]===null){pw=0;pwWhy='المشروع لنا لأن ما أحد من الخصم أعلن'}
+  else if(best[1]!==null&&best[0]===null){pw=1;pwWhy='المشروع لهم لأن ما أحد منا أعلن'}
+  else if(best[0]!==null){const a=RK[S.decl[best[0]]],b=RK[S.decl[best[1]]];const kd=p=>S.decl[p]===S.real[p]&&S.realKind&&S.realKind[p]==='seq'?1:0;
+    if(a!==b){pw=a>b?0:1;pwWhy='المشروع '+T(pw)+': '+S.decl[best[pw]]+' أكبر من '+S.decl[best[1-pw]]}
+    else if(S.decl[best[0]]==='مية'&&kd(best[0])!==kd(best[1])){pw=kd(best[0])>kd(best[1])?0:1;pwWhy='المشروع '+T(pw)+': مية السرد أكبر من مية الأربع صور'}
+    else{pw=team(S.declOrder.find(p=>p===best[0]||p===best[1]));pwWhy='تساوى المشروعان ('+S.decl[best[0]]+')، والأسبق بالإعلان ياخذه، فهو '+T(pw)}}
+  const proj=[0,0];if(pw!==null)proj[pw]=projOf(pw);
+  const bal=[0,0];if(S.balootP!==undefined&&S.mode==='hokm')bal[team(S.balootP)]=2;
+  why.push(sun?'صن: مجموع الأبناط ١٣٠ = ٢٦ نقطة':'حكم: مجموع الأبناط ١٦٢ = ١٦ نقطة');
+  if(M>1)why.push('الدور مدبّل ×'+M+(S.gahwa?' (قهوة)':''));
+  if(S.q){const Wn=1-S.q.pen;let rp=0;for(const p of [Wn,Wn+2])if(S.decl[p]&&(RK[S.real[p]]||0)>=RK[S.decl[p]])rp+=PG[S.mode][S.decl[p]];
+    g[Wn]=(tot+rp)*M+bal[Wn];g[S.q.pen]=bal[S.q.pen];
+    why.push('الدور انتهى بقيد، والقيد '+(S.q.pen===0?'علينا':'عليهم')+': '+(Wn===0?'احنا ناخذ ':'هم ياخذون ')+tot+(rp?' + المشاريع الصادقة '+rp:'')+(M>1?' ×'+M:'')+'، و'+(S.q.pen===0?'احنا ما ناخذ':'هم ما ياخذون')+' شي'+(bal[S.q.pen]?' غير البلوت':''));
+    return{g,why,pw,proj:[0,0],bal}}
+  if(S.tricks[0]===8||S.tricks[1]===8){const w=S.tricks[0]===8?0:1;g[w]=((sun?44:25)+proj[w])*M+bal[w];g[1-w]=bal[1-w];
+    why.push('كبوت: '+(w===0?'احنا أخذنا':'هم أخذوا')+' كل الأكلات = '+(sun?44:25)+(proj[w]?' + مشروع '+proj[w]:'')+(M>1?' ×'+M:''));if(pwWhy)why.push(pwWhy);return{g,why,pw,proj,bal}}
+  const c0=sun?Math.round(S.taken[0]/5):Math.round(S.taken[0]/10);const cg=[c0,tot-c0];
+  why.push('الأبناط: لنا '+S.taken[0]+' ولهم '+S.taken[1]+' (آخر أكلة فيها +١٠)');
+  why.push('التقريب: '+S.taken[0]+(sun?' ÷ ٥':' ÷ ١٠')+' = '+c0+' لنا، والباقي من '+tot+' لهم = '+cg[1]);
+  if(M>1){const t0=S.taken[0],t1=S.taken[1];const w=t0===t1?(S.dblTeam===null?O:1-S.dblTeam):(t0>t1?0:1);
+    why.push('في الدبل المشاريع ما تنحسب، والحساب بالأبناط بس: '+t0+' مقابل '+t1);
+    if(t0===t1)why.push('تعادل بعد الدبل، فاللي قال دبل خسران ('+(S.dblTeam===0?'احنا':'هم')+')');
+    if(S.gahwa){g[w]=S.kind==='full'?Math.max(tot,152-S.pre[w]):tot*5;why.push('قهوة: '+(w===0?'احنا ناخذ':'هم ياخذون')+' القيم كله')}
+    else{g[w]=tot*M;why.push((w===0?'احنا ناخذ ':'هم ياخذون ')+tot+' ×'+M+' = '+tot*M)}
+    g[w]+=bal[w];g[1-w]=bal[1-w];if(bal[0]||bal[1])why.push('البلوت ٢ نقطة لـ'+(bal[0]?'نا':'هم')+' وتنحسب حتى في الدبل');return{g,why,pw,proj:[0,0],bal}}
+  if(pwWhy)why.push(pwWhy+' = '+proj[pw]+' نقطة');
+  if(bal[0]||bal[1])why.push('البلوت ٢ نقطة '+(bal[0]?'لنا':'لهم'));
+  const tB=cg[B]+proj[B]+bal[B],tO=cg[O]+proj[O]+bal[O];
+  if(tB<=tO){g[O]=tot+proj[0]+proj[1]+bal[O];g[B]=bal[B];why.push('المشتري ('+T(B)+') جاب '+tB+' مقابل '+tO+' وما زاد على خصمه، فالخصم ياخذ الدور كامل مع كل المشاريع')}
+  else{g=[cg[0]+proj[0]+bal[0],cg[1]+proj[1]+bal[1]];why.push('المشتري ('+T(B)+') زاد على خصمه، فكل فريق ياخذ نقاطه')}
+  return{g,why,pw,proj,bal}}
+const snapDeal=q=>({mode:G.mode,decl:G.decl.slice(),declOrder:G.declOrder.slice(),real:G.real.slice(),realKind:(G.realKind||[]).slice(),balootP:G.balootP,taken:G.taken.slice(),tricks:G.tricks.slice(),buyer:G.buyer,mult:G.mult,gahwa:G.gahwa,dblTeam:G.dblTeam,kind:G.kind,pre:G.total.slice(),q});
+
+/* --- edge-case tests (run from developer mode) --- */
+const TESTS=[
+ ['صن عادي، المشتري زاد',{mode:'sun',buyer:0,taken:[70,60],tricks:[5,3]},[14,12]],
+ ['صن تعادل، المشتري خسران',{mode:'sun',buyer:0,taken:[65,65],tricks:[4,4]},[0,26]],
+ ['حكم تعادل ٨١-٨١، المشتري (هم) خسران',{mode:'hokm',buyer:1,taken:[81,81],tricks:[4,4]},[16,0]],
+ ['حكم مدبّل تعادل، احنا دبّلنا فخسرنا',{mode:'hokm',buyer:1,mult:2,dblTeam:0,taken:[81,81],tricks:[4,4]},[0,32]],
+ ['حكم مدبّل، الأبناط لنا',{mode:'hokm',buyer:1,mult:2,dblTeam:0,taken:[90,72],tricks:[5,3]},[32,0]],
+ ['ثري مع بلوت للخصم',{mode:'hokm',buyer:0,mult:3,dblTeam:1,taken:[100,62],tricks:[6,2],balootP:1},[48,2]],
+ ['كبوت صن',{mode:'sun',buyer:0,taken:[130,0],tricks:[8,0]},[44,0]],
+ ['مية سرد ضد مية صور',{mode:'sun',buyer:0,taken:[70,60],tricks:[5,3],decl:['مية','مية',null,null],declOrder:[1,0],real:['مية','مية',null,null],realKind:['seq','four',null,null]},[34,12]],
+ ['سرا ضد سرا، الأسبق ياخذ',{mode:'sun',buyer:0,taken:[70,60],tricks:[5,3],decl:['سرا','سرا',null,null],declOrder:[1,0],real:['سرا','سرا',null,null],realKind:['seq','seq',null,null]},[0,30]],
+ ['قيد صح عليهم، ومشروعنا صادق',{mode:'sun',buyer:0,taken:[30,20],tricks:[2,1],decl:['سرا',null,null,null],declOrder:[0],real:['سرا',null,null,null],q:{pen:1}},[30,0]],
+ ['قهوة في قيم كامل',{mode:'hokm',buyer:0,mult:4,gahwa:true,dblTeam:1,kind:'full',pre:[100,40],taken:[100,62],tricks:[6,2]},[52,0]]];
+function runTests(){return TESTS.map(([n,s,exp])=>{const S=Object.assign({decl:[null,null,null,null],declOrder:[],real:[null,null,null,null],realKind:[],mult:1,gahwa:false,dblTeam:null,kind:'quick',pre:[0,0],q:null},s);const r=scoreDeal(S);return{n,ok:r.g[0]===exp[0]&&r.g[1]===exp[1],got:r.g,exp}})}
+window.__majlisTests=runTests;
+
+/* --- finishDeal wrapper: explanation, self-check, logs --- */
+const _finishDeal=finishDeal;
+finishDeal=function(q){if(!G)return;const S=scoreDeal(snapDeal(q));const pre=G.total.slice();const wasFull=G.kind==='full';
+  if(G.revealed){save.revlog=cap(save.revlog.concat([{k:G.kind,m:G.mode,q:G.qAfterRev||null,at:Date.now()}]),50);save.st.revNoQaid=(save.st.revNoQaid||0)+(G.qAfterRev?0:1)}
+  if(G.rx0!=null&&save.st.reacts>G.rx0)save.snd.rxDone++;
+  _finishDeal(q);
+  const g=[G.total[0]-pre[0],G.total[1]-pre[1]];G.lastCalc={g,S};
+  if(S.g[0]!==g[0]||S.g[1]!==g[1]){save.st.calcMismatch=(save.st.calcMismatch||0)+1;save.calcErr=cap(save.calcErr.concat([{exp:S.g,got:g,m:G.mode,M:G.mult,at:Date.now()}]),10)}
+  G.firstFullDone=wasFull&&(G.total[0]>=152||G.total[1]>=152)&&save.st.games===1&&!save.after.shown;
+  persist()};
+
+/* --- qaid log --- */
+const _rv=resolveViol;resolveViol=function(ch,tg,type){const r=_rv(ch,tg,type);if(ch===0||tg===0)save.qlog=cap(save.qlog.concat([{k:'viol',type,by:ch===0?'me':'bot',t:G.trickNo,c:r.evid&&r.evid.c?key(r.evid.c):null,ok:r.correct,m:G.mode,g:G.kind,at:Date.now()}]),50);if(ch===0&&G.revealed)G.qAfterRev={t:G.trickNo,ok:r.correct,k:'viol'};persist();return r};
+const _rq=resolveQaid;resolveQaid=function(ch,tg,guess){const r=_rq(ch,tg,guess);if(ch===0||tg===0)save.qlog=cap(save.qlog.concat([{k:'proj',type:G.decl[tg],guess,by:ch===0?'me':'bot',t:G.trickNo,ok:r.correct,m:G.mode,g:G.kind,at:Date.now()}]),50);if(ch===0&&G.revealed)G.qAfterRev={t:G.trickNo,ok:r.correct,k:'proj'};persist();return r};
+
+/* --- deal start / leaving --- */
+const _runDeal=runDeal;runDeal=function(){if(G){G.rx0=save.st.reacts;G.qAfterRev=null;G.revealed=false}return _runDeal()};
+const _goMenu=goMenu;goMenu=function(){if(G&&G.started&&!G.ended&&G.rx0!=null&&save.st.reacts>G.rx0)save.snd.rxQuit++;return _goMenu()};
+for(const id of ['quitBtn','home','tourBack','labBack','setBack'])$(id).onclick=()=>goMenu();
+
+/* --- phrases: more lines, no repeats until the pool is used up --- */
+PH.good.mut.push('عليها!','شفت كيف؟');PH.good.hat.push('خلّنا نكمّل كذا','الحمدلله');PH.good.muh.push('ما توقعتوها ههه');PH.good.haf.push('محسوبة من أول','الورق واضح');
+PH.bad.mut.push('ما عليك، الجاية لنا','حظ!');PH.bad.hat.push('خلنا نشوف');PH.bad.muh.push('عادي، عندي شي ثاني');PH.bad.haf.push('تحسبها غلط مني؟');
+PH.tease.mut.push('ما أصدقك!');PH.tease.hat.push('متأكد؟');PH.tease.muh.push('التهويش لعبتي');PH.tease.haf.push('بنشوف الورق');PH.partner.push('هذا خويي!','عليك نور');
+LINES.dbl.mut.push('عليها!','ما عليك، شوف وش بيصير');LINES.dbl.hat.push('خلنا نشوف');LINES.dbl.muh.push('دبل، وخلّها عليّ');
+const USED=new Map();
+function fresh(id,pool){let u=USED.get(id);if(!u||u.size>=pool.length){u=new Set();USED.set(id,u)}const left=pool.filter(x=>!u.has(x));const t=pick(left.length?left:pool);u.add(t);return t}
+phrase=function(p,kind,chance=1,force){if(!G||p===0)return;const pk=PACKS[save.pack]||PACKS.hamasi;if(!force&&(Math.random()>chance*pk[2]||G.phraseTrick===G.trickNo&&G.trickNo>=0))return;
+  G.phraseTrick=G.trickNo;const words=save.phrases&&Math.random()<.65;let t;
+  if(words){const pool=PH[kind];const per=Array.isArray(pool)?null:(pool[G.pers[p]]?G.pers[p]:'haf');t=fresh(kind+':'+(per||'all'),per?pool[per]:pool);if(Math.random()<.25&&myTitle()&&team(p)!==0&&kind==='tease')t='يا '+myTitle()+'، '+t}
+  else t=fresh('em:'+kind,EM[kind]||EM.good);
+  setTimeout(()=>{if(!G)return;bubble(p,t);SFX.pop();if(words&&!isEmo(t)){speak(t,p);save.snd.heard++}},rnd(250,700))};
+
+/* --- sound settings log --- */
+$('sndBtn').onclick=()=>{save.sound=!save.sound;if(!save.sound){save.snd.off++;const scr=SCR.find(s=>!$(s).classList.contains('hide'))||'';save.snd.offScr[scr]=(save.snd.offScr[scr]||0)+1}persist();renderSnd();if(save.sound)SFX.throwCard()};
+const _renderSet=renderSet;renderSet=function(){_renderSet();const vi=$('optToggles').querySelector('input[type=range]');if(vi)vi.addEventListener('change',()=>{save.snd.vol++;persist()})};
+
+/* --- rules: BalotCom vs game-only, and the disputed-rules table --- */
+const DISPUTED=[['تعادل الأبناط في الدور المدبّل','اللي قال دبل خسران'],['الأشكل','في الجولة الأولى والثانية، للي على يسار الموزّع وللموزّع بس، والإكة ما تتشكّل'],['الإكة المكشوفة والصن','إذا انشرت حكم ما تقلب صن، والموزّع في الجولة الثانية يقول «حكم ثاني» أول'],['المشاريع في الدبل','ما تنحسب، الحساب بالأبناط بس، والبلوت ينحسب'],['مية السرد ومية الأربع صور','مية السرد أكبر'],['تساوي المشروعين','الأسبق بالإعلان ياخذه'],['المشتري تعادل مع خصمه','المشتري خسران والخصم ياخذ الدور كامل']];
+const GAMEONLY=[['كشف المشروع ٥ ثواني في اللفة الثانية','عشان تقدر تقيّد على شي واضح. في المجالس ما فيه كشف'],['البطولة لفة وحدة لكل مرحلة','والتعادل يفصل بالأبناط مع المشاريع'],['التهويش بالمشاريع والقيد عليه','تقدر تطفيه من التخصيص'],['اللعب الحر وقيد المخالفات','تقدر تلعب أي ورقة والخصم يقيّد. إذا طفيته اللعبة تمنعك من الغلط'],['وقت الدور ٢٥ ثانية','إذا خلص تنلعب ورقة عنك'],['سوا','إذا قلتها غلط ينقيّد عليك']];
+const TAHREEB=[['التهريب باللون (عكسي)','إذا رميت ♥ هاص يعني تبي خويك يلعب لك ♦ ديمن، وإذا رميت ♦ تبي ♥. وإذا رميت ♠ سبيت تبي ♣ شيريا، وإذا رميت ♣ تبي ♠'],['حجم الورقة','ورقة كبيرة (إكة أو عشرة) تعني «أنا قوي في هالنوع، العب لي منه». ورقة صغيرة (٧ أو ٨) تعني «أتخلص منها، أنا ضعيف في هالنوع لا تلعبه»'],['أشكل في الجولة الأولى','إذا خويك قال أشكل، العب له نفس لون ورقة الأرض بس الشكل الثاني: الأرض ♥ ← ♦، ♦ ← ♥، ♠ ← ♣، ♣ ← ♠'],['أشكل في الجولة الثانية','تنعكس القاعدة: العب له عكس لون ورقة الأرض. الأرض حمراء (♥ أو ♦) ← سوداء (♠ أو ♣)، والأرض سوداء ← حمراء']];
+function rulesHTML(){const tr=a=>a.map(([x,y])=>`<tr><td>${x}</td><td>${y}</td></tr>`).join('');
+  return `<h4>قواعد BalotCom المعتمدة</h4><p class="nt">الشرا والدبل والحساب في «قوانين اللعبة» تحت الصفحة الرئيسية، وكلها على قواعد BalotCom.</p><h4>وش اعتمدنا في الحالات المختلف عليها</h4><table class="rtbl">${tr(DISPUTED)}</table><h4>مزايا خاصة باللعبة <span class="game-only">مب من المجالس</span></h4><table class="rtbl">${tr(GAMEONLY)}</table><h4>التهريب والأشكل <span class="game-only">البوتات تلعب فيها</span></h4><p class="nt">أعراف بين الخويين: ترمي ورقة تقول لخويك وش يلعب لك.</p><table class="rtbl">${tr(TAHREEB)}</table>`}
+function openRules(){overlay('<h2>القوانين</h2>'+rulesHTML()+'<div class="btns"><button id="rlX">تمام</button></div>');$('rlX').onclick=closeOv}
+(()=>{const d=document.querySelector('details.rules');if(d){const x=document.createElement('div');x.innerHTML=rulesHTML();d.appendChild(x)}
+  const lb=$('labBack');if(lb){const b=document.createElement('button');b.className='ghost';b.textContent='القوانين';b.onclick=openRules;lb.parentNode.insertBefore(b,lb)}})();
+
+/* --- result screen extras --- */
+const _overlay=overlay;overlay=function(h){_overlay(h);if(h.includes('id="xpt"'))setTimeout(resultExtras,0)};
+function resultExtras(){if(!G||!G.lastCalc)return;const tb=$('ovb').querySelector('table');if(!tb)return;
+  const d=document.createElement('details');d.className='why';const s=document.createElement('summary');s.textContent='ليش انحسبت كذا؟';const ol=document.createElement('ol');
+  G.lastCalc.S.why.concat(['النتيجة: لنا '+G.lastCalc.g[0]+' ولهم '+G.lastCalc.g[1]]).forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.appendChild(li)});d.append(s,ol);tb.insertAdjacentElement('afterend',d);
+  d.addEventListener('toggle',()=>{if(d.open){save.st.whyOpen=(save.st.whyOpen||0)+1;persist()}},{once:true});
+  if(G.firstFullDone){const k=!save.st.lab?'lab':!save.st.tour?'tour':null;if(k){save.after={shown:k,at:Date.now()};persist();
+    const box=document.createElement('div');box.className='sug';box.textContent=k==='lab'?'تبي تتعلم من يدك؟ جرّب مختبر اليد ومواقف المجلس الجاهزة.':'جرّب بطولة المستويات: ٨ مراحل، كل مرحلة لفة وحدة.';box.appendChild(document.createElement('br'));
+    const go=document.createElement('button');go.textContent=k==='lab'?'جرّب المختبر':'ادخل البطولة';go.onclick=()=>{save.after.click=Date.now();persist();closeOv();if(k==='lab'){goMenu();show('scrLab');renderLab()}else openTour()};
+    const no=document.createElement('button');no.className='ghost';no.style.marginInlineStart='6px';no.textContent='مو الحين';no.onclick=()=>{save.after.dismiss=Date.now();persist();box.remove()};box.append(go,no);$('sugs').prepend(box)}}}
+
+/* --- streak of days with at least one mission done --- */
+const STREAK_R=[[3,'b:streak3','سدو فضي'],[7,'b:streak7','ذهبي السلسلة']];
+BACKS.streak3=['سدو فضي','repeating-linear-gradient(45deg,#c9cfd6 0 5px,#5d6670 5px 10px)','#fff'];BACKS.streak7=['ذهبي السلسلة','repeating-linear-gradient(-45deg,#f3d27a 0 4px,#b8862b 4px 8px,#7a5212 8px 10px)','#2a1a12'];
+LOCKABLE.push('b:streak3','b:streak7');
+const _optBtn=optBtn;optBtn=function(box,on,label,inner,f,lockId){_optBtn(box,on,label,inner,f,lockId);const r=STREAK_R.find(x=>x[1]===lockId);if(r&&isLocked(lockId)){const b=box.lastChild;b.onclick=()=>toast('ينفتح لما تكمّل '+r[0]+' أيام ورا بعض في مهام اليوم')}};
+function doneToday(){return save.daily.date===today()?save.daily.ids.filter(id=>(save.daily.prog[id]||0)>=MISS[id][2]).length:0}
+function streakTick(){const s=save.streak,t=today(),n=doneToday();if(!n||s.last===t)return;
+  if(s.last===dkey(1))s.n++;else if(s.last===dkey(2)&&s.n>0){if(n<2){if(!s.pend){s.pend=true;toast('فاتك يوم! خلّص مهمتين اليوم وتكمّل سلستك')}persist();return}s.n++}else s.n=1;
+  s.pend=false;s.last=t;s.best=Math.max(s.best,s.n);toast('سلسلة المجلس: '+s.n+(s.n===1?' يوم':' أيام'));
+  for(const [d,id,nm] of STREAK_R)if(s.n>=d)unlock(id,'سلسلة '+d+' أيام! انفتح لك ظهر «'+nm+'»');persist()}
+const _ev=ev;ev=function(name,k=1){_ev(name,k);streakTick()};
+function streakState(){const s=save.streak;if(!s.last)return{n:0,txt:'خلّص مهمة وحدة كل يوم وتبدأ سلستك'};if(s.last===today()||s.last===dkey(1))return{n:s.n,txt:s.last===today()?'تم اليوم':'خلّص مهمة اليوم عشان ما تنقطع'};
+  if(s.last===dkey(2))return{n:s.n,txt:'فاتك يوم: خلّص مهمتين اليوم وتكمّلها'};return{n:0,txt:'انقطعت السلسلة، ابدأ من جديد اليوم'}}
+
+/* --- return message after a break --- */
+const BACKTXT=[['المجلس مشتاق لك!','نورت المجلس!','وينك؟ الربع ينتظرونك'],['المرحلة {s} تنتظرك، محاولة وحدة وتعدّيها؟','مرحلة {s} في البطولة واقفة عليك'],['مهام اليوم جاهزة، خلّصها وكمّل سلستك','عندك ٣ مهام اليوم وجايزة']];
+const lastSeen=save.lastSeen||0;const gapDays=lastSeen?Math.floor((Date.now()-lastSeen)/864e5):0;save.lastSeen=Date.now();persist();
+let backShown=false;
+function backCard(){if(backShown||gapDays<1||!save.st.deals)return null;backShown=true;save.st.backShown=(save.st.backShown||0)+1;persist();
+  const lastX=save.exits[save.exits.length-1];const tourish=(lastX&&lastX.k==='tour')||save.tour.tries[save.tour.stage];
+  const kind=tourish?1:!save.daily.done?2:0;const t=pick(BACKTXT[0])+' '+pick(BACKTXT[kind===0?2:kind]).replace('{s}',save.tour.stage);
+  const d=document.createElement('section');d.className='back-card';d.id='backCard';const p=document.createElement('p');p.textContent=t;
+  const go=document.createElement('button');go.textContent=kind===1?'كمّل البطولة':'العب صكّة';go.onclick=()=>{save.st.backClick=(save.st.backClick||0)+1;persist();d.remove();kind===1?newMatch('tour',null,save.tour.stage):newMatch('quick')};
+  const no=document.createElement('button');no.className='ghost';no.textContent='مو الحين';no.onclick=()=>d.remove();d.append(p,go,no);return d}
+
+/* --- private majlis board + friend rewards --- */
+save.lbTab=save.lbTab||'all';
+function friends(){const me=save.code,inv=save.invitedBy;return LB.rows.filter(p=>!p.me&&((p.invitedBy&&p.invitedBy===me)||(inv&&(p.code===inv||p.invitedBy===inv))))}
+const _myBadges=myBadges;myBadges=function(){const b=_myBadges();const wk=weekKey();const fr=friends();
+  const friendPlayed=fr.some(p=>p.invitedBy===save.code&&p.week&&p.week.key===wk&&num(p.week.bluff)>=1);const iPlayed=!!save.invitedBy&&save.week.bluff>=1;
+  if(friendPlayed||iPlayed){b.push('شيخ الربع');if(!save.firsts.rab3w){save.firsts.rab3w=1;persist();setTimeout(()=>toast('ربعك لعبوا التحدي! لقب «شيخ الربع» لهالأسبوع'),300)}}return b};
+for(const id of ['copyInv','invBtn']){const o=$(id).onclick;$(id).onclick=()=>{save.st.invClick=(save.st.invClick||0)+1;persist();o()}}
+
+const _renderMenu=renderMenu;renderMenu=function(){_renderMenu();
+  const old=$('streakRow');if(old)old.remove();const ss=streakState();const r=document.createElement('div');r.className='streak';r.id='streakRow';
+  const a=document.createElement('span');a.textContent='سلسلة المجلس:';const b=document.createElement('b');b.textContent=ss.n;const c=document.createElement('small');c.textContent=(ss.n===1?'يوم':'أيام')+' · '+ss.txt+(save.streak.best>ss.n?' · أفضل سلسلة '+save.streak.best:'');r.append(a,b,c);$('mis').parentNode.appendChild(r);
+  if(!$('backCard')){const bc=backCard();if(bc)document.querySelector('#scrMenu .prof').insertAdjacentElement('afterend',bc)}
+  const box=$('lb').parentNode;let tabs=$('lbTabs');if(!tabs){tabs=document.createElement('div');tabs.className='lbtabs';tabs.id='lbTabs';box.insertBefore(tabs,$('lb'))}
+  tabs.innerHTML='';[['all','الكل'],['mine','مجلسي الخاص']].forEach(([k,n])=>{const x=document.createElement('button');x.className='ghost'+(save.lbTab===k?' on':'');x.textContent=n;x.onclick=()=>{save.lbTab=k;persist();renderMenu()};tabs.appendChild(x)});
+  if(save.lbTab==='mine'){const wk=weekKey();const rows=[{name:save.name||'أنت',score:save.week.bluff,me:true}].concat(friends().map(p=>({name:String(p.name||'بدون اسم').slice(0,16),score:p.week&&p.week.key===wk?num(p.week.bluff):0}))).sort((a,b)=>b.score-a.score);
+    const lb=$('lb');lb.innerHTML='';rows.slice(0,10).forEach((p,i)=>{const d=document.createElement('div');if(p.me)d.className='me';const b=document.createElement('b');b.textContent=i+1;const sn=document.createElement('span');sn.textContent=p.name+(p.me?' (أنت)':'');const em=document.createElement('em');em.textContent=p.score;d.append(b,sn,em);lb.appendChild(d)});
+    if(rows.length===1){const n=document.createElement('p');n.className='note';n.style.margin='6px 0 0';n.textContent='ما عندك ربع في مجلسك للحين. ادعهم برمزك '+save.code+' ويطلعون هني.';lb.appendChild(n)}}
+  else if(save.week.bluff>=1&&!$('wkCode')){const n=document.createElement('p');n.className='note';n.id='wkCode';n.style.margin='6px 0 0';n.textContent='لعبت التحدي! تحدّى ربعك برمزك: '+save.code;$('lb').after(n)}};
+
+/* --- sync the new logs with the leaderboard doc --- */
+syncPlay=function(){if(!P.db||!P.uid||devOn())return;const i=lvInfo(save.xp);const wk=weekKey();
+  const data={name:(save.name||'بدون اسم').slice(0,16),xp:save.xp,level:i.l,title:myTitle(),st:save.st,look:{back:save.back,face:save.face,floor:save.floor,pack:save.pack},
+    first:save.first,last:Date.now(),days:save.days.length,week:save.week,tour:save.tour,exits:save.exits.slice(-20),code:save.code,invitedBy:save.invitedBy||'',bluffOn:save.bluffOn,
+    qlog:save.qlog.slice(-30),revlog:save.revlog.slice(-30),calcErr:save.calcErr,streak:save.streak,snd:save.snd,after:save.after,friends:friends().length,friendsPlayed:friends().filter(p=>num((p.st||{}).deals)>=1).length};
+  syncChain=syncChain.then(()=>P.db.doc('plays/'+P.uid).set(data)).catch(()=>{})};
+
+/* --- developer mode: run the scoring tests --- */
+const _renderDev=renderDev;renderDev=function(){_renderDev();if(!P.owner||!save.dev.on)return;const b=$('devBox');const d=document.createElement('div');d.className='tg';const s=document.createElement('span');s.textContent='اختبارات الحساب ('+TESTS.length+' حالة)'+(save.st.calcMismatch?' · فروقات في اللعب: '+save.st.calcMismatch:'');
+  const x=document.createElement('button');x.textContent='شغّل';x.onclick=()=>{const r=runTests();overlay('<h2>اختبارات الحساب</h2><div id="tr"></div><div class="btns"><button id="trX">تمام</button></div>');r.forEach(t=>{const p=document.createElement('p');p.textContent=(t.ok?'✓ ':'✗ ')+t.n+(t.ok?'':' — المتوقع '+t.exp.join('/')+' والناتج '+t.got.join('/'));$('tr').appendChild(p)});$('trX').onclick=closeOv};d.append(s,x);b.appendChild(d)};
+
+/* ---------- v3: signalling (تهريب) and ashkal conventions ---------- */
+SN[0]='سبيت';SN[2]='شيريا';
+const SIS=[2,3,0,1];
+const HIGH=c=>c.r==='A'||c.r==='10',LOW=c=>c.r==='7'||c.r==='8';
+function wantedSuits(p){const pa=(p+2)%4,out=[],avoid=new Set();
+  if(G.ashkal&&G.buyer===pa&&G.ashkalSuit!=null){const e=G.ashkalSuit;if(G.ashkalRound===2)[0,1,2,3].filter(s=>RED[s]!==RED[e]).forEach(s=>out.push(s));else out.push(SIS[e])}
+  for(const g of (G.sig&&G.sig[pa])||[]){if(g.avoid!=null)avoid.add(g.avoid);if(!out.includes(g.s)&&!avoid.has(g.s))out.push(g.s)}
+  return{want:out.filter(s=>!(G.mode==='hokm'&&s===G.trump)),avoid}}
+const _midAdd=midAdd;midAdd=function(p,c,center){_midAdd(p,c,center);if(center||!G||!G.trick||G.trick.length<2||!G.sig)return;
+  const lead=G.trick[0].c.s;if(c.s===lead||isT(c,G))return;
+  const g=HIGH(c)?{s:c.s,c,t:G.trickNo}:{s:SIS[c.s],avoid:LOW(c)?c.s:null,c,t:G.trickNo};G.sig[p].unshift(g);
+  if(p===2&&save.bluffOn!==undefined)sigNote()};
+function sigNote(){let el=$('sigNote');if(!el){el=document.createElement('div');el.id='sigNote';el.className='projs';$('projs').after(el)}
+  if(!G||!G.sig){el.textContent='';return}const w=wantedSuits(0).want;
+  el.textContent=w.length?'خويك يبيك تلعب له: '+w.map(s=>SUITS[s]+' '+SN[s]).join(' أو '):'';
+  if(w.length&&(save.tips.sig||0)<3){save.tips.sig=(save.tips.sig||0)+1;persist();toast(G.ashkal&&G.buyer===2?'خويك قال أشكل: العب له '+SUITS[w[0]]+' '+SN[w[0]]:'خويك هرّب لك: يبيك تلعب '+SUITS[w[0]]+' '+SN[w[0]])}}
+const useSig=p=>p===0||Math.random()<.45+.55*G.skill*persOf(p).play;
+function sigDiscard(p,L){const nt=L.filter(c=>!isT(c,G));if(!nt.length)return null;const h=G.hands[p];
+  let S=null,best=0;for(let s=0;s<4;s++){if(G.mode==='hokm'&&s===G.trump)continue;const cs=h.filter(c=>c.s===s);const v=cs.filter(c=>isMaster(c,p)).length*2+cs.filter(c=>c.r==='A').length;if(v>best){best=v;S=s}}
+  const low=a=>a.reduce((x,y)=>str(y,G)<str(x,G)?y:x);
+  if(S!==null){const sis=nt.filter(c=>c.s===SIS[S]&&!HIGH(c));if(sis.length)return low(sis);const other=nt.filter(c=>c.s!==S&&!HIGH(c));if(other.length)return low(other)}
+  const small=nt.filter(c=>!HIGH(c));return small.length?low(small):null}
+smartCard=function(p){
+  const h=G.hands[p],L=legal(h,G.trick,G,p);if(L.length===1)return L[0];
+  const minBy=(a,f)=>a.reduce((x,y)=>f(y)<f(x)?y:x),maxBy=(a,f)=>a.reduce((x,y)=>f(y)>f(x)?y:x);
+  const cheap=c=>pts(c,G)*10+str(c,G)+(isT(c,G)?300:0);const sig=G.sig&&useSig(p);
+  if(!G.trick.length){
+    if(G.mode==='hokm'&&team(p)===team(G.buyer)){const mt=L.filter(c=>isT(c,G)&&isMaster(c,p));
+      const out=deck().filter(c=>isT(c,G)&&!G.played.has(key(c))&&!h.some(x=>key(x)===key(c))).length;if(mt.length&&out)return mt[0]}
+    const m=L.filter(c=>!isT(c,G)&&isMaster(c,p));if(m.length)return maxBy(m,c=>pts(c,G));
+    if(sig){const ws=wantedSuits(p);for(const s of ws.want){const cs=L.filter(c=>c.s===s);if(cs.length)return minBy(cs,c=>str(c,G))}
+      const ok=L.filter(c=>!ws.avoid.has(c.s));if(ok.length)return minBy(ok,cheap)}
+    return minBy(L,cheap)}
+  const cur=winner(G.trick,G),last=G.trick.length===3,lead=G.trick[0].c.s,voidLead=!L.some(c=>c.s===lead);
+  if(team(cur.p)===team(p)){if(last||isMaster(cur.c,p))return maxBy(L,c=>pts(c,G)-(isT(c,G)?40:0));
+    if(sig&&voidLead){const d=sigDiscard(p,L);if(d)return d}return minBy(L,cheap)}
+  const w=L.filter(c=>beats(c,cur.c,G));
+  if(w.length){if(last)return minBy(w,c=>str(c,G));const m=w.filter(c=>isMaster(c,p));return m.length?minBy(m,c=>str(c,G)):minBy(w,c=>str(c,G))}
+  if(sig&&voidLead){const d=sigDiscard(p,L);if(d)return d}
+  return minBy(L,cheap)};
+const _runDeal3=runDeal;runDeal=function(){if(G){G.sig=[[],[],[],[]];G.ashkalSuit=null;G.ashkalRound=0;const el=$('sigNote');if(el)el.textContent=''}return _runDeal3()};
+bidding=async function(){
+  const ex=G.exposed,isA=ex.r==='A';let bid=null,by=null;
+  const label=b=>b.t==='sun'?(b.ashkal?'أشكل!':pick(LINES.sun)):b.t==='hokm'?pick(LINES.hokm(b.s)):'';
+  for(let round=1;round<=2&&!bid;round++){
+    for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;G.turn=p;renderSeats();if(bid&&bid.t==='sun')break;
+      const partnerBid=bid&&team(by)===team(p);
+      const canSun=!bid||(bid.t==='hokm'&&!partnerBid&&!isA);
+      if(bid&&!canSun){if(p===0)say(partnerBid?'ما تقدر تشتري على خويك':'الإكة ما تقلب صن إذا انشرت حكم');await sleep(500);continue}
+      const canAshkal=!bid&&!isA&&i>=3;
+      let b;
+      if(p===0){const o=[];
+        if(!bid){if(round===1)o.push(['حكم '+SUITS[ex.s],{t:'hokm',s:ex.s}]);else if(i===4&&isA)o.push(['حكم ثاني',{t:'hokm2'}]);else for(let s=0;s<4;s++)if(s!==ex.s)o.push(['حكم '+SUITS[s],{t:'hokm',s}])}
+        o.push(['صن',{t:'sun'}]);if(canAshkal)o.push(['أشكل',{t:'sun',ashkal:true}]);o.push([round===1?'بس':'ولا',{t:'pass'},'ghost']);
+        say(bid?'فيه حكم، تبي تحوّلها صن؟':round===1?'دورك: تشتري؟':'الجولة الثانية: تشتري؟');b=await askChoice('',o)}
+      else{await sleep(rnd(650,950));b=botBid(p,ex,round,bid,canAshkal)}
+      if(!G||G.dead)return null;
+      if(round===2&&i===4&&isA&&(b.t==='hokm'||b.t==='hokm2')){
+        announce(p,'حكم ثاني!');SFX.knock();await sleep(800);if(!G||G.dead)return null;let over=null;
+        for(const q of [(p+1)%4,(p+3)%4]){G.turn=q;renderSeats();let d;
+          if(q===0){say('الموزّع قال حكم ثاني. تاخذها صن؟');d=await askChoice('',[['صن',true],['بس',false,'ghost']])}else{await sleep(700);d=botBid(q,ex,2,{t:'hokm'}).t==='sun'}
+          if(!G||G.dead)return null;
+          if(d){over=q;break}announce(q,'بس');await sleep(400)}
+        if(over!==null){announce(over,pick(LINES.sun));bid={t:'sun'};by=over;await sleep(650);break}
+        if(b.t==='hokm2'){G.turn=0;renderSeats();say('سمِّ الحكم');b=await askChoice('',[0,1,2,3].filter(s=>s!==ex.s).map(s=>['حكم '+SUITS[s],{t:'hokm',s}]));if(!G||G.dead)return null}
+      }
+      if(b.t==='pass'){announce(p,pick(round===1?LINES.pass1:LINES.pass2));SFX.knock()}else{announce(p,label(b));bid=b;by=p;if(b.ashkal){G.ashkalSuit=ex.s;G.ashkalRound=round}}
+      await sleep(650)}
+  }
+  return bid?{bid,by}:null};
+const _fin3=finishDeal;finishDeal=function(q){_fin3(q);if(G&&G.ashkal&&G.ashkalSuit!=null)save.st['ashkal'+G.ashkalRound]=(save.st['ashkal'+G.ashkalRound]||0)+1};
+const _doubling3=doubling;doubling=async function(){await _doubling3();if(G&&G.ashkal&&G.buyer===2&&G.ashkalSuit!=null)sigNote()};
+
+/* ---------- v4: show the declared project's cards in full at the start of trick 2 ---------- */
+(()=>{const st=document.createElement('style');st.textContent='.seat .pl.projrev{flex-wrap:nowrap;gap:0;position:relative;z-index:3;padding:3px 4px;background:#000000a0;border-radius:8px}.seat .pl.projrev .card{--cw:32px;margin:0 0 0 -14px;box-shadow:-1px 1px 3px #0007}.seat .pl.projrev .card:first-child{margin-left:0}.s1 .pl.projrev{align-self:flex-start}.s3 .pl.projrev{align-self:flex-end}';document.head.appendChild(st)})();
+const NEED={'سرا':3,'خمسين':4,'مية':5,'أربعمية':4};
+function projCards(p,D){const hand=G.hands[p].concat(G.playedBy[p]||[]);const ri=c=>RANKS.indexOf(c.r);
+  if(D==='أربعمية')return hand.filter(c=>c.r==='A').sort((a,b)=>a.s-b.s);
+  if(D==='مية')for(const r of ['A','10','K','Q','J']){if(r==='A'&&G.mode==='sun')continue;const cs=hand.filter(c=>c.r===r);if(cs.length===4)return cs.sort((a,b)=>a.s-b.s)}
+  const need=NEED[D]||3;let best=[];
+  for(let s=0;s<4;s++){const cs=hand.filter(c=>c.s===s).sort((a,b)=>ri(a)-ri(b));let run=[];
+    for(const c of cs){if(run.length&&ri(c)===ri(run[run.length-1])+1)run.push(c);else run=[c];
+      const cand=run.length>need?run.slice(-need):run.slice();if(cand.length>best.length||(cand.length===best.length&&cand.length&&ri(cand[cand.length-1])>ri(best[best.length-1])))best=cand}}
+  return best}
+const _renderSeats4=renderSeats;renderSeats=function(){_renderSeats4();if(!G||!G.decl)return;
+  for(const p of [1,2,3]){const el=$('seat'+p);if(!el)continue;const pl=el.querySelector('.pl');if(!pl)continue;
+    const on=G.revealOn&&G.decl[p]&&!G.ended&&save.bluffOn;pl.classList.toggle('projrev',!!on);
+    if(on){const cs=projCards(p,G.decl[p]);const k='__proj'+cs.map(key).join();if(pl.dataset.pk!==k||pl.dataset.k!=='__proj'){pl.dataset.pk=k;pl.innerHTML='';cs.forEach(c=>pl.appendChild(cardEl(c)))}pl.dataset.k='__proj'}
+    else if(pl.dataset.pk){pl.dataset.pk=''}}};
