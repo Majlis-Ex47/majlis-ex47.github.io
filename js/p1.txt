@@ -1,0 +1,153 @@
+
+{
+const $=id=>document.getElementById(id);
+const SUITS=['♠','♥','♣','♦'],RED=[0,1,0,1],SN=['شريحة','هاص','سباتي','ديمن'];
+const RANKS=['7','8','9','10','J','Q','K','A'];
+const SUN_O=['7','8','9','J','Q','K','10','A'],HOKM_O=['7','8','Q','K','10','A','9','J'];
+const SP={A:11,'10':10,K:4,Q:3,J:2},TP={J:20,'9':14,A:11,'10':10,K:4,Q:3};
+const NAMES=['أنت','يمينك','خويك','يسارك'],DEFN=NAMES.slice();
+const PG={sun:{'سرا':4,'خمسين':10,'مية':20,'أربعمية':40},hokm:{'سرا':2,'خمسين':5,'مية':10}};
+const RAWP={'سرا':20,'خمسين':50,'مية':100,'أربعمية':200};
+const RK={'سرا':1,'خمسين':2,'مية':3,'أربعمية':4};
+const OFF=[[0,20],[26,0],[0,-20],[-26,0]],FROM=[[0,230],[230,0],[0,-200],[-230,0]];
+const key=c=>c.r+c.s,team=p=>p%2;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const deck=()=>{const d=[];for(let s=0;s<4;s++)for(const r of RANKS)d.push({r,s});return d};
+const pick=a=>a[Math.random()*a.length|0];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const isEmo=t=>/^\p{Extended_Pictographic}/u.test(t);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function weekKey(){const d=new Date();const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(t.getDay()+1)%7;t.setDate(t.getDate()-day);return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()}
+const hash=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffleR=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const C=x=>({r:x.slice(0,-1),s:+x.slice(-1)});
+
+/* ---------- save ---------- */
+const DST={deals:0,dw:0,games:0,gw:0,kab:0,qOk:0,qWrong:0,bluff:0,bluffTry:0,decl:0,dbl:0,reacts:0,quick:0,full:0,lab:0,tour:0,agree:0,plays:0,lucky:0,sessions:0,abandon:0,caught:0};
+const VKEYS=['jahwari','hamasi','khafeef','thageel','samt'];
+let save={xp:0,speed:1,sound:true,freePlay:true,vol:.8,fx:true,phrases:true,bluffOn:true,floorAnim:true,titleOn:true,pinTitle:'',pack:'hamasi',
+  name:'',back:'sadu',face:'classic',floor:'felt',bots:['','','',''],vo:['hamasi','thageel','jahwari','khafeef'],
+  first:Date.now(),days:[],unlocked:[],tips:{},firsts:{},code:'',invitedBy:'',inviteDone:false,
+  daily:{date:'',ids:[],prog:{},done:false},week:{key:'',bluff:0,qaid:0},tour:{stage:1,best:0,champ:0,tries:{}},exits:[],dev:{on:false,seed:'',reveal:false,pers:['','','','']},st:Object.assign({},DST)};
+try{const s=JSON.parse(localStorage.getItem('majlis-baloot-v3'));if(s){save=Object.assign(save,s);save.st=Object.assign({},DST,s.st||{});
+  if(!Array.isArray(save.vo)||!save.vo.every(x=>VKEYS.includes(x)))save.vo=['hamasi','thageel','jahwari','khafeef'];
+  for(const k of ['tips','firsts'])if(typeof save[k]!=='object'||!save[k])save[k]={};if(!Array.isArray(save.unlocked))save.unlocked=[];if(!Array.isArray(save.days))save.days=[];
+  save.tour=Object.assign({stage:1,best:0,champ:0,tries:{}},save.tour||{});if(!save.tour.tries||typeof save.tour.tries!=='object')save.tour.tries={};if(!Array.isArray(save.exits))save.exits=[];save.dev=Object.assign({on:false,seed:'',reveal:false,pers:['','','','']},save.dev||{});save.week=Object.assign({key:'',bluff:0,qaid:0},save.week||{})}}catch(e){}
+if(!save.code){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';save.code=Array.from({length:5},()=>A[Math.random()*A.length|0]).join('')}
+save.st.sessions++;if(!save.days.includes(today())){save.days.push(today());save.days=save.days.slice(-60)}
+if(save.week.key!==weekKey())save.week={key:weekKey(),bluff:0,qaid:0};
+const persist=()=>{try{localStorage.setItem('majlis-baloot-v3',JSON.stringify(save))}catch(e){}};persist();
+const TITLES=['مبتدئ','هاوي','لاعب مجلس','قنّاص أكلات','محترف','شيخ البلوت','أسطورة'];
+function lvInfo(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need=100+(l-1)*40}return{l,cur:xp,need}}
+const lvTitle=l=>TITLES[Math.min(TITLES.length-1,(l-1)/4|0)];
+function addXp(n){const b=lvInfo(save.xp).l;save.xp+=Math.max(0,Math.round(n));persist();const a=lvInfo(save.xp).l;if(a>b){toast('طلعت مستوى '+a+'!');SFX.fanfare()}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2900)}
+
+/* ---------- player titles (hand-written) ---------- */
+const TT={
+  proj:['أبو المشاريع','صاحب المشاريع','ملك السرا'],bluff:['المهوّش','ما يؤتمن على مشروع','أبو التهويش'],dbl:['أبو دبل','ما يخاف','مدبّل المجلس'],
+  win:['شيخ المجلس','الذيب','ما ينغلب'],stub:['صبور ولا يمل','ما ييأس','أبو المحاولات'],lots:['ما يفارق المجلس','ساكن المجلس','أبو صكّات'],
+  rand:['يلعب على حظه','يرمي وسلامتك','على البركة'],lucky:['وجهه خير','ورقه ذهب','محظوظ'],kab:['أبو الكبابيت','الكبّات'],honest:['صادق المشاريع','كلمته وحدة']};
+function titleCands(st){const d=st.deals||0;if(d<10)return[];const c=[];const r=(a,b)=>b?a/b:0;
+  const add=(k,score)=>{if(score>=1)c.push({k,score})};
+  add('proj',r(st.decl,d)/.5);add('bluff',r(st.bluffTry,d)/.3);add('dbl',r(st.dbl,d)/.25);add('win',r(st.dw,d)/.6);
+  if(d>=20)add('stub',(.35-r(st.dw,d))>0?1+(.35-r(st.dw,d)):0);add('lots',d/60);
+  if(st.plays>=30)add('rand',(.35-r(st.agree,st.plays))>0?1.2:0);add('lucky',r(st.lucky,d)/.35);add('kab',(st.kab||0)/3);
+  if(st.decl>=8&&!st.bluffTry)add('honest',1.05);
+  return c.sort((a,b)=>b.score-a.score)}
+const tName=(k,d)=>TT[k][Math.floor((d||0)/25)%TT[k].length];
+function myTitle(){if(!save.titleOn)return'';const av=availTitles();if(save.pinTitle&&av.includes(save.pinTitle))return save.pinTitle;const c=titleCands(save.st);return c.length?tName(c[0].k,save.st.deals):''}
+function availTitles(){if(devOn())return Object.values(TT).flat().concat(['كاشف التهويش','أبو القيد الغلط','مهوّش الأسبوع','بطل البطولة']);const s=titleCands(save.st).map(x=>tName(x.k,save.st.deals));return s.concat(myBadges())}
+function myBadges(){const b=[];if(save.tour.champ)b.push('بطل البطولة');const lb=LB.rows;
+  if(save.st.qOk>=3&&lb.every(p=>p.me||num((p.st||{}).qOk)<=save.st.qOk))b.push('كاشف التهويش');
+  if(save.st.qWrong>=3&&lb.every(p=>p.me||num((p.st||{}).qWrong)<=save.st.qWrong))b.push('أبو القيد الغلط');
+  const wk=LB.week;if(save.week.bluff>=3&&wk.length&&wk[0].me)b.push('مهوّش الأسبوع');return b}
+function titleOfDoc(p){const st=p.st||{};const c=titleCands(st);return p.title||(c.length?tName(c[0].k,st.deals):'')}
+
+/* ---------- platform ---------- */
+const P={db:null,user:null,tts:null,sample:null,uid:null,owner:false};
+const devOn=()=>P.owner&&save.dev.on;
+const LB={rows:[],week:[],ghosts:[],inv:0};
+const num=v=>typeof v==='number'&&isFinite(v)?v:0;
+(async()=>{try{if(!window.claude||!claude.use)return;
+  const [db,user,tts]=await Promise.all(['db','user','tts'].map(n=>claude.use(n).catch(()=>null)));
+  Object.assign(P,{db,user,tts});
+  if(user){P.uid=await user.id().catch(()=>null);P.owner=!!(await user.isOwner().catch(()=>false))}
+  if(db){db.collection('plays').onSnapshot(s=>{LB.raw=s.docs.map(d=>Object.assign({id:d.id},d.data()));buildLB();if(!$('scrMenu').classList.contains('hide'))renderMenu()},()=>{})}
+  if(P.owner){$('devGrp').classList.remove('hide')}
+}catch(e){}})();
+function buildLB(){const raw=LB.raw||[];const wk=weekKey();
+  LB.rows=raw.map(p=>Object.assign({},p,{me:p.id===P.uid}));
+  LB.week=LB.rows.filter(p=>p.week&&p.week.key===wk).map(p=>({name:String(p.name||'بدون اسم').slice(0,16),score:num(p.week.bluff),me:p.me})).filter(x=>x.score>0||x.me).sort((a,b)=>b.score-a.score);
+  if(!LB.week.some(x=>x.me))LB.week.push({name:save.name||'أنت',score:save.week.bluff,me:true});LB.week.sort((a,b)=>b.score-a.score);
+  LB.ghosts=LB.rows.filter(p=>!p.me&&p.name&&num((p.st||{}).deals)>=3);
+  LB.inv=raw.filter(p=>p.invitedBy===save.code&&p.id!==P.uid).length;
+  if(LB.inv>0)unlock('b:rab3','دعيت خويك! انفتح لك ظهر «مجلس الربع»')}
+let syncChain=Promise.resolve();
+function syncPlay(){if(!P.db||!P.uid||devOn())return;const i=lvInfo(save.xp);
+  const data={name:(save.name||'بدون اسم').slice(0,16),xp:save.xp,level:i.l,title:myTitle(),st:save.st,look:{back:save.back,face:save.face,floor:save.floor,pack:save.pack},
+    first:save.first,last:Date.now(),days:save.days.length,week:save.week,tour:save.tour,exits:save.exits.slice(-20),code:save.code,invitedBy:save.invitedBy||'',bluffOn:save.bluffOn};
+  syncChain=syncChain.then(()=>P.db.doc('plays/'+P.uid).set(data)).catch(()=>{})}
+
+/* ---------- unlockables, missions ---------- */
+const REWARDS=['b:pearl','b:emerald','f:istiraha','b:turq'];
+function unlock(id,msg){if(save.unlocked.includes(id))return;save.unlocked.push(id);persist();if(msg){toast(msg);SFX.fanfare()}}
+const isLocked=id=>!devOn()&&LOCKABLE.includes(id)&&!save.unlocked.includes(id);
+const LOCKABLE=['b:pearl','b:emerald','b:turq','f:istiraha','b:rab3','b:champ'];
+const MISS={q1:['العب صكّة سريعة','quick',1],q3:['العب ٣ أدوار','deal',3],decl:['أعلن مشروع (صدق أو تهويش)','decl',1],rx:['أرسل ٣ رأكشنات','rx',3],lab:['جرّب مختبر اليد','lab',1],
+  win:['افز في دور','win',1],big:['خذ أكلة فيها ٢٠ بنط أو أكثر','big',1],qaid:['قيّد قيد صح','qok',1],tour:['العب مرحلة في البطولة','tour',1],full:['العب دور في قيم كامل','full',1],
+  bluff:['هوّش ويمشي تهويشك','bluff',1],dbl:['قول دبل أو ثري','dbl',1]};
+function ensureDaily(){const d=today();if(save.daily.date===d)return;const ids=Object.keys(MISS);const h=hash(d);const pk=[];let i=0;
+  while(pk.length<3){const id=ids[(h+i*7)%ids.length];if(!pk.includes(id)&&(save.bluffOn||!['decl','bluff','qaid'].includes(id)))pk.push(id);i++}
+  save.daily={date:d,ids:pk,prog:{},done:false};persist()}
+function ev(name,k=1){ensureDaily();let changed=false;
+  for(const id of save.daily.ids){const m=MISS[id];if(m[1]===name&&(save.daily.prog[id]||0)<m[2]){save.daily.prog[id]=(save.daily.prog[id]||0)+k;changed=true;if(save.daily.prog[id]>=m[2])toast('خلصت مهمة: '+m[0])}}
+  if(changed&&!save.daily.done&&save.daily.ids.every(id=>(save.daily.prog[id]||0)>=MISS[id][2])){save.daily.done=true;addXp(100);const r=REWARDS.find(x=>!save.unlocked.includes(x));
+    if(r)unlock(r,'خلصت مهام اليوم! +١٠٠ خبرة وانفتح لك '+rewardName(r));else toast('خلصت مهام اليوم! +١٠٠ خبرة')}
+  persist()}
+function first(k,label){if(save.firsts[k])return;save.firsts[k]=1;addXp(30);toast('أول مرة '+label+'! +٣٠ خبرة')}
+
+/* ---------- sound ---------- */
+let AC=null,NB=null,MG=null;
+function ac(){if(!save.sound)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination)}if(AC.state==='suspended')AC.resume();MG.gain.value=save.vol}catch(e){AC=null}return AC}
+function noise(a){if(!NB){const n=a.sampleRate*.6|0;NB=a.createBuffer(1,n,a.sampleRate);const d=NB.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=(l+.04*w)/1.04;d[i]=w*.7+l*2}}const s=a.createBufferSource();s.buffer=NB;return s}
+function nz(a,t,dur,type,f0,f1,q,vol,atk=.004){const s=noise(a),f=a.createBiquadFilter(),g=a.createGain();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random()*.3);s.stop(t+dur+.02)}
+function tone(fr,dur,type='sine',vol=.18,delay=0,f1){const a=ac();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay;
+  o.type=type;o.frequency.setValueAtTime(fr,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(MG);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+const W=f=>{const a=ac();if(!a)return;try{f(a,a.currentTime)}catch(e){}};
+const SFX={
+  pull(){W((a,t)=>nz(a,t,.13,'bandpass',5200,1800,1.2,.28,.03))},
+  slap(d=0){W((a,t)=>{t+=d;nz(a,t,.045,'highpass',2600,2000,.7,.55);nz(a,t,.09,'bandpass',700,380,1.1,.6,.002)});tone(115,.09,'sine',.22,d,70)},
+  throwCard(){this.pull();this.slap(.12)},
+  slide(len=.3){W((a,t)=>nz(a,t,len,'bandpass',2600,900,.9,.22,.05))},
+  shuffle(){W((a,t)=>{let x=0;for(let i=0;i<30;i++){x+=.045-i*.0009;nz(a,t+x,.03,'highpass',3800,3000,.8,.18+Math.random()*.1,.002)}nz(a,t+x+.05,.35,'bandpass',1800,600,.7,.3,.08);nz(a,t+x+.45,.06,'bandpass',600,300,1,.4)})},
+  dealOne(d=0){W((a,t)=>{nz(a,t+d,.07,'bandpass',4200,2000,1,.2,.01);nz(a,t+d+.06,.03,'highpass',2200,1800,.7,.16)})},
+  ours(){tone(660,.14);tone(880,.22,'sine',.18,.1)},theirs(){tone(330,.2,'triangle',.12)},
+  pop(){tone(600,.08,'sine',.15,0,900)},
+  knock(){W((a,t)=>{for(const d of [0,.13]){nz(a,t+d,.06,'bandpass',260,180,2,.7)}});tone(90,.07,'sine',.3);tone(90,.07,'sine',.3,.13)},
+  drum(d=0,v=.5){W((a,t)=>nz(a,t+d,.25,'lowpass',300,60,1,v,.003));tone(70,.4,'sine',.45,d,38)},
+  dbl(){if(!save.fx)return this.knock();this.drum(0);this.drum(.18,.4);tone(220,.35,'sawtooth',.06,.1,330)},
+  three(){if(!save.fx)return this.knock();this.drum(0);this.drum(.15);this.drum(.3,.6);tone(330,.4,'sawtooth',.07,.3,495)},
+  qaid(){tone(160,.5,'sawtooth',.12);tone(120,.6,'sawtooth',.1,.15)},
+  qaidRight(){if(!save.fx)return;this.knock();[523,659,784].forEach((f,i)=>tone(f,.18,'triangle',.16,.25+i*.09))},
+  qaidWrong(){if(!save.fx)return;this.knock();[400,320,250].forEach((f,i)=>tone(f,.22,'triangle',.15,.25+i*.12));tone(90,.5,'sawtooth',.08,.6)},
+  kaboot(){if(!save.fx)return this.fanfare();for(let i=0;i<8;i++)this.drum(i*.07,.25);[523,659,784,1046,1318].forEach((f,i)=>tone(f,.4,'sine',.2,.6+i*.1))},
+  fanfare(){[523,659,784,1046].forEach((f,i)=>tone(f,.3,'sine',.18,i*.12))},lose(){[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.16))}};
+const VOICES={jahwari:['جهوري','rounded',.75],hamasi:['حماسي','glassy',1.35],khafeef:['خفيف','airy',1.55],thageel:['ثقيل','buttery',.55],samt:['صامت',null,0]};
+const PACKS={hadi:['مجلس هادي',1.0,.35,'خلها تمشي…'],hamasi:['دوانية حماسية',1.35,.9,'يلا يا شباب! صن!'],mix:['مختلط',1.2,.6,'دبل! خلنا نشوف']};
+function speak(t,p=0){if(!save.sound)return;const v=VOICES[save.vo[p]]||VOICES.hamasi;if(!v[1])return;const rate=(PACKS[save.pack]||PACKS.hamasi)[1];
+  if(P.tts){P.tts.speak(t,{voice:v[1],rate,language:'ar'}).catch(()=>{});return}
+  if(!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.pitch=v[2];u.rate=rate*.95;
+    const vv=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith('ar'));if(vv)u.voice=vv;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- bot personalities & phrases ---------- */
+const PERS={
+  mut:{n:'متهور',bid:-1.2,dbl:-1.6,bluff:.3,qaid:.55,acc:.4,play:.85},
+  hat:{n:'حذر',bid:1,dbl:1.5,bluff:.05,qaid:.16,acc:.85,play:.95},
+  muh:{n:'مهوّش',bid:0,dbl:-.3,bluff:.42,qaid:.33,acc:.55,play:.9},
+  haf:{n:'حافظ',bid:.2,dbl:0,bluff:.1,qaid:.42,acc:.9,play:1}};
+const LINES={sun:['صن!','صن يا شباب!','صن! خلّوها علينا!'],hokm:s=>['حكم '+SN[s]+'!','حكم '+SN[s]+' يا جماعة!'],
+  pass1:['بس','بس، ما عندي شي'],pass2:['ولا','ولا والله'],
