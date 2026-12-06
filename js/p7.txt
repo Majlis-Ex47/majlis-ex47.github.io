@@ -1,0 +1,42 @@
+  const sb=document.createElement('div');sb.className='opts2 sm';[['قيد صح','qaidRight'],['قيد غلط','qaidWrong'],['دبل','dbl'],['ثري','three'],['كبوت','kaboot'],['خلط','shuffle'],['توزيع','dealOne']].forEach(([n,k])=>{const x=document.createElement('button');x.className='ghost';x.textContent='▶ '+n;x.onclick=()=>{ac();SFX[k]()};sb.appendChild(x)});row('لحظات الدراما',sb);
+  const tb=document.createElement('div');tb.className='opts2 sm';for(let i=1;i<=8;i++){const x=document.createElement('button');x.className='ghost'+(save.tour.stage===i?' on':'');x.textContent=i;x.onclick=()=>{save.tour.stage=i;persist();renderSet()};tb.appendChild(x)}row('انقز لمرحلة في البطولة',tb)}
+$('nmIn').oninput=e=>{save.name=e.target.value.trim();persist();applyLook()};
+$('setBack').onclick=goMenu;
+const inviteText=()=>'تعال العب معي بلوت في «مجلس البلوت» 🃏 فيه تهويش وقيد ودبل. لما تدخل حط رمزي في التخصيص: '+save.code+' وناخذ اثنينا ظهر ورق «مجلس الربع».';
+$('copyInv').onclick=$('invBtn').onclick=()=>navigator.clipboard.writeText(inviteText()).then(()=>toast('انسخت، أرسلها لربعك مع رابط اللعبة'),()=>toast('ما قدرت أنسخ'));
+$('codeGo').onclick=()=>{const c=$('codeIn').value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){$('codeMsg').textContent='الرمز ٥ حروف أو أرقام';return}
+  if(c===save.code){$('codeMsg').textContent='هذا رمزك أنت!';return}if(save.invitedBy){$('codeMsg').textContent='دخلت بدعوة قبل';return}
+  save.invitedBy=c;persist();$('codeMsg').textContent='تمام! خلص أول دور وينفتح لك ظهر «مجلس الربع»';syncPlay()};
+$('wkShare').onclick=()=>navigator.clipboard.writeText('هالأسبوع مشّيت '+save.week.bluff+' تهويش في «مجلس البلوت» وما انمسكت 😏 تقدر تكسرها؟ رمزي: '+save.code).then(()=>toast('انسخت، تحدّ ربعك'),()=>toast('ما قدرت أنسخ'));
+
+/* ---------- menu ---------- */
+function renderSnd(){$('sndBtn').textContent='الصوت: '+(save.sound?'شغّال':'طافي')}
+$('sndBtn').onclick=()=>{save.sound=!save.sound;persist();renderSnd();if(save.sound)SFX.throwCard()};
+function countUp(el,v){const s=performance.now();const f=n=>{const k=Math.min(1,(n-s)/700);el.textContent=Math.round(v*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function renderMenu(){const s=save.st,i=lvInfo(save.xp);ensureDaily();
+  $('pName').textContent=save.name||'لاعب جديد';$('avL').textContent=(save.name||'؟').trim().charAt(0)||'؟';
+  $('pTitle').textContent=myTitle()?'«'+myTitle()+'»':'';
+  $('pLv').textContent='مستوى '+i.l+' · '+lvTitle(i.l)+' · '+i.cur+'/'+i.need+' خبرة'+(LB.inv?' · دعيت '+LB.inv:'');$('av').style.setProperty('--p',(i.cur/i.need*100)+'%');
+  const bd=$('pBadges');bd.innerHTML='';myBadges().forEach(t=>{const e=document.createElement('span');e.className='badge';e.textContent=t;bd.appendChild(e)});
+  $('tourSub').textContent=save.tour.champ?'بطل '+save.tour.champ+' مرة · مرحلة '+save.tour.stage:'مرحلة '+save.tour.stage+' من ٨: '+STAGES[save.tour.stage-1];
+  const ms=$('mis');ms.innerHTML='';save.daily.ids.forEach(id=>{const m=MISS[id];const v=Math.min(m[2],save.daily.prog[id]||0);const d=document.createElement('div');d.className='mi'+(v>=m[2]?' done':'');
+    const a=document.createElement('span');a.textContent=(v>=m[2]?'✓ ':'')+m[0];const b=document.createElement('small');b.textContent=v+'/'+m[2];const pb=document.createElement('div');pb.className='pb';const ii=document.createElement('i');ii.style.width=(v/m[2]*100)+'%';pb.appendChild(ii);d.append(a,b,pb);ms.appendChild(d)});
+  const nx=REWARDS.find(x=>!save.unlocked.includes(x));$('misNote').textContent=save.daily.done?'خلصتها! ارجع بكرة':'الجايزة: +١٠٠ خبرة'+(nx?' و'+rewardName(nx):'');
+  const wm=$('wkMine');wm.innerHTML='';const wa=document.createElement('span');wa.textContent='مشّي ٣ تهويشات بدون ما تنمسك';const wb=document.createElement('small');wb.textContent=Math.min(3,save.week.bluff)+'/3';
+  const wp=document.createElement('div');wp.className='pb';const wi=document.createElement('i');wi.style.width=Math.min(100,save.week.bluff/3*100)+'%';wp.appendChild(wi);wm.append(wa,wb,wp);
+  $('wkNote').textContent='يتصفّر كل سبت';
+  const lb=$('lb');lb.innerHTML='';(LB.week.length?LB.week:[{name:save.name||'أنت',score:save.week.bluff,me:true}]).slice(0,5).forEach((p,i)=>{const d=document.createElement('div');if(p.me)d.className='me';
+    const b=document.createElement('b');b.textContent=i+1;const sn=document.createElement('span');sn.textContent=p.name+(p.me?' (أنت)':'');const em=document.createElement('em');em.textContent=p.score;d.append(b,sn,em);lb.appendChild(d)});
+  $('stats').innerHTML='';[['أدوار',s.deals],['فزت فيها',s.dw],['قيمات فايزة',s.gw],['كبوت',s.kab],['قيود صح',s.qOk],['تهويش مشى',s.bluff]].forEach(([a,b])=>{const d=document.createElement('div');const x=document.createElement('b');const y=document.createElement('span');y.textContent=a;d.append(x,y);$('stats').appendChild(d);countUp(x,b)});
+  document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===save.speed));renderSnd()}
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{save.speed=+b.dataset.sp;persist();renderMenu()});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;ac();
+  if(g==='quick'||g==='full')newMatch(g);else if(g==='tour')openTour();else if(g==='set'){show('scrSet');renderSet()}else{show('scrLab');renderLab()}});
+(()=>{const st=$('stage');const cs=[{r:'J',s:1},{r:'A',s:0},{r:'10',s:3},{r:'K',s:2}];
+  const from=[[0,260],[300,0],[0,-260],[-300,0]],to=[[0,22],[30,0],[0,-22],[-30,0]];
+  cs.forEach((c,i)=>{const e=cardEl(c,'hc');e.style.cssText=`--fx:${from[i][0]}px;--fy:${from[i][1]}px;--tx:${to[i][0]}px;--ty:${to[i][1]}px;--r:${[-12,18,-24,8][i]}deg;animation-delay:${i*.35}s`;st.appendChild(e)});
+  for(let i=0;i<9;i++){const s=document.createElement('span');s.className='suit';s.textContent=SUITS[i%4];s.style.left=(5+i*11)+'%';s.style.animationDuration=(9+i%4*3)+'s';s.style.animationDelay=(-i*1.7)+'s';st.appendChild(s)}})();
+
+try{speechSynthesis.getVoices()}catch(e){}
+ensureDaily();applyLook();renderMenu();
+}
