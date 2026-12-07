@@ -1,0 +1,11 @@
+/* ---------- v11.4: «العب قيم» gets its old name back; new card «قيم من ٥٢»: both teams start on 52 and play to 152 ---------- */
+(function(){const f=MODES9.find(m=>m.k==='full');if(f){f.t='العب قيم';f.p='لين ١٥٢ مع ربعك البوتات'}
+  if(!MODES9.some(m=>m.k==='f52'))MODES9.splice(Math.max(0,MODES9.findIndex(m=>m.k==='full'))+1,0,{k:'f52',t:'قيم من ٥٢',p:'تبدون ٥٢ – ٥٢ لين ١٥٢',c:'#6a2bc4',i:'♣',ch:()=>['أقصر من القيم','دبل وقيد']});
+  mi9=Math.max(0,MODES9.findIndex(m=>m.k===save.mode9))})();
+const F52={total:[52,52],f52:1};
+const _startMode15=startMode9;startMode9=function(k){if(k==='f52'){save.mode9=k;persist();return newMatch('full',Object.assign({},F52))}return _startMode15(k)};
+const _newMatch15=newMatch;newMatch=function(kind,custom,stage){
+  if(kind==='full'&&!custom&&G&&G.custom&&G.custom.f52&&document.body.dataset.scr==='scrGame'&&!NET)custom=Object.assign({},F52);
+  return _newMatch15(kind,custom,stage)};
+const _renderInfo15=renderInfo;renderInfo=function(){const r=_renderInfo15.apply(this,arguments);try{if(G&&G.custom&&G.custom.f52&&$('gTarget'))$('gTarget').textContent='من ٥٢ لين ١٥٢'}catch(e){}return r};
+try{if($('home9'))renderHome9()}catch(e){}
