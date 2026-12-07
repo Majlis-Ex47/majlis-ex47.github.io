@@ -1,0 +1,2 @@
+/* ---------- v10.1: show why the connection failed ---------- */
+needOnline9=function(b){if(FB9.ok)return false;b.innerHTML='<div class="soon9"><i>📡</i><b>ما في اتصال</b><p></p><small style="opacity:.6;direction:ltr;display:block"></small></div>';b.querySelector('p').textContent=FB9.err?'ما قدرنا نتصل بالسيرفر. تأكد من النت وحاول مرة ثانية.':'نتصل بالسيرفر… ثواني';b.querySelector('small').textContent=FB9.err||'';return true};
