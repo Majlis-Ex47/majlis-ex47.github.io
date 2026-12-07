@@ -1,0 +1,34 @@
+/* ---------- v12.2: calmer home — one accent colour (red), white cards with soft shadows, no heavy black blocks or 3D edges, every mode card in the same style, quiet tournament card ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+body[data-scr="scrMenu"]{background:#f4f1ec!important}
+body[data-scr="scrMenu"] .top,body[data-scr="scrMenu"] header{background:#f4f1ec!important}
+body[data-scr="scrMenu"] .sadu{display:none!important}
+#home9{color:#1d1d1f}
+#home9 .t9{background:#fff;color:#1d1d1f;box-shadow:0 1px 3px #0000001f;border:1px solid #0000000d}
+#home9 .t9 svg{color:#1d1d1f;fill:currentColor}#home9 .t9 .dot{border-color:#fff}
+#home9 .logo9 b{color:#1d1d1f;text-shadow:none;font-weight:900}#home9 .logo9 svg text{fill:#c8102e}
+#home9 .onl9{background:#fff;color:#444;box-shadow:0 1px 3px #0000001f}
+#home9 .card9.prof9{background:#fff;box-shadow:0 2px 10px #0000001a;border:1px solid #0000000d}
+#home9 .prof9 .avc{border-color:#fff;box-shadow:0 0 0 2px #e6e1d8}
+#home9 .prof9 .bub{background:transparent;box-shadow:none;padding:0;font-size:18px;color:#1d1d1f}
+#home9 .prof9 .lv{background:#f4f1ec;color:#1d1d1f;box-shadow:none;border-radius:8px}
+#home9 .prof9 .ttl{color:#8a6a2a}
+#home9 .stg9{background:#f7f5f1;border:1px solid #0000000a}#home9 .stg9 .row{color:#777}#home9 .stg9 .row b{color:#1d1d1f}
+#home9 .stg9 .seg i{background:#e6e1d8}#home9 .stg9 .seg i.on{background:#c8102e}#home9 .stg9 .seg i.cur{background:#c8102e;box-shadow:none;opacity:.55}
+#home9 .stg9 .xp{background:#e6e1d8}#home9 .stg9 .xp i{background:#c8102e}
+#home9 .mode9 .ar{background:#f4f1ec;color:#1d1d1f;box-shadow:none}
+#home9 .mc9{background:#1d1d1f!important;border:0;box-shadow:none;color:#fff}
+#home9 .mc9 h3{text-shadow:none}#home9 .mc9 .ic{opacity:.25}
+#home9 .mc9 .chips span{background:#ffffff1a}
+#home9 .mc9 .go{background:#c8102e;color:#fff;box-shadow:none}
+#home9 .dots9 i{background:#d9d3c8}#home9 .dots9 i.on{background:#1d1d1f}
+#home9 .two9 button{background:#fff;color:#1d1d1f;box-shadow:0 1px 4px #0000001f;border:1px solid #0000000d}
+#home9 .tour14{background:#fff;color:#1d1d1f;border:1px solid #0000000d;box-shadow:0 1px 4px #0000001f}
+#home9 .tour14 b{text-shadow:none}#home9 .tour14 small{color:#777;opacity:1}
+#home9 .tour14 svg{filter:none}#home9 .tour14 svg[fill="none"]{stroke:#1d1d1f;opacity:.35}
+#home9 .tour14 .pr i{background:#e6e1d8}#home9 .tour14 .pr i.on{background:#c8102e}#home9 .tour14 .pr i.cur{background:#c8102e;opacity:.55;box-shadow:none}
+#home9 .tour14 .tag{background:#f4f1ec;color:#1d1d1f}
+#home9 .pnow17{background:#fff;color:#c8102e;border:1.5px solid #c8102e;box-shadow:none}
+.nav9{background:#fff;box-shadow:0 -1px 8px #0000001a}
+.nav9 button{color:#8a8a8a}.nav9 .home b{color:#c8102e}
+.nav9 .home span.c{border-color:#f4f1ec;box-shadow:none}`;document.head.appendChild(st)})();
