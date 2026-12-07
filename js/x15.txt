@@ -38,7 +38,7 @@ const _lobby17=lobby9;lobby9=function(){const r=_lobby17.apply(this,arguments);c
   const code=sh.querySelector('.code');if(code&&!sh.querySelector('.qr17')){const box=document.createElement('div');box.className='qr17';const q=document.createElement('div');q.className='q';const sm=document.createElement('small');sm.textContent=url;box.append(q,sm);code.after(box);
     loadQR17().then(Q=>{if(!Q){q.remove();return}try{const g=Q(0,'M');g.addData(url);g.make();q.innerHTML=g.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){q.remove()}})}
   return r};
-(function(){const m=/[?&]room=([A-Za-z0-9]{3,8})/.exec(location.search);if(!m)return;const code=m[1].toUpperCase();try{history.replaceState(null,'',location.pathname)}catch(e){}
+(function(){const m=/[?&]room=([A-Za-z0-9]{3,8})/.exec(location.search);if(!m)return;const code=m[1].toUpperCase();setTimeout(()=>{try{const q=new URLSearchParams(location.search);q.delete('room');const t=q.toString();history.replaceState(null,'',location.pathname+(t?'?'+t:''))}catch(e){}},30000);
   let n=0;const t=setInterval(()=>{n++;if(typeof FB9!=='undefined'&&FB9.ok&&!NET){clearInterval(t);toast('ندخلك مجلس '+code+'…');joinRoom9(code)}else if(n>50||(typeof FB9!=='undefined'&&FB9.err)){clearInterval(t);toast('ما قدرنا ندخلك المجلس، حاول من «ادخل مجلس» بالرمز '+code)}},400)})();
 
 /* 3) big kaboot screen */
