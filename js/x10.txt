@@ -1,0 +1,11 @@
+/* ---------- v11.1: online fixes — friends' names stay on the host's table, bots are named from each player's own seat, clean top bar for guests ---------- */
+(()=>{const st=document.createElement('style');st.textContent='#net9 .top{background:transparent!important;position:absolute!important;color:#fff;box-shadow:none!important}';document.head.appendChild(st)})();
+const _applyLook12=applyLook;applyLook=function(){const r=_applyLook12.apply(this,arguments);if(NET&&NET.host&&NET.started&&NET.seats)for(let i=1;i<4;i++)if(NET.seats[i])NAMES[i]=String(NET.seats[i].name).slice(0,14);return r};
+const _leaveRoom12=leaveRoom9;leaveRoom9=function(){const wasHost=NET&&NET.host;_leaveRoom12();if(wasHost)try{applyLook()}catch(e){}};
+netPublishNow=function(){const n=NET;if(!n||!G||!FB9.ok)return;const D=FB9.D;
+  const v={n:++n.vn,kind:G.kind,names:NAMES.slice(),hum:[0,1,2,3].map(p=>p===0||!!(n.seats&&n.seats[p])),faces:[0,1,2,3].map(p=>{if(p===0)return myAv9();if(n.seats[p])return n.seats[p].avatar|0;try{return faceOf(p)}catch(e){return p}}),
+    counts:(G.hands||[[],[],[],[]]).map(h=>h.length),dealer:G.dealer|0,turn:G.turn==null?-1:G.turn,mode:G.mode?modeLabel(G):'',total:G.total||[0,0],
+    trick:(G.trick||[]).map(x=>({p:x.p,c:key(x.c)})),exposed:G.exposed?key(G.exposed):'',m:G.mode||'',tr:G.trump==null?-1:G.trump,decl:(G.decl||[]).map(d=>d||''),ann:n.ann||null,end:n.end||null};
+  D.set(R9('rooms/'+n.room+'/view'),v).catch(()=>{});
+  for(let s=1;s<4;s++)if(n.seats[s])D.update(R9('hands/'+n.room+'/'+s),{cards:(G.hands[s]||[]).map(key)}).catch(()=>{})};
+const _netRender12=netRender9;netRender9=function(){const n=NET;if(n&&!n.host&&n.view&&n.view.hum&&!n.view.fx12){const v=n.view;const lab=['','يمينك','خويك','يسارك'];v.names=(v.names||[]).map((x,p)=>p===0||v.hum[p]?x:'بوت · '+lab[(p-n.seat+4)%4]);v.fx12=1}return _netRender12()};
