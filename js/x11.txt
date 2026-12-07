@@ -1,0 +1,11 @@
+/* ---------- v11.2: online fixes — if a friend runs out of time the card played for them is always legal and no project is declared for them; guests see why a deal ended; score count-up never shows minus numbers ---------- */
+countUp=function(el,v){const s=performance.now();const f=n=>{const k=Math.max(0,Math.min(1,(n-s)/700));el.textContent=Math.round(v*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const _botCard13=botCard;botCard=function(p){if(netRemote(p)){const a=G.netAns&&G.netAns[p];if(G.netAns)delete G.netAns[p];const c=a&&a.card&&G.hands[p].find(x=>key(x)===a.card);if(c)return c;
+    const L=legal(G.hands[p],G.trick,G,p);let s=null;try{s=smartCard(p)}catch(e){}return(s&&L.some(x=>key(x)===key(s)))?s:L[0]}return _botCard13(p)};
+const _botDeclare13=botDeclare;botDeclare=function(p){if(netRemote(p)){const a=G.netAns&&G.netAns[p];if(a&&'decl' in a){const d=a.decl;delete a.decl;return d||null}return null}return _botDeclare13(p)};
+const _overlay13=overlay;overlay=function(h){_overlay13(h);if(!(NET&&NET.host&&h.includes('id="xpt"')))return;
+  setTimeout(()=>{if(!NET||!NET.end)return;const qd=$('qd'),nt=$('ntx');NET.end.why=String((qd&&qd.textContent)||(nt&&nt.textContent.split(' · ')[0])||'').slice(0,160);netPublish()},0)};
+const _netRender13=netRender9;netRender9=function(){const r=_netRender13();const n=NET,v9=$('net9');if(!n||n.host||!v9||!n.view)return r;const v=n.view,E=v.end,box=v9.querySelector('.res9');
+  if(box&&E&&E.why&&!box.querySelector('.why13')){const w=document.createElement('small');w.className='why13';w.style.cssText='display:block;margin-top:6px;max-width:260px;opacity:.9';w.textContent=E.why;box.insertBefore(w,box.querySelector('button'))}
+  if(box&&E&&E.over&&!box.querySelector('.stay13')){const s=document.createElement('small');s.className='stay13';s.style.cssText='display:block;margin-top:4px;opacity:.75';s.textContent='إذا المضيف بدأ جولة ثانية، تكمّل معاه على طول';box.appendChild(s)}
+  const cnt=(v.counts||[]).reduce((a,b)=>a+(b|0),0);if(box&&v.exposed&&!(v.trick||[]).length&&cnt===20)box.remove();return r};
