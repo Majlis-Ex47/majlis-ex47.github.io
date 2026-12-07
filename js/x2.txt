@@ -1,0 +1,125 @@
+/* ---------- v5: hands that play the cards, card-rank ladder with gems, outfit rewards, rankings, player card ---------- */
+(()=>{const st=document.createElement('style');st.textContent=`
+.hand3{position:absolute;left:50%;top:50%;width:82px;height:164px;margin:-10px 0 0 -41px;transform-origin:41px 10px;pointer-events:none;z-index:400;filter:drop-shadow(0 8px 10px #0007)}
+.hand3 svg{width:100%;height:100%;display:block}
+.rankbox{display:flex;align-items:center;gap:12px}.rankbox .card{--cw:46px;flex:none}.rankbox .rk{flex:1}.rankbox .rk b{font-size:18px;display:block}.rankbox .rk small{color:var(--mut);font-size:13px}
+.gems{display:flex;gap:6px;margin-top:6px}.gems i{width:13px;height:13px;transform:rotate(45deg);border-radius:3px;background:var(--line);display:inline-block}.gems i.on{background:linear-gradient(135deg,#ff7b6b,#b3261e);box-shadow:0 0 6px #e0473c88}
+.tiers{display:grid;gap:6px;margin:8px 0}.tiers .tr2{display:grid;grid-template-columns:62px repeat(4,1fr);gap:6px;align-items:center;font-weight:700;font-size:14px;justify-items:center}.tiers .tr2>span{justify-self:start}.tiers .card{--cw:34px;opacity:.3}.tiers .card.got{opacity:1}.tiers .card.cur{outline:3px solid var(--gold);outline-offset:1px;opacity:1}
+.rwd{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}.rwd svg{width:30px;height:56px;flex:none}.rwd .card{--cw:30px;flex:none}.rwd b{display:block}.rwd.got{outline:2px solid var(--gold)}
+.lbtabs2{display:flex;gap:6px;margin:6px 0}.lbtabs2 button{min-height:34px;font-size:13px;padding:2px 12px}.lbtabs2 button.on{background:var(--felt);color:#fff;border-color:var(--felt)}
+.lbrow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:15px}.lbrow>b{width:24px;text-align:center}.lbrow .card{--cw:24px;flex:none}.lbrow span{flex:1}.lbrow small{color:var(--mut);display:block;font-size:12px}.lbrow.me{font-weight:800;background:#d9a44122;border-radius:8px}
+.pcard{text-align:center}.pcard .pav{width:76px;height:76px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff;font-size:32px;font-weight:800;border:3px solid var(--gold)}.pcard .rankbox{justify-content:center;text-align:start;margin:8px 0}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.pstats div{background:var(--bg);border-radius:12px;padding:8px 4px}.pstats b{display:block;font-size:20px;color:var(--sadu)}.pstats span{font-size:12px;color:var(--mut)}
+.outfits .opt svg{width:32px;height:62px}.rankres{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px;margin:10px 0;font-weight:700}.rankres .card{--cw:34px}
+#scrGame .avw,#meAvw,#scrMenu .prof .av{cursor:pointer}`;document.head.appendChild(st)})();
+
+/* --- outfits and the hand drawing --- */
+const OUTFITS={kandura:['كندورة بيضاء','#f4f1ea','#dcd6c8',null],black:['ثوب أسود','#1f1f22','#3a3a40',null],hoodie:['هودي','#8d939a','#6f757c',null],checked:['قميص كاروهات','check','#7a1a14',null],
+  bisht_silver:['البشت الفضي','#3a2a1e','#c9cfd6','#c9cfd6'],bisht_king:['بشت الملك','#121212','#d9a441','#d9a441']};
+let HU=0;
+function handSVG(o,watch){const O=OUTFITS[o]||OUTFITS.kandura,u='hd'+(++HU),sk='#c98e62',ln='#8a5a3a';
+  const sleeve=O[1]==='check'?`url(#${u})`:O[1];
+  const defs=O[1]==='check'?`<pattern id="${u}" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b3261e"/><rect width="5" height="10" fill="#f1e3c6" opacity=".55"/><rect width="10" height="5" fill="#f1e3c6" opacity=".35"/></pattern>`:'';
+  const trim=O[3]?`<path d="M19 160 L23 100 M61 160 L57 100" stroke="${O[3]}" stroke-width="3.5"/>`:'';
+  const f=(x,y,h,w=7.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="${sk}" stroke="${ln}" stroke-width="1"/>`;
+  return `<svg viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs><path d="M13 160 L19 98 Q40 90 61 98 L67 160Z" fill="${sleeve}"/>${trim}
+<rect x="20" y="90" width="40" height="13" rx="5" fill="${O[2]}"/><path d="M24 91 Q19 62 25 42 L55 42 Q61 62 56 91Z" fill="${sk}" stroke="${ln}" stroke-width="1"/>
+${f(25,15,32)}${f(33,8,38)}${f(41,9,37)}${f(49,17,30,7)}<path d="M25 68 Q12 60 10 46 Q11 39 16 41 Q21 51 29 57Z" fill="${sk}" stroke="${ln}" stroke-width="1"/>
+${watch?'<rect x="24" y="80" width="32" height="10" rx="3" fill="#2a2a2a"/><circle cx="40" cy="85" r="7.5" fill="#d9c08a" stroke="#2a2a2a" stroke-width="2"/><path d="M40 85 L40 80.5 M40 85 L43 86" stroke="#2a2a2a" stroke-width="1.2"/>':''}</svg>`}
+const ROT=[0,-90,180,90];
+function outfitOf(p){if(p===0)return{o:isLocked('o:'+save.outfit)?'kandura':save.outfit,w:save.watch};return(G.outfits&&G.outfits[p])||{o:'kandura',w:false}}
+function handAnim(p,x,y){if(!save.handsOn)return;const mid=$('mid');if(!mid)return;const of=outfitOf(p);const h=document.createElement('div');h.className='hand3';h.innerHTML=handSVG(of.o,of.w);
+  const f=FROM[p],len=Math.hypot(f[0],f[1])||1,dx=f[0]/len,dy=f[1]/len,r=ROT[p];
+  const far=`translate(${f[0]*1.6}px,${f[1]*1.6}px) rotate(${r}deg)`,at=`translate(${x+dx*24}px,${y+dy*24}px) rotate(${r}deg)`;
+  mid.appendChild(h);const sp=Math.max(save.speed,.35);
+  try{h.animate([{transform:far,opacity:0},{transform:at,opacity:1,offset:.44},{transform:at,opacity:1,offset:.6},{transform:far,opacity:0}],{duration:820*sp,easing:'ease-in-out'}).onfinish=()=>h.remove()}catch(e){h.remove()}}
+const _midAdd5=midAdd;midAdd=function(p,c,center){_midAdd5(p,c,center);if(center)return;const cards=[...$('mid').querySelectorAll('.pc')];const e=cards[cards.length-1];if(!e)return;
+  const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(e.style.transform||'');if(m)handAnim(p,+m[1],+m[2])};
+save.outfit=save.outfit||'kandura';if(save.watch===undefined)save.watch=true;if(save.handsOn===undefined)save.handsOn=true;
+const _newMatch5=newMatch;newMatch=function(kind,custom,stage){_newMatch5(kind,custom,stage);if(!G)return;G.outfits=[null];
+  for(const p of [1,2,3]){const g=G.ghost&&G.ghost[p];const go=g&&g.look&&g.look.outfit;
+    G.outfits[p]=go&&OUTFITS[go]?{o:go,w:!!(g.look.watch)}:{o:Math.random()<.08?'bisht_silver':pick(['kandura','kandura','black','hoodie','checked']),w:Math.random()<.5}}};
+
+/* --- card-rank ladder: سبعة → إكة, four steps each, three gems per step --- */
+const TIERS=[['سبعة','7'],['ثمانية','8'],['تسعة','9'],['عشرة','10'],['ولد','J'],['بنت','Q'],['شايب','K'],['إكة','A']];
+const SUBS=[2,3,1,0],NEEDG=3;
+const RANK_R=[[4,'o:bisht_silver','البشت الفضي','o'],[6,'b:bako','الباكو الذهبي','b'],[7,'o:bisht_king','بشت الملك','o']];
+BACKS.bako=['الباكو الذهبي','repeating-linear-gradient(45deg,#f6dc8a 0 3px,#c9962f 3px 6px),radial-gradient(circle,#fff6cc,#c9962f)','#5a3a0a'];
+LOCKABLE.push('b:bako','o:bisht_silver','o:bisht_king');
+save.rank=Object.assign({t:0,s:0,g:0,bt:0,bs:0,wins:0,losses:0},save.rank||{});
+const rankName=r=>TIERS[r.t][0]+' '+SUITS[SUBS[r.s]];
+const rankCard=r=>({r:TIERS[r.t][1],s:SUBS[r.s]});
+const rankScore=r=>r?num(r.t)*100+num(r.s)*10+num(r.g):-1;
+function gemsEl(g){const d=document.createElement('div');d.className='gems';for(let i=0;i<NEEDG;i++){const x=document.createElement('i');if(i<g)x.className='on';d.appendChild(x)}return d}
+function rankResult(win){if(devOn())return null;const R=save.rank;const before=R.t*4+R.s;let msg;
+  if(win){R.wins++;R.g++;if(R.g>=NEEDG){if(R.t===7&&R.s===3){R.g=NEEDG;msg='أنت في القمة!'}else{R.g=0;R.s++;if(R.s>3){R.s=0;R.t++}msg='طلعت: '+rankName(R)}}else msg='كسبت جوهرة'}
+  else{R.losses++;if(R.g>0){R.g--;msg='انكسرت جوهرة'}else if(R.s>0){R.s--;R.g=NEEDG-1;msg='نزلت: '+rankName(R)}else msg='بداية المستوى محمية، ما نزلت'}
+  if(R.t*4+R.s>R.bt*4+R.bs){R.bt=R.t;R.bs=R.s}
+  for(const [t,id,nm] of RANK_R)if(R.bt>=t)unlock(id,'وصلت '+TIERS[t][0]+'! انفتح لك «'+nm+'»');
+  persist();const after=R.t*4+R.s;if(after>before)SFX.fanfare();return{win,msg,up:after>before,down:after<before}}
+const _fin5=finishDeal;finishDeal=function(q){const kind=G&&G.kind;_fin5(q);if(!G||!G.lastCalc)return;const g=G.lastCalc.g;let win=null;
+  if(kind==='quick'||kind==='tour')win=g[0]!==g[1]?g[0]>g[1]:G.taken[0]>G.taken[1];
+  else if(kind==='full'&&(G.total[0]>=152||G.total[1]>=152))win=G.total[0]>G.total[1];
+  G.rankRes=win===null?null:rankResult(win)};
+const _overlay5=overlay;overlay=function(h){_overlay5(h);if(h.includes('id="xpt"'))setTimeout(()=>{if(!G||!G.rankRes||!$('sugs'))return;const d=document.createElement('div');d.className='rankres';
+  d.appendChild(cardEl(rankCard(save.rank)));const t=document.createElement('div');t.style.flex='1';const b=document.createElement('b');b.textContent=G.rankRes.msg;const s=document.createElement('small');s.style.cssText='display:block;color:var(--mut);font-weight:400';s.textContent='تصنيفك: '+rankName(save.rank);t.append(b,s,gemsEl(save.rank.g));d.appendChild(t);$('sugs').before(d)},0)};
+
+/* --- rank screens --- */
+function openTiers(){overlay('<h2>مستويات التصنيف</h2><p class="nt">كل فوز يعطيك جوهرة، وكل خسارة تكسر وحدة. ٣ جواهر وتطلع درجة. أول درجة في كل مستوى محمية ما تنزل منها.</p><div class="tiers" id="tiersG"></div><h4>الجوايز</h4><div id="rwdG"></div><div class="btns"><button id="tiX">تمام</button></div>');
+  const box=$('tiersG'),R=save.rank;for(let t=TIERS.length-1;t>=0;t--){const row=document.createElement('div');row.className='tr2';const sp=document.createElement('span');sp.textContent=TIERS[t][0];row.appendChild(sp);
+    SUBS.forEach((s,i)=>{const c=cardEl({r:TIERS[t][1],s});if(t*4+i<=R.bt*4+R.bs)c.classList.add('got');if(t===R.t&&i===R.s)c.classList.add('cur');row.appendChild(c)});box.appendChild(row)}
+  const rw=$('rwdG');for(const [t,id,nm,k] of RANK_R){const d=document.createElement('div');d.className='rwd'+(save.unlocked.includes(id)?' got':'');
+    if(k==='o')d.insertAdjacentHTML('beforeend',handSVG(id.slice(2),false));else{const c=cardEl({r:'',s:0},'back');c.style.setProperty('--backimg',BACKS.bako[1]);c.style.borderColor=BACKS.bako[2];d.appendChild(c)}
+    const x=document.createElement('div');const b=document.createElement('b');b.textContent=nm;const s=document.createElement('span');s.textContent=(save.unlocked.includes(id)?'عندك ✓ · ':'')+'توصل مستوى '+TIERS[t][0];x.append(b,s);d.appendChild(x);rw.appendChild(d)}
+  $('tiX').onclick=closeOv}
+let lbTab2='all';
+function openRanking(){overlay('<h2>التصنيف</h2><div class="lbtabs2" id="rkTabs"></div><div id="rkList"></div><div class="btns"><button id="rkX">تمام</button></div>');
+  const draw=()=>{const tb=$('rkTabs');tb.innerHTML='';[['all','عام'],['mine','الربع']].forEach(([k,n])=>{const x=document.createElement('button');x.className='ghost'+(lbTab2===k?' on':'');x.textContent=n;x.onclick=()=>{lbTab2=k;draw()};tb.appendChild(x)});
+    const fr=new Set(friends().map(p=>p.id));const others=LB.rows.filter(p=>!p.me&&p.rank&&(lbTab2==='all'||fr.has(p.id)));
+    const rows=others.map(p=>({name:String(p.name||'بدون اسم').slice(0,16),title:titleOfDoc(p),rank:p.rank,lvl:num(p.level)})).concat([{name:save.name||'أنت',title:myTitle(),rank:save.rank,lvl:lvInfo(save.xp).l,me:true}])
+      .sort((a,b)=>rankScore(b.rank)-rankScore(a.rank)||b.lvl-a.lvl);
+    const L=$('rkList');L.innerHTML='';rows.slice(0,50).forEach((r,i)=>{const d=document.createElement('div');d.className='lbrow'+(r.me?' me':'');const b=document.createElement('b');b.textContent=i+1;d.appendChild(b);
+      const R={t:Math.min(7,Math.max(0,num(r.rank.t))),s:Math.min(3,Math.max(0,num(r.rank.s)))};d.appendChild(cardEl(rankCard(R)));const s=document.createElement('span');s.textContent=r.name+(r.me&&save.name?' (أنت)':'');
+      const sm=document.createElement('small');sm.textContent=rankName(R)+(r.title?' · '+r.title:'');s.appendChild(sm);d.appendChild(s);L.appendChild(d)});
+    if(rows.length===1){const p=document.createElement('p');p.className='nt';p.textContent=lbTab2==='mine'?'ادعُ ربعك برمزك '+save.code+' ويطلعون هني.':'ما في لاعبين ثانيين للحين.';L.appendChild(p)}};draw();$('rkX').onclick=closeOv}
+
+/* --- player card --- */
+const pct=(a,b)=>b?Math.round(a/b*100)+'٪':'—';
+function playerCard(p){let name,title,rank,lvl,stats,sub,avc='#d9a441';
+  if(p===0){const s=save.st;name=save.name||'أنت';title=myTitle();rank=save.rank;lvl='مستوى '+lvInfo(save.xp).l;
+    stats=[['نسبة الفوز',pct(s.dw,s.deals)],['التركيز',pct(s.agree,s.plays)],['دقة القيد',pct(s.qOk,s.qOk+s.qWrong)],['أدوار',s.deals],['كبوت',s.kab],['تهويش مشى',s.bluff]];sub='التركيز: كم مرة لعبت أفضل ورقة'}
+  else{const g=G.ghost&&G.ghost[p];name=NAMES[p];avc=AVC[G.pers[p]]||'#555';
+    if(g){const s=g.st||{};title=titleOfDoc(g);rank=g.rank||null;lvl='مستوى '+num(g.level);
+      stats=[['نسبة الفوز',pct(num(s.dw),num(s.deals))],['التركيز',pct(num(s.agree),num(s.plays))],['دقة القيد',pct(num(s.qOk),num(s.qOk)+num(s.qWrong))],['أدوار',num(s.deals)],['كبوت',num(s.kab)],['تهويش مشى',num(s.bluff)]];sub='يلعب بأسلوب لاعب حقيقي · طبعه '+persOf(p).n}
+    else{const r=mulberry(hash(name+G.pers[p]));const pr=persOf(p),sk=G.skill;title='';rank={t:Math.min(7,Math.round(sk*7*(.7+r()*.3))),s:Math.floor(r()*4)};lvl=lvlName(sk);
+      stats=[['نسبة الفوز',Math.round(38+sk*20+r()*6)+'٪'],['التركيز',Math.round(45+sk*45*pr.play)+'٪'],['دقة القيد',Math.round(pr.acc*80+r()*10)+'٪'],['يهوّش',Math.round(pr.bluff*100)+'٪'],['يدبّل',pr.dbl<0?'كثير':pr.dbl>1?'قليل':'عادي'],['يقيّد',pr.qaid>.4?'كثير':pr.qaid<.2?'قليل':'عادي']];sub='بوت · طبعه '+pr.n}}
+  const paused=G&&!G.ended&&!G.paused;if(paused)G.paused=true;
+  overlay('<div class="pcard"><div class="pav" id="pcAv"></div><h2 id="pcN"></h2><p class="nt" id="pcT"></p><div class="rankbox" id="pcR"></div><div class="pstats" id="pcS"></div><p class="nt" id="pcSub" style="font-size:13px"></p><div class="btns" style="justify-content:center"><button id="pcX">تمام</button></div></div>');
+  $('pcAv').textContent=(name||'؟').charAt(0);$('pcAv').style.background=avc;$('pcN').textContent=name;$('pcT').textContent=[title?'«'+title+'»':'',lvl].filter(Boolean).join(' · ');$('pcSub').textContent=sub;
+  if(rank){const R={t:Math.min(7,Math.max(0,num(rank.t))),s:Math.min(3,Math.max(0,num(rank.s))),g:num(rank.g)};const rb=$('pcR');rb.appendChild(cardEl(rankCard(R)));const x=document.createElement('div');x.className='rk';const b=document.createElement('b');b.textContent=rankName(R);x.appendChild(b);if(p===0)x.appendChild(gemsEl(R.g));rb.appendChild(x)}
+  stats.forEach(([a,b])=>{const d=document.createElement('div');const x=document.createElement('b');x.textContent=b;const y=document.createElement('span');y.textContent=a;d.append(x,y);$('pcS').appendChild(d)});
+  $('pcX').onclick=()=>{closeOv();if(paused&&G)G.paused=false}}
+document.addEventListener('click',e=>{const t=e.target.closest('#scrGame .seat .avw,#meAvw,#scrMenu .prof .av');if(!t)return;
+  if(t.id==='meAvw'||t.closest('#scrMenu')){playerCard(0);return}if(!G)return;const s=t.closest('.seat');if(s)playerCard(+s.id.replace('seat',''))});
+
+/* --- menu: rank box --- */
+const _renderMenu5=renderMenu;renderMenu=function(){_renderMenu5();let box=$('rankBox');
+  if(!box){box=document.createElement('section');box.className='box';box.id='rankBox';document.querySelector('#scrMenu .prof').insertAdjacentElement('afterend',box)}
+  box.innerHTML='';const R=save.rank;const rb=document.createElement('div');rb.className='rankbox';rb.appendChild(cardEl(rankCard(R)));const x=document.createElement('div');x.className='rk';
+  const b=document.createElement('b');b.textContent='تصنيفك: '+rankName(R);const s=document.createElement('small');const next=R.t===7&&R.s===3?'أنت في القمة':(NEEDG-R.g)+' فوز وتطلع درجة';s.textContent=next;x.append(b,s,gemsEl(R.g));rb.appendChild(x);box.appendChild(rb);
+  const row=document.createElement('div');row.className='row';const a1=document.createElement('button');a1.className='ghost';a1.textContent='المستويات والجوايز';a1.onclick=openTiers;const a2=document.createElement('button');a2.className='ghost';a2.textContent='التصنيف';a2.onclick=openRanking;row.append(a1,a2);box.appendChild(row)};
+
+/* --- customise: hand outfit --- */
+const _optBtn5=optBtn;optBtn=function(box,on,label,inner,f,lockId){_optBtn5(box,on,label,inner,f,lockId);const r=RANK_R.find(x=>x[1]===lockId);if(r&&isLocked(lockId)){box.lastChild.onclick=()=>toast('ينفتح لما توصل تصنيف «'+TIERS[r[0]][0]+'»')}};
+const _renderSet5=renderSet;renderSet=function(){_renderSet5();let g=$('outfitGrp');if(g)g.remove();g=document.createElement('div');g.className='grp';g.id='outfitGrp';
+  const h=document.createElement('h3');h.textContent='يدك ولبسك';const p=document.createElement('p');p.textContent='هذي اليد اللي تحط الورق على الطاولة. البشت الفضي وبشت الملك تفتحهم من التصنيف.';const box=document.createElement('div');box.className='opts2 outfits';
+  for(const k in OUTFITS){const w=document.createElement('div');w.innerHTML=handSVG(k,save.watch);optBtn(box,save.outfit===k,OUTFITS[k][0],w.firstChild,()=>save.outfit=k,'o:'+k)}
+  const tg=(label,k)=>{const d=document.createElement('div');d.className='tg';const s=document.createElement('span');s.textContent=label;const b=document.createElement('button');b.textContent=save[k]?'شغّال':'طافي';if(!save[k])b.className='off';b.onclick=()=>{save[k]=!save[k];persist();renderSet()};d.append(s,b);return d};
+  g.append(h,p,box,tg('الساعة','watch'),tg('اليدين على الطاولة','handsOn'));const t=$('optToggles').closest('.grp');t.parentNode.insertBefore(g,t)};
+
+/* --- sync rank and outfit with the rankings --- */
+const _sync5=syncPlay;syncPlay=function(){if(!P.db||!P.uid||devOn())return;const i=lvInfo(save.xp);
+  const data={name:(save.name||'بدون اسم').slice(0,16),xp:save.xp,level:i.l,title:myTitle(),st:save.st,look:{back:save.back,face:save.face,floor:save.floor,pack:save.pack,outfit:save.outfit,watch:save.watch},
+    first:save.first,last:Date.now(),days:save.days.length,week:save.week,tour:save.tour,exits:save.exits.slice(-20),code:save.code,invitedBy:save.invitedBy||'',bluffOn:save.bluffOn,rank:save.rank,
+    qlog:save.qlog.slice(-30),revlog:save.revlog.slice(-30),calcErr:save.calcErr,streak:save.streak,snd:save.snd,after:save.after,friends:friends().length,friendsPlayed:friends().filter(p=>num((p.st||{}).deals)>=1).length};
+  syncChain=syncChain.then(()=>P.db.doc('plays/'+P.uid).set(data)).catch(()=>{})};
