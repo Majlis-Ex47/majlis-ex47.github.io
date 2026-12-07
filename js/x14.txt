@@ -1,0 +1,25 @@
+/* ---------- v11.5: compact home — everything (profile, modes, majlis buttons, tournament) fits on one phone screen without scrolling; the player's name bubble shows again ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+body[data-scr="scrMenu"] #scrMenu.v9{padding-top:0;margin-top:0}
+#home9{padding:calc(4px + env(safe-area-inset-top,0px)) 12px calc(88px + env(safe-area-inset-bottom,0px))}
+#home9 .hd{grid-template-columns:auto 1fr auto;align-items:center;margin-bottom:8px}
+#home9 .hd .col{display:flex;gap:6px}
+#home9 .t9{width:52px;height:48px;border-radius:12px;font-size:9.5px;box-shadow:0 3px 0 #000}#home9 .t9 svg{width:19px;height:19px}
+#home9 .logo9 svg{width:58px;height:36px}#home9 .logo9 b{font-size:21px}
+#home9 .prof9{grid-template-columns:76px 1fr;grid-template-areas:"av nm" "av lv" "av tt" "st st" "md md" "dt dt";justify-items:start;align-items:center;column-gap:12px;row-gap:4px;padding:12px 12px 8px}
+#home9 .prof9 .avb{display:contents}
+#home9 .prof9 .avc{grid-area:av;width:76px;height:76px;border-width:3px;box-shadow:0 0 0 2px #000}
+#home9 .prof9 .bub{grid-area:nm;position:static;font-size:15px;padding:3px 12px;box-shadow:0 2px 0 #0005}#home9 .prof9 .bub::after{display:none}
+#home9 .prof9 .bub{opacity:1!important;transform:none!important;animation:none!important;transition:none!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#home9 .prof9 .lv{grid-area:lv;font-size:13px;padding:1px 12px}
+#home9 .prof9 .ttl{grid-area:tt;font-size:12px;min-height:0}
+#home9 .stg9{grid-area:st;padding:7px 10px;margin-top:4px}#home9 .stg9 .seg i{height:7px}#home9 .stg9 .row{margin-top:4px;font-size:11.5px}#home9 .stg9 .xp{margin-top:5px;height:5px}
+#home9 .mode9{grid-area:md;margin-top:8px}
+#home9 .dots9{grid-area:dt;justify-self:center;margin:6px 0 0}
+#home9 .mc9{padding:9px 10px 12px;border-radius:18px}#home9 .mc9 h3{font-size:21px}#home9 .mc9 p{margin:0 0 6px;font-size:12px}
+#home9 .mc9 .chips{margin-bottom:8px}#home9 .mc9 .chips span{font-size:11px}#home9 .mc9 .go{font-size:19px;padding:7px 34px}#home9 .mc9 .ic{font-size:24px}
+#home9 .two9{margin-top:10px;gap:8px}#home9 .two9 button{min-height:46px;font-size:16px;border-radius:14px;box-shadow:0 4px 0 #000}
+#home9 .tour14{margin-top:10px;padding:7px 8px;grid-template-columns:46px 1fr 46px;border-radius:16px;box-shadow:0 4px 0 #000}
+#home9 .tour14 svg{width:42px;height:42px}#home9 .tour14 b{font-size:18px}#home9 .tour14 small{font-size:11px;margin-top:0}#home9 .tour14 .pr{margin-top:4px}#home9 .tour14 .tag{margin-top:4px;font-size:12px;padding:1px 12px}
+@media (max-height:700px){#home9 .tour14 small{display:none}#home9 .mc9 .chips{display:none}#home9 .prof9 .ttl{display:none}#home9 .prof9{grid-template-areas:"av nm" "av lv" "st st" "md md" "dt dt";grid-template-columns:62px 1fr}#home9 .prof9 .avc{width:62px;height:62px}#home9 .logo9 svg{display:none}#home9 .stg9 .row+.xp+.row{display:none}}
+@media (max-height:620px){#home9 .tour14 .pr,#home9 .dots9{display:none}#home9 .hd{margin-bottom:4px}#home9 .mc9 .go{padding:5px 30px;font-size:17px}}`;document.head.appendChild(st)})();
