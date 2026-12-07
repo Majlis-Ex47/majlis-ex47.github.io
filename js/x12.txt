@@ -1,0 +1,20 @@
+/* ---------- v11.3: tournament gets its own banner under the two majlis buttons (cup + bracket); the 152 game is named «صكّة ١٥٢» and comes first ---------- */
+(function(){const i=MODES9.findIndex(m=>m.k==='tour');if(i>=0)MODES9.splice(i,1);const f=MODES9.find(m=>m.k==='full');if(f){f.t='صكّة ١٥٢';f.p='قيم كامل من صفر لين ١٥٢'}
+  if(!MODES9.some(m=>m.k===save.mode9)){save.mode9='full';persist()}mi9=Math.max(0,MODES9.findIndex(m=>m.k===save.mode9))})();
+(function(){const st=document.createElement('style');st.textContent=`
+.tour14{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;gap:6px;width:100%;margin-top:14px;padding:12px 10px;border:3px solid #1d1d1f;border-radius:20px;color:#fff;text-align:center;
+  background:radial-gradient(circle at 50% -30%,#ffd76a55,transparent 60%),linear-gradient(160deg,#1f4fd6,#13308a);box-shadow:0 6px 0 #000;min-height:0;position:relative;overflow:hidden;font-family:inherit}
+.tour14:active{transform:translateY(3px);box-shadow:0 3px 0 #000}
+.tour14 svg{width:56px;height:56px;display:block;margin:auto;filter:drop-shadow(0 2px 0 #0006)}
+.tour14 b{display:block;font-size:22px;font-weight:900;text-shadow:0 2px 0 #0005}
+.tour14 small{display:block;font-size:12.5px;opacity:.92;margin-top:2px}
+.tour14 .pr{display:flex;gap:4px;justify-content:center;margin-top:7px}.tour14 .pr i{width:16px;height:6px;border-radius:3px;background:#ffffff33}.tour14 .pr i.on{background:#f5b301}.tour14 .pr i.cur{background:#fff;box-shadow:0 0 6px #fff}
+.tour14 .tag{display:inline-block;margin-top:6px;background:#f5b301;color:#1d1d1f;font-weight:900;font-size:13px;border-radius:999px;padding:2px 14px}`;document.head.appendChild(st)})();
+const CUP14='<svg viewBox="0 0 64 64"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="#f5b301" stroke="#1d1d1f" stroke-width="2.5"/><path d="M18 12H9v4a9 9 0 0 0 10 9M46 12h9v4a9 9 0 0 1-10 9" fill="none" stroke="#f5b301" stroke-width="4"/><rect x="28" y="35" width="8" height="10" fill="#d99a00"/><rect x="20" y="45" width="24" height="9" rx="2" fill="#7a4a12" stroke="#1d1d1f" stroke-width="2"/><path d="M32 13l2.4 4.8 5.3.8-3.8 3.7.9 5.3-4.8-2.5-4.8 2.5.9-5.3-3.8-3.7 5.3-.8z" fill="#fff6"/></svg>';
+const BRK14='<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 10h12v12H6M6 30h12v-8M6 42h12v12H6M6 62h12v-8" opacity=".55"/><path d="M18 16h10v20H18M28 26h10" /><path d="M18 48h10v-12"/><path d="M38 26v22h-10"/><path d="M38 37h10"/><circle cx="54" cy="37" r="6" fill="#f5b301" stroke="#1d1d1f" stroke-width="2"/></svg>';
+const _renderHome14=renderHome9;renderHome9=function(){_renderHome14();const H=$('home9');if(!H)return;const two=H.querySelector('.two9');if(!two||H.querySelector('.tour14'))return;
+  const s=Math.min(8,Math.max(1,(save.tour&&save.tour.stage)||1));const b=document.createElement('button');b.className='tour14';
+  b.innerHTML=CUP14+'<div><b>البطولة</b><small>تصفيات المستويات · ٨ مراحل</small><div class="pr"></div><span class="tag"></span></div>'+BRK14;
+  const pr=b.querySelector('.pr');for(let i=1;i<=8;i++){const x=document.createElement('i');if(i<s)x.className='on';else if(i===s)x.className='cur';pr.appendChild(x)}
+  b.querySelector('.tag').textContent='المرحلة '+s+' من ٨';b.onclick=()=>{ac();try{SFX.pop()}catch(e){}save.mode9='full';openTour()};two.after(b)};
+try{if(document.body.dataset.scr==='scrMenu'||$('home9'))renderHome9()}catch(e){}
