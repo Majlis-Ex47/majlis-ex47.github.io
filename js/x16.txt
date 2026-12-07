@@ -1,0 +1,11 @@
+/* ---------- v12.1 (Noura): record when a player leaves in the middle of a game — back to the menu, a new game on top, or the app closed — with the mode, the deal number and the score at that moment; finished and left full games are counted apart ---------- */
+function exit18(why){const L=save.live17;if(!L)return;save.live17=null;if(L.k==='lab'){persist();return}
+  save.st.abandon=(save.st.abandon||0)+1;if(L.k==='full')save.st.fullAbandon=(save.st.fullAbandon||0)+1;
+  save.exits=(save.exits||[]).concat([{k:L.k,d:L.d,sc:L.sc,t:L.t|0,s:L.s|0,why,at:Date.now()}]).slice(-20);persist()}
+if(save.live17)exit18('closed');
+const _newMatch18=newMatch;newMatch=function(kind,custom,stage){if(save.live17)exit18('new');const r=_newMatch18.apply(this,arguments);
+  try{if(G)save.live17={k:G.custom&&G.custom.f52?'f52':kind,d:1,sc:G.total.slice(),t:0,s:G.stage||0,at:Date.now()};persist()}catch(e){}return r};
+const _finishDeal18=finishDeal;finishDeal=function(q){const r=_finishDeal18.apply(this,arguments);try{if(G&&save.live17){const over=G.kind!=='full'||G.total[0]>=152||G.total[1]>=152;
+  if(over)save.live17=null;else{save.live17.d++;save.live17.sc=G.total.slice();save.live17.t=0}persist()}}catch(e){}return r};
+const _goMenu18=goMenu;goMenu=function(){if(save.live17){try{if(G){save.live17.t=G.trickNo|0;save.live17.sc=G.total.slice()}}catch(e){}exit18('menu');if(G)G.started=false}return _goMenu18.apply(this,arguments)};
+addEventListener('pagehide',()=>{try{if(save.live17&&G){save.live17.t=G.trickNo|0;save.live17.sc=G.total.slice();persist()}}catch(e){}});

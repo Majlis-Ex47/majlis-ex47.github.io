@@ -1,0 +1,148 @@
+/* ---------- v12: Mariam's research (Kammelna + Arbaa) — play-now button, invite link + QR, big kaboot screen, clear project reveal, cards in one row, bigger score, stats in game, win rate with/against each player, UAE national day + Ramadan floors, achievements in three tiers ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+#home9 .prof9{position:relative}
+.pnow17{position:absolute;top:14px;inset-inline-end:12px;z-index:2;background:#1f8a3b;color:#fff;border:2px solid #1d1d1f;border-radius:999px;font-weight:900;font-size:14px;padding:6px 14px;min-height:0;box-shadow:0 3px 0 #0d5226;font-family:inherit}
+.pnow17:active{transform:translateY(2px);box-shadow:0 1px 0 #0d5226}
+.qr17{display:grid;justify-items:center;gap:6px;margin:8px auto 4px}.qr17 .q{background:#fff;border-radius:12px;padding:8px;box-shadow:0 3px 0 #0003;line-height:0}.qr17 .q svg{width:150px;height:150px;display:block}
+.qr17 small{font-size:12px;opacity:.75;direction:ltr;word-break:break-all;text-align:center}
+#kab17{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(circle at 50% 45%,#ffe9a0 0,#f5b301 30%,#9a6400 70%,#3a2400 100%);color:#1d1d1f;text-align:center;overflow:hidden}
+#kab17 .in{position:relative;z-index:2}#kab17 b{display:block;font-size:min(26vw,130px);font-weight:900;line-height:1;color:#fff;text-shadow:0 6px 0 #7a4a00,0 0 30px #fff8}
+#kab17 span{display:block;font-size:22px;font-weight:900;margin-top:10px;color:#2a1a00}
+#kab17 i{position:absolute;width:34px;height:48px;background:#fff;border:2px solid #1d1d1f;border-radius:5px;font-style:normal;display:grid;place-items:center;font-size:20px;font-weight:900}
+#kab17.lose{background:radial-gradient(circle at 50% 45%,#d9d9d9 0,#7a7a7a 40%,#262626 100%)}#kab17.lose b{text-shadow:0 6px 0 #222}#kab17.lose span{color:#fff}
+#rev17{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#1d1d1fee;color:#fff;border:3px solid #f5b301;border-radius:18px;padding:10px 12px;display:grid;gap:8px;min-width:230px;max-width:94vw;box-shadow:0 8px 24px #0008;pointer-events:none}
+#rev17 h5{margin:0;text-align:center;font-size:15px;color:#f5b301}#rev17 .r{display:grid;gap:4px;justify-items:center}#rev17 .r small{font-weight:800;font-size:13px}
+#rev17 .cs{display:flex;gap:4px;direction:ltr;--cw:min(11vw,46px)}#rev17 .cs .card{margin:0!important}
+body.onerow17 .hand{--cw:min(calc((100vw - 44px) / 8),66px)!important;gap:3px}body.onerow17 .hand .card{margin-inline-start:0!important}
+.ginfo.g9 .box9 .score b{font-size:25px!important;min-width:52px!important;padding:2px 8px!important}
+.ginfo.g9 .grp9 .t9{width:46px}
+.ach17{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ach17 .a{background:#fff;border-radius:14px;padding:10px;box-shadow:0 3px 0 #0002;display:grid;gap:4px}
+.ach17 .a .t{display:flex;align-items:center;gap:6px;font-weight:900}.ach17 .a .t i{font-style:normal;font-size:20px}.ach17 .a small{font-size:12px;color:#555}
+.ach17 .md{display:flex;gap:4px}.ach17 .md u{flex:1;height:8px;border-radius:4px;background:#ddd;text-decoration:none}.ach17 .md u.b{background:#c07a3c}.ach17 .md u.s{background:#b9c2cc}.ach17 .md u.g{background:#f5b301}
+.ach17 .a.g{box-shadow:0 0 0 2px #f5b301,0 3px 0 #0002}
+.strk17{background:#1d1d1f;color:#fff;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:900}.strk17 b{color:#f5b301;font-size:22px}
+.vs17{margin-top:8px;background:#0001;border-radius:12px;padding:8px 10px;font-size:14px;display:grid;gap:3px;text-align:center}
+.gst17 table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}.gst17 td,.gst17 th{padding:6px 8px;text-align:center;border-bottom:1px solid #eee;font-size:14px}.gst17 th{background:#1d1d1f;color:#fff}`;document.head.appendChild(st)})();
+
+/* 1) play now — straight into a quick deal */
+const _renderHome17=renderHome9;renderHome9=function(){_renderHome17();const pc=document.querySelector('#home9 .prof9');if(!pc||pc.querySelector('.pnow17'))return;
+  const b=document.createElement('button');b.className='pnow17';b.textContent='⚡ العب الحين';b.onclick=()=>{ac();newMatch('quick')};pc.appendChild(b)};
+
+/* 2) invite by link + QR, and open the room straight from the link */
+const inviteUrl17=c=>'https://saifalali97.github.io/?room='+encodeURIComponent(c);
+let QRP17=null;const loadQR17=()=>QRP17||(QRP17=new Promise(res=>{if(window.qrcode)return res(window.qrcode);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=()=>res(window.qrcode||null);s.onerror=()=>{QRP17=null;res(null)};document.head.appendChild(s)}));
+const _lobby17=lobby9;lobby9=function(){const r=_lobby17.apply(this,arguments);const n=NET,sh=$('sheet9');if(!n||!sh)return r;const url=inviteUrl17(n.room);
+  const share=[...sh.querySelectorAll('button.big9')].find(b=>b.textContent.includes('شارك'));
+  if(share){share.textContent='ارسل الرابط لربعك';share.onclick=()=>{const t='تعال العب معي بلوت في «مجلس البلوت» 🃏 اضغط الرابط وتدخل مجلسي على طول (الرمز: '+n.room+')\n'+url;
+    try{if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard.writeText(t);toast('انسخ الرابط')}}catch(e){}}}
+  const code=sh.querySelector('.code');if(code&&!sh.querySelector('.qr17')){const box=document.createElement('div');box.className='qr17';const q=document.createElement('div');q.className='q';const sm=document.createElement('small');sm.textContent=url;box.append(q,sm);code.after(box);
+    loadQR17().then(Q=>{if(!Q){q.remove();return}try{const g=Q(0,'M');g.addData(url);g.make();q.innerHTML=g.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){q.remove()}})}
+  return r};
+(function(){const m=/[?&]room=([A-Za-z0-9]{3,8})/.exec(location.search);if(!m)return;const code=m[1].toUpperCase();try{history.replaceState(null,'',location.pathname)}catch(e){}
+  let n=0;const t=setInterval(()=>{n++;if(typeof FB9!=='undefined'&&FB9.ok&&!NET){clearInterval(t);toast('ندخلك مجلس '+code+'…');joinRoom9(code)}else if(n>50||(typeof FB9!=='undefined'&&FB9.err)){clearInterval(t);toast('ما قدرنا ندخلك المجلس، حاول من «ادخل مجلس» بالرمز '+code)}},400)})();
+
+/* 3) big kaboot screen */
+function kabFx17(us){const o=$('kab17');if(o)o.remove();const d=document.createElement('div');d.id='kab17';if(!us)d.className='lose';
+  d.innerHTML='<div class="in"><b>كبوت!</b><span></span></div>';d.querySelector('span').textContent=us?'أخذنا كل الأكلات 🔥':'أخذوا كل الأكلات';
+  if(!liteOn()){const S=['♠','♥','♦','♣'];for(let i=0;i<14;i++){const c=document.createElement('i');c.textContent=S[i%4];c.style.color=i%4===1||i%4===2?'#c8102e':'#1d1d1f';c.style.left=(Math.random()*90)+'%';c.style.top='-60px';d.appendChild(c);
+    try{c.animate([{transform:'translateY(0) rotate(0deg)'},{transform:`translateY(${innerHeight+120}px) rotate(${Math.random()*720-360}deg)`}],{duration:1600+Math.random()*900,delay:Math.random()*500,easing:'ease-in',fill:'forwards'})}catch(e){}}
+    try{d.querySelector('.in').animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:650,easing:'ease-out'})}catch(e){}}
+  d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>{try{d.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>d.remove()}catch(e){d.remove()}},2500)}
+{const k0=SFX.kaboot;SFX.kaboot=function(){const r=k0.apply(this,arguments);try{if(G&&G.tricks&&!(NET&&!NET.host))kabFx17(G.tricks[0]===8)}catch(e){}return r}}
+
+/* 3b) project reveal: the cards side by side in the middle of the table */
+const _renderSeats17=renderSeats;renderSeats=function(){const r=_renderSeats17.apply(this,arguments);try{let p=$('rev17');
+  if(!(G&&G.revealOn&&G.decl&&save.bluffOn&&!G.ended)){if(p)p.remove();return r}
+  const who=[1,2,3].filter(x=>G.decl[x]);if(!who.length){if(p)p.remove();return r}
+  const key17=who.map(x=>x+':'+G.decl[x]).join('|')+'#'+G.revealN;if(p&&p.dataset.k===key17)return r;
+  if(!p){p=document.createElement('div');p.id='rev17';($('mid')||document.body).appendChild(p)}p.dataset.k=key17;p.innerHTML='';
+  const h=document.createElement('h5');h.textContent='كشف المشاريع · '+(G.revealN||'');p.appendChild(h);const rel=['','يمينك','خويك','يسارك'];
+  for(const x of who){const row=document.createElement('div');row.className='r';const s=document.createElement('small');s.textContent=(NAMES[x]===rel[x]?NAMES[x]:NAMES[x]+' ('+rel[x]+')')+' · '+G.decl[x];const cs=document.createElement('div');cs.className='cs';
+    projCards(x,G.decl[x]).forEach(c=>cs.appendChild(cardEl(c)));row.append(s,cs);p.appendChild(row)}}catch(e){}return r};
+
+/* 4) cards in one row (no overlap) */
+function applyRow17(){document.body.classList.toggle('onerow17',!!save.oneRow17)}applyRow17();
+const _renderSet17=renderSet;renderSet=function(){_renderSet17();const ob=$('optBack');if(!ob)return;const g=ob.closest('.grp')||ob.parentNode;if(!g||g.querySelector('.row17'))return;
+  const d=document.createElement('div');d.className='tg row17';const s=document.createElement('span');s.textContent='الورق في صف واحد';const sm=document.createElement('small');sm.style.cssText='display:block;color:var(--mut);font-size:13px';sm.textContent='كل ورقة تبين كاملة بدون ما تركب على اللي جنبها';s.appendChild(sm);
+  const b=document.createElement('button');const on=!!save.oneRow17;b.textContent=on?'شغّال':'طافي';if(!on)b.className='off';b.onclick=()=>{save.oneRow17=!save.oneRow17;persist();applyRow17();renderSet()};d.append(s,b);g.appendChild(d)};
+
+/* 5) stats button always in the game bar */
+const IC17='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>';
+let gstPause17=false;
+function gameStats17(){if(!G)return;const pz=!G.ended&&!G.paused;
+  sheet9('الإحصائيات',(b,borrow)=>{const w=document.createElement('div');w.className='gst17';b.appendChild(w);
+    w.appendChild(h4_9(G.kind==='full'?'هالقيم':'هالجلسة'));const L=G.log17||[];
+    if(!L.length){const p=document.createElement('p');p.textContent='ما خلص ولا دور للحين.';w.appendChild(p)}
+    else{const t=document.createElement('table');t.innerHTML='<tr><th>الدور</th><th>لعب</th><th>لنا</th><th>لهم</th></tr>';L.forEach((x,i)=>{const tr=document.createElement('tr');[String(i+1),x.m||'',String(x.g[0]),String(x.g[1])].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});t.appendChild(tr)});
+      const tr=document.createElement('tr');['المجموع','',String(G.total[0]),String(G.total[1])].forEach(v=>{const td=document.createElement('td');td.style.fontWeight='900';td.textContent=v;tr.appendChild(td)});t.appendChild(tr);w.appendChild(t)}
+    const s=save.st;const p2=document.createElement('p');p2.style.cssText='font-weight:800';p2.textContent='كل لعبك: '+s.deals+' دور · فزت في '+s.dw+' ('+pct(s.dw,s.deals)+') · قيمات فزتها '+s.gw+' من '+s.games;w.appendChild(p2);
+    w.appendChild(h4_9('إحصائياتك'));borrow($('stats'))});if(pz&&G){G.paused=true;gstPause17=true}}
+const _closeSheet17=closeSheet9;closeSheet9=function(){const r=_closeSheet17.apply(this,arguments);if(gstPause17){gstPause17=false;if(G)G.paused=false}return r};
+const _gameBar17=gameBar9;gameBar9=function(){const r=_gameBar17.apply(this,arguments);const gi=document.querySelector('#scrGame .ginfo.g9');if(gi&&!$('gst17')){const grp=gi.querySelectorAll('.grp9');const l=grp[grp.length-1];if(l){const b=document.createElement('button');b.className='t9';b.id='gst17';b.innerHTML=IC17+'<span>إحصائيات</span>';b.onclick=()=>{ac();gameStats17()};l.insertBefore(b,l.firstChild)}}return r};
+
+/* 6) win rate with / against every player, + per-deal log, + achievements after each deal */
+save.vs17=save.vs17||{};
+const _finishDeal17=finishDeal;finishDeal=function(q){if(!G)return _finishDeal17.apply(this,arguments);const pre=G.total.slice(),kind=G.kind,mode=(()=>{try{return modeLabel(G)}catch(e){return''}})();
+  const r=_finishDeal17.apply(this,arguments);try{if(!G)return r;const g=[G.total[0]-pre[0],G.total[1]-pre[1]];(G.log17=G.log17||[]).push({g,m:String(mode).slice(0,14)});
+    if(kind!=='lab'){const won=g[0]>g[1];const up=(nm,k)=>{if(!nm)return;const v=save.vs17[nm]||(save.vs17[nm]={pn:0,pw:0,on:0,ow:0});v[k+'n']++;if(won)v[k+'w']++};up(NAMES[2],'p');up(NAMES[1],'o');up(NAMES[3],'o');
+      const ks=Object.keys(save.vs17);if(ks.length>80)ks.sort((a,b)=>(save.vs17[a].pn+save.vs17[a].on)-(save.vs17[b].pn+save.vs17[b].on)).slice(0,ks.length-80).forEach(k=>delete save.vs17[k])}
+    persist();setTimeout(achCheck17,1200)}catch(e){}return r};
+const _playerCard17=playerCard;playerCard=function(p){const r=_playerCard17.apply(this,arguments);try{if(p===0||!G)return r;const nm=NAMES[p];const v=save.vs17[nm];const box=$('pcS');if(!box)return r;
+  const d=document.createElement('div');d.className='vs17';const a=document.createElement('b');a.textContent='أنت و'+nm;d.appendChild(a);
+  const l1=document.createElement('span'),l2=document.createElement('span');
+  if(!v||!(v.pn+v.on)){l1.textContent='ما لعبتوا مع بعض للحين'}else{l1.textContent=v.pn?'معك: لعبتوا '+v.pn+' دور، فزتوا '+v.pw+' ('+pct(v.pw,v.pn)+')':'ما لعب معك كخويك للحين';
+    l2.textContent=v.on?'ضدك: لعبتوا '+v.on+' دور، فزت عليه '+v.ow+' ('+pct(v.ow,v.on)+')':'ما لعب ضدك للحين'}
+  d.append(l1,l2);box.after(d)}catch(e){}return r};
+
+/* 7) seasonal floors: UAE National Day (Eid Al Etihad) and Ramadan */
+function uaeSVG(){const u='ua'+(++VUID);const C=['#c8102e','#00843d','#ffffff','#1d1d1f'];
+  const bunt=(y,off)=>Array.from({length:12},(_,i)=>`<path d="M${i*36+off} ${y} l18 0 l-9 22z" fill="${C[i%4]}" stroke="#0003" stroke-width=".6"/>`).join('');
+  const flag=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="0" width="4" height="120" fill="#8a6a3a"/><circle cx="0" cy="-2" r="4" fill="#d4a24a"/><g><animateTransform attributeName="transform" type="skewY" values="0;-5;0;4;0" dur="2.6s" repeatCount="indefinite"/><rect x="2" y="4" width="20" height="48" fill="#c8102e"/><rect x="22" y="4" width="52" height="16" fill="#00843d"/><rect x="22" y="20" width="52" height="16" fill="#fff"/><rect x="22" y="36" width="52" height="16" fill="#1d1d1f"/></g></g>`;
+  const palm=(x,s)=>`<g transform="translate(${x} 800) scale(${s})" fill="#3d5a2a"><path d="M-5 0 Q-2 -80 4 -150 L10 -150 Q6 -80 5 0Z" fill="#7a5530"/>${[-70,-35,0,35,70,110,-110].map(a=>`<path d="M7 -150 q${Math.cos(a*Math.PI/180)*30} ${-18+Math.abs(a)/5} ${Math.cos(a*Math.PI/180)*62} ${Math.abs(a)/2.2}" stroke="#3d5a2a" stroke-width="9" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+  return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e3c3"/><stop offset="1" stop-color="#e0c494"/></linearGradient>
+<pattern id="${u}s" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#00843d"/><path d="M13 3 L23 13 L13 23 L3 13Z" fill="#0a6b34"/><circle cx="13" cy="13" r="2.4" fill="#d4a24a"/></pattern>
+<radialGradient id="${u}v" cx="50%" cy="50%" r="75%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity=".4"/></radialGradient></defs>
+<rect width="400" height="800" fill="url(#${u}b)"/>
+<rect x="40" y="200" width="320" height="400" rx="10" fill="#1d1d1f"/><rect x="48" y="208" width="304" height="384" rx="8" fill="#fff"/><rect x="56" y="216" width="70" height="368" fill="#c8102e"/><rect x="126" y="216" width="218" height="123" fill="#00843d"/><rect x="126" y="339" width="218" height="122" fill="#fff"/><rect x="126" y="461" width="218" height="123" fill="#1d1d1f"/>
+<rect x="56" y="216" width="288" height="368" fill="none" stroke="#d4a24a" stroke-width="4"/><rect x="66" y="226" width="268" height="348" fill="none" stroke="#d4a24a" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M0 30 Q200 70 400 30" stroke="#5a3a1a" stroke-width="2" fill="none"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 3;0 0" dur="2.2s" repeatCount="indefinite"/>${bunt(40,2)}</g>
+${flag(22,150,.9)}${flag(318,150,.9)}${palm(40,1)}${palm(360,1)}
+<g fill="#fff" opacity=".9">${[[90,650],[310,660],[200,700],[150,630],[260,640]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3"><animate attributeName="opacity" values="1;.2;1" dur="${1.4+i*.3}s" repeatCount="indefinite"/></circle>`).join('')}</g>
+<rect width="400" height="800" fill="url(#${u}v)"/></svg>`}
+function ramadanSVG(){const u='rm'+(++VUID);
+  const lan=(x,len,d)=>`<g transform="translate(${x} 0)"><g><animateTransform attributeName="transform" type="rotate" values="-6 0 0;6 0 0;-6 0 0" dur="${d}s" repeatCount="indefinite"/><line x1="0" y1="0" x2="0" y2="${len}" stroke="#d4a24a" stroke-width="2"/><g transform="translate(0 ${len})"><circle cx="0" cy="26" r="26" fill="#ffb347" opacity=".25"/><path d="M-12 0 L12 0 L8 -8 L-8 -8Z" fill="#b8862b"/><path d="M-14 2 L14 2 L18 26 L10 46 L-10 46 L-18 26Z" fill="#d4a24a" stroke="#7a5212" stroke-width="1.5"/><path d="M-8 8 L8 8 L11 26 L6 40 L-6 40 L-11 26Z" fill="#ffd36a"><animate attributeName="opacity" values="1;.65;1" dur="1.8s" repeatCount="indefinite"/></path><path d="M-6 46 L6 46 L0 56Z" fill="#b8862b"/></g></g></g>`;
+  const stars=Array.from({length:26},(_,i)=>{const x=(i*97)%400,y=(i*53)%240+10;return `<circle cx="${x}" cy="${y}" r="${1+(i%3)*.6}" fill="#fff"><animate attributeName="opacity" values="1;.2;1" dur="${1.5+(i%5)*.5}s" repeatCount="indefinite"/></circle>`}).join('');
+  return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1433"/><stop offset=".55" stop-color="#241446"/><stop offset="1" stop-color="#3a1840"/></linearGradient>
+<pattern id="${u}g" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#5a1426"/><path d="M15 2 L28 15 L15 28 L2 15Z" fill="none" stroke="#d4a24a" stroke-width="1.2"/><circle cx="15" cy="15" r="3" fill="#d4a24a" opacity=".6"/></pattern><mask id="${u}m"><rect width="400" height="800" fill="#fff"/><circle cx="336" cy="70" r="34" fill="#000"/></mask></defs>
+<rect width="400" height="800" fill="url(#${u}b)"/>${stars}<circle cx="322" cy="80" r="38" fill="#ffe08a" mask="url(#${u}m)"/>
+<rect x="50" y="220" width="300" height="380" rx="10" fill="#3a0c18"/><rect x="60" y="230" width="280" height="360" rx="8" fill="url(#${u}g)"/><rect x="60" y="230" width="280" height="360" rx="8" fill="none" stroke="#d4a24a" stroke-width="4"/>
+${lan(70,70,3.1)}${lan(150,110,2.6)}${lan(250,90,2.9)}</svg>`}
+FLOORS.uae=['عيد الاتحاد (موسمية)','#00843d'];SCN.uae={floor:'carpet',table:'felt',chair:'none',decor:'none'};
+FLOORS.ramadan=['رمضان (موسمية)','#241446'];SCN.ramadan={floor:'carpet',table:'feltm',chair:'none',decor:'none'};
+FLR8.uae='#00c060';FLR8.ramadan='#ffd36a';
+const _roomSVG17=roomSVG;roomSVG=function(k){return k==='uae'?uaeSVG():k==='ramadan'?ramadanSVG():_roomSVG17(k)};
+function season17(){const d=new Date(),y=d.getFullYear(),md=(d.getMonth()+1)*100+d.getDate(),iso=d.toISOString().slice(0,10);
+  if(md>=1125&&md<=1210)return{k:'uae',id:'uae'+y,n:'عيد الاتحاد'};
+  for(const [a,b] of [['2027-02-05','2027-03-11'],['2028-01-25','2028-02-27'],['2029-01-13','2029-02-15'],['2030-01-03','2030-02-05']])if(iso>=a&&iso<=b)return{k:'ramadan',id:'ramadan'+a.slice(0,4),n:'رمضان'};return null}
+function applySeason17(){const s=season17();
+  if(s&&save.season17!==s.id){save.season17=s.id;if(save.floor!==s.k){save.floorPrev17=save.floor;save.floor=s.k;save.seasonAuto17=s.k;persist();setTimeout(()=>toast('أرضية '+s.n+' نزلت! تقدر تغيرها من الإعدادات ← الأرضية'),1500)}}
+  else if(!s&&save.seasonAuto17&&save.floor===save.seasonAuto17){save.floor=save.floorPrev17||'sofa';save.seasonAuto17='';persist()}}
+applySeason17();
+
+/* 8) achievements: bronze / silver / gold + day streak */
+const ACH17=[['deals','🃏','لعّيب','أدوار لعبتها',s=>num(s.st.deals),[10,50,200]],['dw','🏆','فايز','أدوار فزت فيها',s=>num(s.st.dw),[5,30,120]],['gw','👑','صاحب القيم','قيمات كاملة فزتها',s=>num(s.st.gw),[1,5,20]],
+  ['kab','💥','كبّاب','كبوت جبته',s=>num(s.st.kab),[1,5,15]],['qOk','🦅','عين صقر','قيد صحيح',s=>num(s.st.qOk),[1,10,30]],['dbl','✖️','جريء','دبل ودبّلت',s=>num(s.st.dbl),[1,10,40]],
+  ['decl','📣','صاحب مشاريع','مشاريع أعلنتها',s=>num(s.st.decl),[5,25,100]],['bluff','🎭','مهوّش','تهويش مشى',s=>num(s.st.bluff),[1,5,20]],['tour','♛','بطل البطولة','أعلى مرحلة وصلتها',s=>num((s.tour||{}).best),[3,6,8]],
+  ['streak','🔥','ملتزم','أطول سلسلة أيام',s=>num((s.streak||{}).best),[3,7,30]],['days','📅','من أهل المجلس','أيام لعبت فيها',s=>(s.days||[]).length,[3,10,30]],['full','🎯','نفس طويل','قيمات كاملة لعبتها',s=>num(s.st.full),[1,10,40]]];
+const TIER17=['','برونزي','فضي','ذهبي'];
+const achTier17=a=>{const v=a[4](save);return a[5].filter(t=>v>=t).length};
+function achCheck17(silent){if(!save.ach17){save.ach17={};silent=true}const got=[];for(const a of ACH17){const t=achTier17(a);if(t>(save.ach17[a[0]]||0)){save.ach17[a[0]]=t;got.push(a[1]+' '+a[2]+' · '+TIER17[t])}}
+  if(got.length){persist();if(!silent)got.slice(0,2).forEach((g,i)=>setTimeout(()=>toast('إنجاز جديد! '+g),i*3000))}}
+achCheck17(true);
+function pageAch17(){achCheck17(true);sheet9('الإنجازات',b=>{const ss=save.streak||{};const k=document.createElement('div');k.className='strk17';k.innerHTML='<span>🔥 سلسلة الأيام</span><span><b></b> <small></small></span>';k.querySelector('b').textContent=num(ss.n);k.querySelector('small').textContent='· أفضل '+num(ss.best);b.appendChild(k);
+  const g=document.createElement('div');g.className='ach17';for(const a of ACH17){const t=achTier17(a),v=a[4](save),nx=a[5][t];const d=document.createElement('div');d.className='a'+(t===3?' g':'');
+    d.innerHTML='<div class="t"><i></i><span></span></div><small class="ds"></small><div class="md"><u></u><u></u><u></u></div><small class="pr"></small>';d.querySelector('i').textContent=a[1];d.querySelector('.t span').textContent=a[2];d.querySelector('.ds').textContent=a[3];
+    const us=d.querySelectorAll('u');['b','s','g'].forEach((c,i)=>{if(i<t)us[i].className=c});d.querySelector('.pr').textContent=t===3?'ذهبي ✔ ('+v+')':(t?TIER17[t]+' · ':'')+v+' / '+nx+' للـ'+TIER17[t+1];g.appendChild(d)}
+  b.appendChild(g)})}
+const _pageExplore17=pageExplore;pageExplore=function(){const r=_pageExplore17.apply(this,arguments);const g=document.querySelector('#sheet9 .lnk9');if(g&&!g.querySelector('.ach17b')){const x=document.createElement('button');x.className='ach17b';x.innerHTML='<i>🏅</i><span>الإنجازات</span>';x.onclick=()=>{closeSheet9();pageAch17()};g.insertBefore(x,g.firstChild)}return r};
+try{if($('home9'))renderHome9()}catch(e){}
