@@ -1,0 +1,103 @@
+/* ---------- v10: online with Firebase: sign-in, profile sync, who's online, real leaderboard, public chat, private chat, friends ---------- */
+(()=>{const st=document.createElement('style');st.textContent=`
+.onl9{display:inline-flex;align-items:center;gap:5px;margin-top:4px;background:#1d1d1f;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}.onl9 i{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 6px #2ecc71}.onl9.off i{background:#999;box-shadow:none}
+.nav9 button{position:relative}.nav9 .bdg{position:absolute;top:0;inset-inline-end:calc(50% - 20px);min-width:16px;height:16px;border-radius:8px;background:#e53935;color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;padding:0 3px}
+#sheet9.chat .sb{padding-bottom:90px}
+.cl9{display:flex;flex-direction:column;gap:8px}
+.cm9{display:flex;gap:8px;align-items:flex-end;max-width:88%}.cm9 .f{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #fff;box-shadow:0 1px 3px #0003;cursor:pointer}.cm9 .f svg{width:100%;height:100%;display:block}
+.cm9 .b{background:#fff;border-radius:16px 16px 16px 4px;padding:6px 12px;box-shadow:0 2px 0 #0001;font-size:15px;word-break:break-word}.cm9 .b small{display:block;font-size:11px;color:#8a7a5a;font-weight:800}.cm9 .b time{display:block;font-size:10px;color:#a99}
+.cm9.me{align-self:flex-start;flex-direction:row-reverse}.cm9.me .b{background:#f5b301;border-radius:16px 16px 4px 16px}
+.ci9{position:fixed;left:0;right:0;bottom:0;z-index:19;background:#1d1d1f;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}.ci9 input{flex:1;border-radius:999px;border:0;padding:10px 16px;font-size:16px;min-height:0}.ci9 button{border-radius:999px;background:#c8102e;color:#fff;border:0;font-weight:900;padding:0 18px;min-height:42px}
+.dl9{display:grid;gap:8px}.dl9 button{display:flex;align-items:center;gap:10px;background:#fff;border:0;border-radius:16px;padding:10px 12px;text-align:start;color:#1d1d1f;min-height:0;box-shadow:0 2px 0 #0001}.dl9 .f{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;position:relative}.dl9 .f svg{width:100%;height:100%}
+.dl9 .t{flex:1;min-width:0}.dl9 .t b{display:block}.dl9 .t span{display:block;font-size:13px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dl9 .u{width:10px;height:10px;border-radius:50%;background:#e53935}.dl9 .on{position:absolute;bottom:2px;inset-inline-end:2px;width:11px;height:11px;border-radius:50%;background:#2ecc71;border:2px solid #fff}
+.row9{display:flex;gap:8px;margin:8px 0 14px}.row9 input{flex:1;min-width:0;border-radius:12px;border:2px solid #d8cbb0;padding:8px 12px;font-size:16px;text-transform:uppercase}.row9 button{border-radius:12px;background:#1d1d1f;color:#fff;border:0;font-weight:800;padding:0 16px}
+.chips9{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.chips9 button{flex:none;display:grid;justify-items:center;gap:2px;background:transparent;border:0;font-size:11px;font-weight:700;color:#1d1d1f;min-height:0;padding:0}.chips9 span{width:48px;height:48px;border-radius:50%;overflow:hidden;border:3px solid #2ecc71;display:block}.chips9 svg{width:100%;height:100%}
+.pod9{display:grid;grid-template-columns:1fr 1.2fr 1fr;align-items:end;gap:8px;margin:6px 0 14px;text-align:center}.pod9 div{background:#1d1d1f;color:#fff;border-radius:16px 16px 8px 8px;padding:8px 4px}.pod9 .f{width:54px;height:54px;border-radius:50%;overflow:hidden;margin:0 auto 4px;border:3px solid #f5b301}.pod9 .f svg{width:100%;height:100%}.pod9 b{display:block;font-size:13px}.pod9 em{font-style:normal;color:#f5b301;font-weight:900}.pod9 .n1{padding-top:16px}.pod9 .n1 .f{width:66px;height:66px}
+.lr9{display:grid;gap:6px}.lr9 div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px}.lr9 div.me{background:#f5b301}.lr9 i{font-style:normal;font-weight:900;width:24px;text-align:center}.lr9 .f{width:36px;height:36px;border-radius:50%;overflow:hidden}.lr9 .f svg{width:100%;height:100%}.lr9 b{flex:1}.lr9 small{color:#555}`;document.head.appendChild(st)})();
+
+const FB9={cfg:{apiKey:"AIzaSyDuQHuJf4YE-GBARf3iOagTl4kjRQtJrCs",authDomain:"majlis-baloot.firebaseapp.com",databaseURL:"https://majlis-baloot-default-rtdb.europe-west1.firebasedatabase.app",projectId:"majlis-baloot",storageBucket:"majlis-baloot.firebasestorage.app",messagingSenderId:"620104499881",appId:"1:620104499881:web:f579523acb788adc491fb8"},
+  ok:false,uid:null,online:0,onl:{},inbox:{},unsub:[]};
+const myName9=()=>String(FB9.test||save.name||'لاعب').slice(0,20);
+const myAv9=()=>FB9.test?(hash(FB9.test)%FACE_N):(save.avatar||0);
+async function fbInit9(){try{const B='https://www.gstatic.com/firebasejs/10.12.2/';
+    const [A,AU,D]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-database.js')]);
+    const test=new URLSearchParams(location.search).get('test2');FB9.test=test;
+    const app=A.initializeApp(FB9.cfg,test?'t2':undefined);const auth=test?AU.initializeAuth(app,{persistence:AU.inMemoryPersistence}):AU.getAuth(app);
+    FB9.AU=AU;FB9.D=D;FB9.db=D.getDatabase(app);FB9.auth=auth;
+    AU.onAuthStateChanged(auth,u=>{if(u&&!FB9.ok){FB9.uid=u.uid;FB9.ok=true;fbReady9()}});
+    if(!auth.currentUser)await AU.signInAnonymously(auth)}
+  catch(e){FB9.err=String(e&&e.code||e&&e.message||e);try{renderHome9()}catch(x){}}}
+const R9=p=>FB9.D.ref(FB9.db,p);
+function fbProfile9(){if(!FB9.ok)return;const R=save.rank||{t:0,s:0,g:0};let tt='';try{tt=myTitle()||''}catch(e){}
+  FB9.D.update(R9('users/'+FB9.uid),{name:myName9(),avatar:myAv9(),xp:save.xp|0,rank:{t:R.t|0,s:R.s|0,g:R.g|0},title:tt,code:FB9.test?'':save.code,at:FB9.D.serverTimestamp()}).catch(()=>{})}
+function fbReady9(){const D=FB9.D;fbProfile9();
+  if(!FB9.test&&save.code)D.get(R9('codes/'+save.code)).then(s=>{if(!s.exists())D.set(R9('codes/'+save.code),FB9.uid).catch(()=>{})}).catch(()=>{});
+  const pr=R9('presence/'+FB9.uid);D.onDisconnect(pr).remove();D.set(pr,{name:myName9(),avatar:myAv9(),at:D.serverTimestamp()}).catch(()=>{});
+  D.onValue(R9('presence'),s=>{FB9.onl=s.val()||{};FB9.online=Object.keys(FB9.onl).length;onlineUI9()});
+  D.onValue(R9('inbox/'+FB9.uid),s=>{FB9.inbox=s.val()||{};onlineUI9()});
+  try{renderHome9()}catch(e){}}
+let fbT9=0;const _syncPlay10=syncPlay;syncPlay=function(){const r=_syncPlay10.apply(this,arguments);clearTimeout(fbT9);fbT9=setTimeout(fbProfile9,1500);return r};
+function unread9(){return Object.values(FB9.inbox||{}).filter(x=>x&&x.unread).length}
+function onlineUI9(){const p=document.querySelector('.logo9 .onl9');if(p){p.className='onl9'+(FB9.ok?'':' off');p.lastChild.textContent=FB9.ok?FB9.online+' أونلاين':'أوفلاين'}
+  const nb=document.querySelectorAll('.nav9 button');const b=nb[3];if(b){let d=b.querySelector('.bdg');const n=unread9();if(n){if(!d){d=document.createElement('span');d.className='bdg';b.appendChild(d)}d.textContent=n}else if(d)d.remove()}}
+const _renderHome10=renderHome9;renderHome9=function(){_renderHome10();const l=document.querySelector('.logo9');if(l&&!l.querySelector('.onl9')){const p=document.createElement('span');p.className='onl9';p.innerHTML='<i></i><span></span>';l.appendChild(p)}onlineUI9()};
+
+/* --- sheets clean up their live listeners --- */
+const _closeSheet10=closeSheet9;closeSheet9=function(){FB9.unsub.forEach(f=>{try{f()}catch(e){}});FB9.unsub=[];const i=document.querySelector('.ci9');if(i)i.remove();const s=$('sheet9');if(s)s.classList.remove('chat');return _closeSheet10()};
+const face9=n=>{const d=document.createElement('div');d.className='f';d.innerHTML=faceSVG(n|0);return d};
+const tm9=t=>{try{return new Date(t).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}catch(e){return''}};
+function needOnline9(b){if(FB9.ok)return false;b.innerHTML='<div class="soon9"><i>📡</i><b>ما في اتصال</b><p></p></div>';b.querySelector('p').textContent=FB9.err?'ما قدرنا نتصل بالسيرفر. تأكد من النت وحاول مرة ثانية.':'نتصل بالسيرفر… ثواني';return true}
+function chatBox9(b,send){const s=$('sheet9');s.classList.add('chat');const list=document.createElement('div');list.className='cl9';b.appendChild(list);
+  const bar=document.createElement('div');bar.className='ci9';const inp=document.createElement('input');inp.maxLength=300;inp.placeholder='اكتب رسالة…';const go=document.createElement('button');go.textContent='أرسل';bar.append(inp,go);document.body.appendChild(bar);
+  let last=0;const fire=()=>{const t=inp.value.trim();if(!t)return;if(Date.now()-last<1200){toast('شوي شوي 🙂');return}last=Date.now();inp.value='';send(t)};go.onclick=fire;inp.onkeydown=e=>{if(e.key==='Enter')fire()};
+  const add=(m,onFace)=>{const me=m.uid===FB9.uid;const r=document.createElement('div');r.className='cm9'+(me?' me':'');const f=face9(m.avatar);if(!me&&onFace)f.onclick=()=>onFace(m);
+    const bb=document.createElement('div');bb.className='b';if(!me&&m.name){const n=document.createElement('small');n.textContent=m.name;bb.appendChild(n)}bb.appendChild(document.createTextNode(String(m.text||'')));const t=document.createElement('time');t.textContent=tm9(m.at);bb.appendChild(t);
+    r.append(f,bb);list.appendChild(r);s.scrollTop=s.scrollHeight};
+  return add}
+
+/* --- public chat --- */
+function pagePublic9(){sheet9('الدردشة العامة',b=>{if(needOnline9(b))return;const D=FB9.D;
+  const h=document.createElement('p');h.style.cssText='margin:0 0 8px;font-size:13px;opacity:.75';h.textContent='الكل يشوف هالدردشة. اضغط على صورة أي واحد عشان تراسله خاص.';b.appendChild(h);
+  const add=chatBox9(b,t=>D.push(R9('chat'),{uid:FB9.uid,name:myName9(),avatar:myAv9(),text:t,at:D.serverTimestamp()}).catch(()=>toast('ما انرسلت')));
+  const q=D.query(R9('chat'),D.orderByChild('at'),D.limitToLast(60));FB9.unsub.push(D.onChildAdded(q,s=>add(s.val(),m=>openDM9(m.uid,m.name,m.avatar))))})}
+
+/* --- private chat --- */
+const pair9=o=>[FB9.uid,o].sort().join('_');
+function openDM9(uid,name,avatar){if(!uid||uid===FB9.uid)return;sheet9(name||'محادثة',b=>{if(needOnline9(b))return;const D=FB9.D;const P=pair9(uid);
+  D.update(R9('inbox/'+FB9.uid+'/'+uid),{name:name||'',avatar:avatar|0,unread:false}).catch(()=>{});
+  const add=chatBox9(b,t=>{const at=D.serverTimestamp();D.push(R9('dm/'+P),{uid:FB9.uid,text:t,at}).then(()=>{
+      D.update(R9('inbox/'+FB9.uid+'/'+uid),{name:name||'',avatar:avatar|0,last:t,at,unread:false});D.update(R9('inbox/'+uid+'/'+FB9.uid),{name:myName9(),avatar:myAv9(),last:t,at,unread:true})}).catch(()=>toast('ما انرسلت'))});
+  const q=D.query(R9('dm/'+P),D.orderByChild('at'),D.limitToLast(80));FB9.unsub.push(D.onChildAdded(q,s=>{const m=s.val();add(Object.assign({name,avatar},m.uid===uid?{avatar}:{avatar:myAv9()},m))}));
+  FB9.unsub.push(()=>D.update(R9('inbox/'+FB9.uid+'/'+uid),{unread:false}).catch(()=>{}))})}
+async function codeToUser9(code){code=String(code||'').trim().toUpperCase();if(!code)return null;const D=FB9.D;const s=await D.get(R9('codes/'+code));if(!s.exists())return null;const uid=s.val();const u=await D.get(R9('users/'+uid));const v=u.val()||{};return{uid,name:v.name||'لاعب',avatar:v.avatar|0}}
+function addFriend9(f){save.friends9=save.friends9||[];if(!save.friends9.some(x=>x.uid===f.uid)&&f.uid!==FB9.uid){save.friends9.push({uid:f.uid,name:f.name,avatar:f.avatar});persist()}}
+function codeRow9(b,label,onUser){const r=document.createElement('div');r.className='row9';const i=document.createElement('input');i.maxLength=8;i.placeholder='رمز خويك';const go=document.createElement('button');go.textContent=label;r.append(i,go);
+  go.onclick=async()=>{if(!FB9.ok)return toast('ما في اتصال');const u=await codeToUser9(i.value).catch(()=>null);if(!u)return toast('ما لقينا أحد بهالرمز');if(u.uid===FB9.uid)return toast('هذا رمزك أنت 🙂');addFriend9(u);onUser(u)};b.appendChild(r)}
+function onlineChips9(b,title){const others=Object.entries(FB9.onl||{}).filter(([u])=>u!==FB9.uid).slice(0,30);if(!others.length)return;b.appendChild(h4_9(title));const c=document.createElement('div');c.className='chips9';
+  others.forEach(([u,v])=>{const x=document.createElement('button');x.innerHTML='<span></span><small></small>';x.querySelector('span').innerHTML=faceSVG((v&&v.avatar)|0);x.querySelector('small').textContent=String((v&&v.name)||'لاعب').slice(0,10);x.onclick=()=>openDM9(u,v&&v.name,v&&v.avatar);c.appendChild(x)});b.appendChild(c)}
+function pageDMs9(){sheet9('الدردشة الخاصة',b=>{if(needOnline9(b))return;
+  b.appendChild(h4_9('راسل خويك برمزه'));codeRow9(b,'راسله',u=>openDM9(u.uid,u.name,u.avatar));onlineChips9(b,'أونلاين الحين');
+  const rows=Object.entries(FB9.inbox||{}).filter(([,v])=>v&&v.last).sort((a,c)=>(c[1].at||0)-(a[1].at||0));b.appendChild(h4_9('محادثاتك'));
+  if(!rows.length){const p=document.createElement('p');p.style.opacity='.7';p.textContent='ما عندك محادثات للحين.';b.appendChild(p);return}
+  const l=document.createElement('div');l.className='dl9';rows.forEach(([u,v])=>{const x=document.createElement('button');const f=face9(v.avatar);if(FB9.onl[u]){const o=document.createElement('i');o.className='on';f.appendChild(o)}
+    const t=document.createElement('div');t.className='t';t.innerHTML='<b></b><span></span>';t.querySelector('b').textContent=v.name||'لاعب';t.querySelector('span').textContent=v.last||'';x.append(f,t);if(v.unread){const d=document.createElement('i');d.className='u';x.appendChild(d)}
+    x.onclick=()=>openDM9(u,v.name,v.avatar);l.appendChild(x)});b.appendChild(l)})}
+pageChat=function(title){if(/العامة/.test(title))pagePublic9();else pageDMs9()};
+
+/* --- friends --- */
+const _pageFriends10=pageFriends;pageFriends=function(){_pageFriends10();const b=document.querySelector('#sheet9 .sb');if(!b)return;
+  const box=document.createElement('div');box.appendChild(h4_9('أضف خويك برمزه'));codeRow9(box,'أضف',u=>{toast('انضاف '+u.name);pageFriends()});
+  const fr=save.friends9||[];box.appendChild(h4_9('أصدقاؤك'));if(!fr.length){const p=document.createElement('p');p.style.opacity='.7';p.textContent=FB9.ok?'ما ضفت أحد للحين. خذ رمز خويك وحطه فوق.':'تحتاج اتصال عشان تضيف أصدقاء.';box.appendChild(p)}
+  else{const l=document.createElement('div');l.className='dl9';fr.forEach(f=>{const x=document.createElement('button');const fc=face9(f.avatar);const on=!!(FB9.onl||{})[f.uid];if(on){const o=document.createElement('i');o.className='on';fc.appendChild(o)}
+      const t=document.createElement('div');t.className='t';t.innerHTML='<b></b><span></span>';t.querySelector('b').textContent=f.name;t.querySelector('span').textContent=on?'أونلاين الحين':'مب أونلاين';x.append(fc,t);x.onclick=()=>openDM9(f.uid,f.name,f.avatar);l.appendChild(x)});box.appendChild(l)}
+  b.prepend(box)};
+
+/* --- real leaderboard --- */
+const _openRanking10=openRanking;openRanking=function(){if(!FB9.ok)return _openRanking10();sheet9('المتصدرين',async b=>{const D=FB9.D;const w=document.createElement('p');w.textContent='نحمّل…';b.appendChild(w);
+  let rows=[];try{const s=await D.get(D.query(R9('users'),D.orderByChild('xp'),D.limitToLast(50)));s.forEach(c=>{rows.push(Object.assign({uid:c.key},c.val()))})}catch(e){w.textContent='ما قدرنا نحمّل الترتيب';return}
+  rows.sort((a,c)=>(c.xp|0)-(a.xp|0));w.remove();const top=rows.slice(0,3);const pod=document.createElement('div');pod.className='pod9';
+  [1,0,2].forEach(i=>{const r=top[i];const d=document.createElement('div');if(!r){d.style.visibility='hidden';pod.appendChild(d);return}if(i===0)d.className='n1';d.appendChild(face9(r.avatar));const n=document.createElement('b');n.textContent=(i+1)+'. '+(r.name||'لاعب');const x=document.createElement('em');x.textContent=(r.xp|0)+' خبرة';d.append(n,x);pod.appendChild(d)});
+  b.appendChild(pod);const l=document.createElement('div');l.className='lr9';rows.slice(3).forEach((r,i)=>{const d=document.createElement('div');if(r.uid===FB9.uid)d.className='me';const n=document.createElement('i');n.textContent=i+4;const nm=document.createElement('b');nm.textContent=r.name||'لاعب';const s=document.createElement('small');s.textContent=(r.xp|0)+' خبرة';d.append(n,face9(r.avatar),nm,s);l.appendChild(d)});b.appendChild(l);
+  const mi=rows.findIndex(r=>r.uid===FB9.uid);const me=document.createElement('p');me.style.cssText='text-align:center;font-weight:800;margin-top:12px';me.textContent=mi>=0?'ترتيبك: '+(mi+1)+' من '+rows.length:'العب أكثر عشان تدخل أول ٥٠';b.appendChild(me)})};
+
+fbInit9();
