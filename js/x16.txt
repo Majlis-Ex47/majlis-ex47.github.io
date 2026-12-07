@@ -1,6 +1,6 @@
 /* ---------- v12.1 (Noura): record when a player leaves in the middle of a game — back to the menu, a new game on top, or the app closed — with the mode, the deal number and the score at that moment; finished and left full games are counted apart ---------- */
 function exit18(why){const L=save.live17;if(!L)return;save.live17=null;if(L.k==='lab'){persist();return}
-  save.st.abandon=(save.st.abandon||0)+1;if(L.k==='full')save.st.fullAbandon=(save.st.fullAbandon||0)+1;
+  save.st.abandon=(save.st.abandon||0)+1;if(L.k==='full'||L.k==='f52')save.st.fullAbandon=(save.st.fullAbandon||0)+1;
   save.exits=(save.exits||[]).concat([{k:L.k,d:L.d,sc:L.sc,t:L.t|0,s:L.s|0,why,at:Date.now()}]).slice(-20);persist()}
 if(save.live17)exit18('closed');
 const _newMatch18=newMatch;newMatch=function(kind,custom,stage){if(save.live17)exit18('new');const r=_newMatch18.apply(this,arguments);
