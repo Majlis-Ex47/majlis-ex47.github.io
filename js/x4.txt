@@ -1,0 +1,13 @@
+/* ---------- v7: in hokm, the double / three / four / gahwa all happen right after the buy, on 5 cards, before the last 3 cards are dealt ---------- */
+{const _hv7=hokmVal;hokmVal=function(hh,s){const v=_hv7(hh,s);return (G&&G.dblEarly&&hh.length&&hh.length<8)?v*Math.pow(8/hh.length,.8):v}}
+const _bidding7=bidding;bidding=async function(){
+  if(G)G.dblDone=false;const r=await _bidding7();
+  if(r&&r.bid.t==='hokm'&&G&&!G.dead&&!(G.custom&&G.custom.hand)){
+    G.mode='hokm';G.trump=r.bid.s;G.buyer=r.by;renderInfo();
+    say('قبل باقي التوزيع: الدبل؟');G.dblEarly=true;
+    try{await doubling()}finally{if(G){G.dblEarly=false;G.dblDone=true}}}
+  return r};
+const _doubling7=doubling;doubling=async function(){
+  if(G&&G.dblDone&&!G.dblEarly){G.dblDone=false;return}
+  return _doubling7()};
+try{document.querySelectorAll('li').forEach(li=>{if(li.textContent.includes('الدبل مسموح من بداية اللعب'))li.textContent='في الحكم: الدبل يكون بعد الشرا على طول وقبل ما تتوزع باقي الأوراق (على ٥ أوراق). والمشتري يقرر ثري، والخصم فور، والمشتري قهوة، كله قبل ما يستلم باقي ورقه.'})}catch(e){}
