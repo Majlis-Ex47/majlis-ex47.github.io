@@ -1,0 +1,129 @@
+/* ---------- v8: clean home, score bar between deals, intro for new players, tips for new players only, share card, deal/collect motion, floor reacts ---------- */
+(()=>{const st=document.createElement('style');st.textContent=`
+#scrMenu.clean .who #pTitle,#scrMenu.clean .who .badges,#scrMenu.clean .who #pLv{display:none}
+#scrMenu.clean .prof{padding-top:8px;padding-bottom:8px}#scrMenu.clean .prof .who{padding-inline-start:64px}#pRank{display:block;font-size:13px;opacity:.75;font-weight:600}
+#scrMenu.clean #stage .ttl{display:none}#scrMenu.clean .play small{display:none}
+#scrMenu .play2{display:block;width:100%;margin:10px 0 0;min-height:50px;border-radius:16px;font-weight:800;font-size:18px;background:transparent;color:inherit;border:2px solid #c9a24a}
+#moreBtn{display:block;width:100%;margin:14px 0 6px;min-height:46px;border-radius:14px;font-weight:800}
+#moreBox.mhide{display:none}#moreBox{animation:up .3s both}
+.mdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e53935;margin-inline-start:8px;vertical-align:middle}
+#dealBar{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:900;max-width:92vw;background:#1b0b0ef0;color:#fff;border:2px solid #e0b74a;border-radius:16px;padding:8px 10px 8px 14px;box-shadow:0 10px 30px #0009;animation:dbIn .3s cubic-bezier(.2,1.4,.4,1) both;text-align:center}
+@keyframes dbIn{from{transform:translateX(-50%) translateY(-20px) scale(.9);opacity:0}}
+#dealBar .r{display:flex;gap:12px;align-items:center;justify-content:center;font-weight:800;font-size:18px}#dealBar .r b{color:#ffd54a}
+#dealBar small{display:block;font-size:12px;opacity:.85;margin-top:2px}#dealBar .dbwhy{display:block;font-size:13px;opacity:.9;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#dealBar button{min-height:32px;padding:2px 10px;font-size:13px;flex:none}
+#dealBar .pg{height:3px;background:#ffffff22;border-radius:2px;margin-top:6px;overflow:hidden}#dealBar .pg i{display:block;height:100%;background:#e0b74a;animation:dbPg 2.3s linear forwards}@keyframes dbPg{from{width:100%}to{width:0}}
+.intro ol{margin:8px 0 14px;padding-inline-start:22px;line-height:1.6;font-size:16px}.intro ol li{margin:6px 0}.intro h2{margin-bottom:2px}
+.sharecard{background:linear-gradient(#8e1b24,#4b0b12);color:#fff;border:3px solid #e0b74a;border-radius:18px;padding:14px;margin:0 0 12px;text-align:center}
+.sharecard .sc{display:flex;justify-content:center;gap:26px;margin:6px 0}.sharecard .sc div{display:grid}.sharecard .sc b{font-size:40px;color:#ffd54a;line-height:1.1}.sharecard .sc span{font-size:13px;opacity:.85}
+.sharecard h3{margin:0;font-size:24px}.sharecard .nm{font-size:14px;opacity:.9}.sharecard .mo{font-size:14px;margin-top:6px;opacity:0;animation:up .4s 1.1s both}.sharecard button{margin-top:10px}
+.flr{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0}
+body.lite .shake{animation:none!important}body.lite .dust{display:none}`;document.head.appendChild(st)})();
+const liteOn=()=>!!save.liteMotion;
+const applyLite8=()=>document.body.classList.toggle('lite',liteOn());applyLite8();
+
+/* --- tips only for new players (first 3 deals), or as set in customise --- */
+const TIPK8=['free','qaidBtn','declRule','projShow','sig','bluffInv','fullInv'];
+function tipsActive(){return save.tipsOn===undefined?(save.st.deals||0)<3:!!save.tipsOn}
+function applyTips(){if(tipsActive()){if(save.tipsMuted){TIPK8.forEach(k=>save.tips[k]=0);save.tipsMuted=false;persist()}}
+  else if(!save.tipsMuted){TIPK8.forEach(k=>save.tips[k]=9);save.tipsMuted=true;persist()}}
+applyTips();
+
+/* --- intro card before a new player's first game --- */
+const INTRO8=['اللعب حر مثل المجالس: تقدر تلعب أي ورقة.','إذا خالفت القانون، الخصم يقيّدك بزر «قيدها». وأنت بعد تقيّد عليه، بس لازم تحدد الغلط بالضبط.','في أول أكلة تعلن مشروعك، صدق أو تهويش. وإذا انمسكت تهوّش، ينقيّد عليك.','المشاريع تنكشف في بداية اللفة الثانية ٥ ثواني وبعدها تختفي.','في الحكم: الدبل والثري يكونون قبل ما تتوزع باقي الأوراق.','زر «سوا»: إذا متأكد إن الباقي كله لك، اضغطه وخذه مرة وحدة.'];
+function showIntro(go){const done=()=>{save.introSeen=1;persist();closeOv();go()};
+  overlay('<div class="intro"><h2>قبل لا تبدأ</h2><p class="nt">شو بتواجه في مجلس البلوت:</p><ol></ol><div class="btns"></div></div>');
+  const ol=$('ovb').querySelector('ol');INTRO8.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.appendChild(li)});
+  const bt=$('ovb').querySelector('.btns');const a=document.createElement('button');a.textContent='يلا نلعب';a.onclick=done;const b=document.createElement('button');b.className='ghost';b.textContent='تخطّى';b.onclick=done;bt.append(a,b)}
+const _newMatch8=newMatch;newMatch=function(kind,custom,stage){applyTips();
+  if(!save.introSeen&&!(save.st.deals>0)&&kind!=='lab'){showIntro(()=>_newMatch8(kind,custom,stage));return}
+  return _newMatch8(kind,custom,stage)};
+(()=>{const r=document.querySelector('details.rules');if(!r)return;const h=document.createElement('h4');h.textContent='شو بتواجه أول ما تلعب';const ul=document.createElement('ul');
+  INTRO8.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});const s=r.querySelector('summary');s.after(h,ul)})();
+
+/* --- clean home: one big play button, everything else under «المزيد» --- */
+const dayK8=()=>new Date().toDateString();
+const _renderMenu8=renderMenu;renderMenu=function(){_renderMenu8();const M=$('scrMenu');if(!M)return;M.classList.add('clean');
+  const who=M.querySelector('.prof .who');if(who){let r=$('pRank');if(!r){r=document.createElement('small');r.id='pRank';who.appendChild(r)}try{r.textContent='تصنيفك: '+rankName(save.rank)}catch(e){r.textContent=''}}
+  const play=M.querySelector('.play');if(play&&!play.dataset.v8){play.dataset.v8=1;play.dataset.go='full';play.textContent='العب قيم'}
+  const fullTile=M.querySelector('.tile[data-go="full"]');if(fullTile){fullTile.dataset.go='quick';fullTile.className='play2';fullTile.textContent='صكّة سريعة'}
+  const p2=M.querySelector('.play2');if(p2&&play&&play.nextElementSibling!==p2)play.after(p2);
+  let btn=$('moreBtn'),box=$('moreBox');
+  if(!box){box=document.createElement('div');box.id='moreBox';box.className='mhide';btn=document.createElement('button');btn.id='moreBtn';btn.className='ghost';
+    btn.onclick=()=>{const open=box.classList.toggle('mhide')===false;if(open){save.moreSeen=dayK8();persist();btn.querySelector('.mdot')&&btn.querySelector('.mdot').remove();setTimeout(()=>box.scrollIntoView({behavior:'smooth',block:'start'}),50)}btn.firstChild.textContent=open?'إخفاء ▲':'☰ المزيد'};
+    btn.appendChild(document.createTextNode('☰ المزيد'));(p2||play).after(btn);btn.after(box)}
+  const keep=new Set([M.querySelector('.prof'),$('stage'),play,p2,btn,box]);
+  [...M.children].forEach(el=>{if(!keep.has(el)&&el.tagName!=='SCRIPT'&&el.tagName!=='STYLE')box.appendChild(el)});
+  if(save.moreSeen!==dayK8()&&box.classList.contains('mhide')&&!btn.querySelector('.mdot')){const d=document.createElement('span');d.className='mdot';btn.appendChild(d)}};
+
+/* --- between deals: just the score for 2 seconds, then the next deal starts; details on tap --- */
+const _overlay8=overlay;overlay=function(h){_overlay8(h);if(!h.includes('id="xpt"'))return;
+  setTimeout(()=>{if(!G||!G.ended)return;const ov=$('ovb');const btn=[...ov.querySelectorAll('.btns button')].find(b=>b.textContent==='الدور الجاي');
+    if(G.kind==='full'&&btn)dealBar(btn);else if(G.kind==='full')shareCard()},0)};
+function dealBar(next){const g0=G;closeOv();const old=$('dealBar');if(old)old.remove();
+  const row=[...$('ovb').querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('td')]).filter(t=>t.length===3);
+  const val=lab=>{const r=row.find(t=>t[0].textContent===lab);return r?[r[1].dataset.v,r[2].dataset.v]:['0','0']};
+  const d=val('نتيجة الدور'),t=val('المجموع');
+  const bar=document.createElement('div');bar.id='dealBar';const r=document.createElement('div');r.className='r';
+  const s=document.createElement('span');s.innerHTML='لنا <b></b> · لهم <b></b>';s.querySelectorAll('b')[0].textContent=d[0];s.querySelectorAll('b')[1].textContent=d[1];
+  const det=document.createElement('button');det.className='ghost';det.textContent='التفاصيل';r.append(s,det);bar.appendChild(r);
+  const sm=document.createElement('small');sm.textContent='المجموع: لنا '+t[0]+' · لهم '+t[1];bar.appendChild(sm);
+  const nt=($('ntx')&&$('ntx').textContent)||'';const qd=$('qd');let why='';if(qd&&qd.textContent)why=qd.textContent;else if(/كبوت/.test(nt))why=nt.split(' · ')[0];
+  if(why){const w=document.createElement('span');w.className='dbwhy';w.textContent=why;bar.appendChild(w)}
+  const pg=document.createElement('div');pg.className='pg';pg.appendChild(document.createElement('i'));bar.appendChild(pg);document.body.appendChild(bar);
+  const tm=setTimeout(()=>{if(G!==g0||!$('dealBar'))return;bar.remove();next.click()},2300);
+  det.onclick=()=>{clearTimeout(tm);bar.remove();$('ov').classList.remove('hide')}}
+const _goMenu8=goMenu;goMenu=function(){const b=$('dealBar');if(b)b.remove();return _goMenu8()};
+const _runDeal8=runDeal;runDeal=function(){const b=$('dealBar');if(b)b.remove();return _runDeal8()};
+
+/* --- end of a full game: a result card you can share --- */
+function shareCard(){const ov=$('ovb');if(!ov||ov.querySelector('.sharecard'))return;const a=G.total[0],b=G.total[1],won=a>b;
+  const hl=$('hl')?$('hl').textContent.replace(/^أبرز لحظة: /,''):'';let tt='';try{tt=myTitle()||''}catch(e){}
+  const c=document.createElement('div');c.className='sharecard';const h=document.createElement('h3');h.textContent=won?'فزنا بالقيم!':'خسرنا القيم';
+  const sc=document.createElement('div');sc.className='sc';const col=(lab,v)=>{const d=document.createElement('div');const x=document.createElement('b');x.textContent='0';const y=document.createElement('span');y.textContent=lab;d.append(x,y);try{countUp(x,v)}catch(e){x.textContent=v}return d};
+  sc.append(col('لنا',a),col('لهم',b));const nm=document.createElement('div');nm.className='nm';nm.textContent=(save.name||'أنت')+(tt?' «'+tt+'»':'');c.append(h,sc,nm);
+  if(hl){const m=document.createElement('div');m.className='mo';m.textContent='أبرز لحظة: '+hl;c.appendChild(m)}
+  const sb=document.createElement('button');sb.textContent='شاركها';sb.onclick=()=>shareResult(won,a,b,hl,(save.name||'')+(tt?' «'+tt+'»':''));c.appendChild(sb);ov.prepend(c)}
+async function shareResult(won,a,b,hl,who){const url='https://saifalali97.github.io';const text=(won?'فزنا قيم':'لعبنا قيم')+' في مجلس البلوت '+a+'–'+b+' 🃏 تعال العبها: '+url;
+  try{const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#8e1b24');g.addColorStop(1,'#3a070c');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    x.strokeStyle='#e0b74a';x.lineWidth=10;x.strokeRect(40,40,1000,1270);x.direction='rtl';x.textAlign='center';
+    x.fillStyle='#ffd54a';x.font='bold 80px system-ui,sans-serif';x.fillText('مجلس البلوت',540,190);
+    x.fillStyle='#fff';x.font='bold 110px system-ui,sans-serif';x.fillText(won?'فزنا!':'خسرناها',540,380);
+    x.font='bold 46px system-ui,sans-serif';x.fillStyle='#f1e3c6';x.fillText('لنا',760,500);x.fillText('لهم',320,500);
+    x.font='bold 170px system-ui,sans-serif';x.fillStyle='#ffd54a';x.fillText(String(a),760,670);x.fillText(String(b),320,670);
+    x.fillStyle='#fff';x.font='bold 54px system-ui,sans-serif';if(who)x.fillText(who,540,800);
+    if(hl){x.font='40px system-ui,sans-serif';x.fillStyle='#f1e3c6';const words=('أبرز لحظة: '+hl).split(' ');let line='',y=900;for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>880&&line){x.fillText(line,540,y);y+=56;line=w}else line=t}if(line)x.fillText(line,540,y)}
+    x.fillStyle='#fff';x.font='bold 50px system-ui,sans-serif';x.fillText('saifalali97.github.io',540,1180);x.font='36px system-ui,sans-serif';x.fillStyle='#f1e3c6';x.fillText('بدون اشتراك · العب مع ربعك',540,1245);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'majlis-baloot.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}
+    const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='majlis-baloot.png';document.body.appendChild(l);l.click();l.remove()}catch(e){if(e&&e.name==='AbortError')return}
+  try{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}catch(e){}}
+
+/* --- dealing in batches (3, then 2, then 3 after the buy) and the trick gathering to its winner --- */
+const _dealAnim8=dealAnim;dealAnim=async function(per){if(liteOn()||!G)return _dealAnim8(per);const sp=Math.max(save.speed,.35);const batches=per===3?[3,2]:per===1?[3]:[per];let t=0;
+  for(const n of batches){for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;const at=t;t+=130*sp;
+      setTimeout(()=>{if(!G)return;SFX.dealOne();const f=FROM[p],rr=(ROT[p]||0)+rnd(-10,10);
+        for(let k=0;k<n;k++){const e=cardEl({r:'',s:0},'back dc');$('mid').appendChild(e);
+          try{e.animate([{transform:`translate(${k*2}px,${-k*2}px) rotate(${rnd(-6,6)}deg)`,opacity:1},{transform:`translate(${f[0]*.72+k*3}px,${f[1]*.72-k*2}px) rotate(${rr}deg)`,opacity:.15}],{duration:300*sp,delay:k*28*sp,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'}).onfinish=()=>e.remove()}catch(err){e.remove()}}},at)}
+    t+=110*sp}
+  await sleep(t+340*sp)};
+const _midCollect8=midCollect;midCollect=function(w){if(liteOn())return _midCollect8(w);const f=FROM[w];const sp=Math.max(save.speed,.35);SFX.slide(.28);
+  [...$('mid').querySelectorAll('.pc')].forEach((e,i)=>{const r=rnd(-8,8);
+    try{e.animate([{transform:e.style.transform},{transform:`translate(0px,0px) rotate(${r}deg)`,offset:.42},{transform:`translate(0px,0px) rotate(${r}deg)`,offset:.55},{transform:`translate(${f[0]*.55}px,${f[1]*.55}px) rotate(${r}deg) scale(.6)`,opacity:0}],{duration:500*sp,easing:'ease-in-out',fill:'forwards'})}catch(err){}})};
+
+/* --- the floor reacts for a moment to دبل / قيد / كبوت --- */
+const FLR8={maroon:'#ff5a4a',majlis:'#ffb347',desert:'#ff7a1a',car:'#ff3b3b',night:'#7fb2ff',felt:'#a8ffbe',wood:'#ffcc80',sadu:'#ffb347',istiraha:'#d4ff8a'};
+function floorReact(kind){if(!G||liteOn()||save.floorAnim===false)return;const room=$('room');if(!room)return;const k=curScene();const col=FLR8[k]||'#ffd54a';
+  const d=document.createElement('div');d.className='flr';
+  d.style.background=kind==='qaid'?'radial-gradient(circle at 50% 50%,transparent 30%,#000c 100%)':k==='desert'?`radial-gradient(ellipse at 15% 95%,${col} 0%,${col}88 25%,transparent 65%)`:`radial-gradient(circle at 50% 50%,${col}aa 0%,${col}33 45%,transparent 75%)`;
+  room.appendChild(d);const kf=kind==='kaboot'?[{opacity:0},{opacity:.85,offset:.2},{opacity:.2,offset:.45},{opacity:.85,offset:.65},{opacity:0}]:[{opacity:0},{opacity:kind==='qaid'?.8:.75,offset:.25},{opacity:0}];
+  try{d.animate(kf,{duration:kind==='kaboot'?1800:1300,easing:'ease-out'}).onfinish=()=>d.remove()}catch(e){d.remove()}}
+for(const [k,kind] of [['dbl','dbl'],['three','dbl'],['kaboot','kaboot'],['qaidRight','qaid'],['qaidWrong','qaid']]){const o=SFX[k];if(typeof o!=='function')continue;
+  SFX[k]=function(){try{if(G&&!$('scrGame').classList.contains('hide'))floorReact(kind)}catch(e){}return o.apply(this,arguments)}}
+
+/* --- customise: tips + light motion --- */
+const _renderSet8=renderSet;renderSet=function(){_renderSet8();const box=$('optToggles');if(!box)return;
+  const tg=(label,desc,get,set)=>{const d=document.createElement('div');d.className='tg';const s=document.createElement('span');s.textContent=label;const sm=document.createElement('small');sm.style.cssText='display:block;color:var(--mut);font-size:13px';sm.textContent=desc;s.appendChild(sm);
+    const b=document.createElement('button');const on=get();b.textContent=on?'شغّال':'طافي';if(!on)b.className='off';b.onclick=()=>{set(!get());persist();renderSet()};d.append(s,b);return d};
+  box.append(tg('النصايح','تطلع للاعب الجديد في أول ٣ أقيام، وبعدها تنطفي بروحها',tipsActive,v=>{save.tipsOn=v;applyTips()}),
+    tg('حركة خفيفة','للجوالات الضعيفة: توزيع وأكلات بدون حركات زايدة',liteOn,v=>{save.liteMotion=v;applyLite8()}))};
