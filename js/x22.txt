@@ -1,4 +1,4 @@
-/* ---------- v24 (beta): Kammelna play system — no bluff by default, project counters + labels, أكة in hokm, qaid screen over the played tricks, «حكم ثاني» then the suit, النشرة, القهوة, 10-second turns ---------- */
+/* ---------- v24 (beta): Kammelna play system — no bluff by default, project counters (two projects allowed) + labels, أشكل in both rounds, anyone can flip a hokm to صن (not on an Ace), أكة in hokm, qaid screen over the played tricks, «حكم ثاني» then the suit, النشرة, القهوة, 10-second turns ---------- */
 if(/[?&]beta=1/.test(location.search)){
 
 /* ===== 1) bluffing off by default (still in the settings) ===== */
@@ -10,19 +10,67 @@ waitUser=function(){return new Promise(res=>{let el=0;const T=G&&G.kind==='lab'?
   userResolve=c=>{clearInterval(iv);ring(0,0,0);$('meT').textContent='';
     if(G&&G.akaArm22){G.akaArm22=false;if(G.mode==='hokm'&&!G.trick.length&&!isT(c,G)&&isMaster(c,0)){G.aka22={p:0,t:G.trickNo};announce(0,'أكة');SFX.knock()}else toast('الأكة تكون بأكبر ورقة باقية في نوعها، ومو حكم')}
     res(c)};updateActs();
-  iv=setInterval(()=>{if(!G||G.dead||!userResolve){clearInterval(iv);return}if(G.paused)return;el+=100;ring(0,0,el/T);$('meT').textContent=Math.ceil((T-el)/1000);
+  iv=setInterval(()=>{if(!G||G.dead||!userResolve){clearInterval(iv);const m=$('meT');if(m)m.textContent='';return}if(G.paused)return;el+=100;ring(0,0,el/T);$('meT').textContent=Math.ceil((T-el)/1000);
     if(el>=T){const r=userResolve;userResolve=null;if(G)G.akaArm22=false;toast('خلص الوقت، انلعبت ورقة عنك');r(smartCard(0))}},100)})};
 
-/* ===== 3) project counters (like Kammelna) ===== */
+/* ===== 3) projects: more than one per player (e.g. سرا + سرا), counters like Kammelna ===== */
+function projGroups22(p){const hand=G.hands[p].concat(G.playedBy[p]||[]);const out=[],used=new Set();const ri=c=>RANKS.indexOf(c.r);
+  for(const r of ['A','10','K','Q','J']){const cs=hand.filter(c=>c.r===r);if(cs.length===4){out.push({name:(r==='A'&&G.mode==='sun')?'أربعمية':'مية',cards:cs.sort((a,b)=>a.s-b.s)});cs.forEach(c=>used.add(key(c)))}}
+  for(let s=0;s<4;s++){const cs=hand.filter(c=>c.s===s&&!used.has(key(c))).sort((a,b)=>ri(a)-ri(b));let i=0;
+    while(i<cs.length){let j=i;while(j+1<cs.length&&ri(cs[j+1])===ri(cs[j])+1)j++;const n=j-i+1;if(n>=3)out.push({name:n>=5?'مية':n===4?'خمسين':'سرا',cards:cs.slice(i,j+1)});i=j+1}}
+  return out.sort((a,b)=>RK[b.name]-RK[a.name])}
+const realList22=p=>projGroups22(p).map(g=>g.name);
+function comboKey22(list){if(!list.length)return null;const l=list.slice().sort((a,b)=>RK[b]-RK[a]);if(l.length===1)return l[0];const k=l.join(' + ');
+  if(!(k in RK)){const def=(o,v)=>Object.defineProperty(o,k,{value:v,enumerable:false,configurable:true});
+    def(RK,RK[l[0]]);def(PG.sun,l.reduce((a,n)=>a+(PG.sun[n]||0),0));def(PG.hokm,l.reduce((a,n)=>a+(PG.hokm[n]||0),0));def(RAWP,l.reduce((a,n)=>a+(RAWP[n]||0),0));def(NEED,3)}
+  return k}
+const _pc22=projCards;projCards=function(p,D){if(typeof D==='string'&&D.indexOf(' + ')>0){const gs=projGroups22(p),res=[];
+    for(const n of D.split(' + ')){const i=gs.findIndex(g=>g.name===n);if(i>=0){res.push(...gs[i].cards);gs.splice(i,1)}}return res}
+  return _pc22.apply(this,arguments)};
+const _bd22=botDeclare;botDeclare=function(p){
+  if(!save.bluffOn&&G&&!(G.custom&&G.custom.forceDecl&&G.custom.forceDecl[p])&&!(typeof netRemote==='function'&&netRemote(p))){const l=realList22(p);if(l.length>1)return comboKey22(l)}
+  return _bd22.apply(this,arguments)};
 showDeclBar=function(){const b=$('decl');b.innerHTML='';b.classList.remove('hide');G.pendingDecl=null;
-  const real=G.real[0];if(!save.bluffOn&&!real)return;
+  const real=G.real[0],have=realList22(0);if(!save.bluffOn&&!have.length)return;
+  const avail={};have.forEach(n=>avail[n]=(avail[n]||0)+1);const cnt={};
   const p=document.createElement('p');p.textContent=save.bluffOn?'المشاريع (تقدر تهوّش)':'المشاريع';b.appendChild(p);
   const row=document.createElement('div');row.className='cn22';
-  const paint=()=>row.querySelectorAll('.c22').forEach(y=>{const on=y.dataset.t===G.pendingDecl;y.querySelector('i').textContent=on?'1':'0';y.classList.toggle('on',on)});
-  declOpts(G).forEach(t=>{const ok=save.bluffOn||RK[t]<=RK[real];const x=document.createElement('button');x.className='c22'+(ok?'':' off');x.disabled=!ok;x.dataset.t=t;
+  const paint=()=>row.querySelectorAll('.c22').forEach(y=>{const n=cnt[y.dataset.t]||0;y.querySelector('i').textContent=n;y.classList.toggle('on',n>0)});
+  declOpts(G).forEach(t=>{const mx=save.bluffOn?1:(avail[t]||0);const x=document.createElement('button');x.className='c22'+(mx?'':' off');x.disabled=!mx;x.dataset.t=t;
     const i=document.createElement('i');i.textContent='0';const s=document.createElement('span');s.textContent=t;x.append(i,s);
-    x.onclick=()=>{G.pendingDecl=G.pendingDecl===t?null:t;paint()};row.appendChild(x)});
+    x.onclick=()=>{if(save.bluffOn){const on=cnt[t];for(const k in cnt)cnt[k]=0;cnt[t]=on?0:1}else cnt[t]=((cnt[t]||0)+1)%(mx+1);
+      const list=[];for(const k in cnt)for(let j=0;j<cnt[k];j++)list.push(k);G.pendingDecl=comboKey22(list);paint()};row.appendChild(x)});
   b.appendChild(row)};
+
+/* ===== 3b) bidding: أشكل in both rounds; after a hokm buy, every other player (partner too) can flip it to صن or أشكل — never on an exposed Ace ===== */
+biddingNet=async function(){
+  const ex=G.exposed,isA=ex.r==='A';let bid=null,by=null;
+  const label=b=>b.t==='sun'?(b.ashkal?'أشكل!':pick(LINES.sun)):b.t==='hokm'?pick(LINES.hokm(b.s)):'';
+  const posOf=p=>((p-G.dealer)%4+4)%4||4;const ashOK=p=>!isA&&posOf(p)>=3;
+  const ask=async(p,txt,o,bot)=>{if(p===0){say(txt);return await askChoice('',o)}if(typeof netRemote==='function'&&netRemote(p))return await netChoose(p,txt,o,bot);await sleep(rnd(650,950));return bot()};
+  for(let round=1;round<=2;round++){
+    for(let i=1;i<=4;i++){const p=(G.dealer+i)%4;G.turn=p;renderSeats();const ca=ashOK(p);
+      let b=await ask(p,round===1?'دورك: تشتري؟':'الجولة الثانية: تشتري؟',bidOpts9(round,i,null,isA,ex,ca),()=>botBid(p,ex,round,null,ca));
+      if(!G||G.dead)return null;
+      if(round===2&&i===4&&isA&&(b.t==='hokm'||b.t==='hokm2')){
+        announce(p,'حكم ثاني!');SFX.knock();await sleep(800);if(!G||G.dead)return null;let over=null;
+        for(const q of [(p+1)%4,(p+3)%4]){G.turn=q;renderSeats();
+          const d=await ask(q,'الموزّع قال حكم ثاني. تاخذها صن؟',[['صن',true],['بس',false,'ghost']],()=>botBid(q,ex,2,{t:'hokm'}).t==='sun');
+          if(!G||G.dead)return null;if(d){over=q;break}announce(q,'بس');await sleep(400)}
+        if(over!==null){announce(over,pick(LINES.sun));await sleep(650);return{bid:{t:'sun'},by:over}}
+        if(b.t==='hokm2'){const ch=[0,1,2,3].filter(s=>s!==ex.s).map(s=>['حكم '+SUITS[s],{t:'hokm',s}]);G.turn=p;renderSeats();
+          b=p===0?(say('سمِّ الحكم'),await askChoice('',ch)):await netChoose(p,'سمِّ الحكم',ch,()=>ch[0][1]);if(!G||G.dead)return null}}
+      if(b.t==='pass'){announce(p,pick(round===1?LINES.pass1:LINES.pass2));SFX.knock();await sleep(650);continue}
+      announce(p,label(b));bid=b;by=p;await sleep(650);
+      if(bid.t==='hokm'&&!isA){
+        for(let k=1;k<=3;k++){const q=(by+k)%4;G.turn=q;renderSeats();const qa=ashOK(q);
+          const oo=[['صن',{t:'sun'}]];if(qa)oo.push(['أشكل',{t:'sun',ashkal:true}]);oo.push(['بس',{t:'pass'},'ghost']);
+          const d=await ask(q,NAMES[by]+' اشترى حكم '+SUITS[bid.s]+'. تقلبه صن؟',oo,()=>{const r=botBid(q,ex,round,bid,qa);return r.t==='sun'?r:{t:'pass'}});
+          if(!G||G.dead)return null;
+          if(d&&d.t==='sun'){announce(q,label(d));await sleep(650);return{bid:d,by:q}}
+          announce(q,'بس');await sleep(350)}}
+      return{bid,by}}}
+  return null};
 
 /* ===== 4) labels under the players: their project, and «أكة» for the trick ===== */
 const _rs22=renderSeats;renderSeats=function(){_rs22.apply(this,arguments);if(!G)return;
@@ -54,7 +102,7 @@ const _ac22=askChoice;askChoice=async function(q,opts,...rest){
   const others=opts.filter(o=>!hk.includes(o)&&o!==sun);
   for(;;){const r=await _ac22.call(this,q,[sun,['حكم ثاني','__h2']].concat(others),...rest);
     if(r!=='__h2')return r;
-    const s=await _ac22.call(this,'اختار الحكم',hk.map(o=>[SUITS[o[1].s],o[1],'su22'+(RED[o[1].s]?' r':'')]).concat([['رجوع','__b','ghost']]),...rest);
+    const s=await _ac22.call(this,'اختار الحكم',hk.map(o=>[SUITS[o[1].s],o[1],'su22'+(RED[o[1].s]?' r':'')]).concat([['يقلب صن',sun[1]],['رجوع','__b','ghost']]),...rest);
     if(s!=='__b')return s}};
 
 /* ===== 7) qaid screen: every trick played so far, pick the type and tap the card ===== */
@@ -138,5 +186,5 @@ const st=document.createElement('style');st.textContent=`
 `;document.head.appendChild(st);
 /* test hook (only with ?test=1) */
 if(/[?&]test=1/.test(location.search))window.__k22={get G(){return G},get save(){return save},get ur(){return userResolve},play(c){const r=userResolve;userResolve=null;r(c)},newMatch:(...a)=>newMatch(...a),pass:false};
-if(/[?&]test=1/.test(location.search)){const _bb22=botBid;botBid=function(){return window.__k22.pass?{t:'pass'}:_bb22.apply(this,arguments)}}
+if(/[?&]test=1/.test(location.search)){const _bb22=botBid;botBid=function(p,ex,round,cur){const k=window.__k22;if(k.buy&&!cur)return round===1?{t:'hokm',s:ex.s}:{t:'pass'};if(k.pass)return{t:'pass'};return _bb22.apply(this,arguments)}}
 }
