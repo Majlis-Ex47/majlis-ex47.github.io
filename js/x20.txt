@@ -1,0 +1,76 @@
+/* ---------- v22: real images only (Wikimedia Commons, free licenses) — no drawn/AI art for cards, backs, rugs, rooms ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const WM='https://upload.wikimedia.org/wikipedia/commons/',TH='https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+const T=(p,f,w)=>TH+p+'/'+f+'/'+(w||1280)+'px-'+f;
+const IMG22={
+ saduRed:{u:T('d/d6','Textile_Al_Sadu%2C_Egypte%2C_collection_priv%C3%A9e_de_Ariane_Mawaffo.jpg'),t:'Textile Al Sadu',by:'Rhodapenmarck',lic:'CC0',p:'File:Textile_Al_Sadu,_Egypte,_collection_priv%C3%A9e_de_Ariane_Mawaffo.jpg'},
+ adel1:{u:T('b/b7','Qatar%2C_borsa_da_cammello_a%27del%2C_in_tessitura_sadu%2C_xix-xx_secolo%2C_01.jpg'),t:"A'del camel bag, sadu weave",by:'Francesco Bini',lic:'CC BY-SA 4.0',p:"File:Qatar,_borsa_da_cammello_a%27del,_in_tessitura_sadu,_xix-xx_secolo,_01.jpg"},
+ adel5:{u:T('4/43','Qatar%2C_borsa_da_cammello_a%27del%2C_in_tessitura_sadu%2C_xix-xx_secolo%2C_05.jpg'),t:"A'del camel bag, sadu weave",by:'Francesco Bini',lic:'CC BY-SA 4.0',p:"File:Qatar,_borsa_da_cammello_a%27del,_in_tessitura_sadu,_xix-xx_secolo,_05.jpg"},
+ khurj:{u:T('0/0b','Qatar%2C_borsa_da_cammello_khurj%2C_in_tessitura_sadu%2C_xix-xx_secolo%2C_01.jpg'),t:'Khurj camel bag, sadu weave',by:'Francesco Bini',lic:'CC BY-SA 4.0',p:'File:Qatar,_borsa_da_cammello_khurj,_in_tessitura_sadu,_xix-xx_secolo,_01.jpg'},
+ masnad:{u:T('2/28','Qatar%2C_cuscino_masnad%2C_in_tessitura_sadu%2C_xix-xx_secolo_02.jpg'),t:'Masnad cushion, sadu weave',by:'Francesco Bini',lic:'CC BY-SA 4.0',p:'File:Qatar,_cuscino_masnad,_in_tessitura_sadu,_xix-xx_secolo_02.jpg'},
+ shirvan:{u:T('1/1d','Second_half_19th_century_Shirvan_Kilim.png'),t:'Shirvan kilim, 19th c.',by:'Unknown weavers',lic:'Public domain',p:'File:Second_half_19th_century_Shirvan_Kilim.png'},
+ aksaray:{u:T('7/7a','Aksaray_Kilim.jpg'),t:'Aksaray kilim',by:'Unknown artisan',lic:'Public domain',p:'File:Aksaray_Kilim.jpg'},
+ carpet:{u:T('a/a7','The_Czartoryski_Salting_Carpet_%28MNK_XIII-2047%29.jpg'),t:'Czartoryski Salting carpet',by:'National Museum in Kraków',lic:'CC0',p:'File:The_Czartoryski_Salting_Carpet_(MNK_XIII-2047).jpg'},
+ pirot:{u:T('8/88','Pirot_kilim_serbian_rug.png'),t:'Pirot kilim',by:'Orjen',lic:'CC BY-SA 3.0',p:'File:Pirot_kilim_serbian_rug.png'},
+ kilimG:{u:WM+'9/93/Kilim_Deseni_%28Ak%C3%A7ak%C4%B1%C5%9Fla%2C_%C5%9Eark%C4%B1%C5%9Fla%29_-_1.jpg',t:'Kilim motif',by:'Buzancar',lic:'CC BY-SA 4.0',p:'File:Kilim_Deseni_(Ak%C3%A7ak%C4%B1%C5%9Fla,_%C5%9Eark%C4%B1%C5%9Fla)_-_1.jpg'},
+ dallah:{u:T('d/db','Arabic_dallah_%28coffee_pot%29.jpg'),t:'Arabic dallah',by:'Bluehillies',lic:'CC0',p:'File:Arabic_dallah_(coffee_pot).jpg'},
+ dallahs:{u:T('7/76','Arabic_thermos%2C_dalle.jpg'),t:'Dallahs',by:'Slywire',lic:'CC BY-SA 4.0',p:'File:Arabic_thermos,_dalle.jpg'},
+ dunes:{u:T('8/85','Desert_ripples_%284184941765%29.jpg'),t:'Desert ripples, Dubai',by:'Peter Dowley',lic:'CC BY 2.0',p:'File:Desert_ripples_(4184941765).jpg'},
+ liwa:{u:T('9/9b','Liwa_Desert.JPG'),t:'Liwa Desert',by:'Jc8136',lic:'CC BY-SA 3.0',p:'File:Liwa_Desert.JPG'},
+ majlis:{u:WM+'2/20/Majlis_in_Sadu_style.jpg',t:'Majlis in Sadu style',by:'Ashley Columbus',lic:'CC0',p:'File:Majlis_in_Sadu_style.jpg'},
+ deck:{u:'',t:'English pattern playing cards',by:'Dmitry Fomin',lic:'CC0',p:'Category:SVG_English_pattern_playing_cards'}};
+const url22=k=>'url("'+IMG22[k].u+'")';
+
+/* ===== 1) card faces: the real English-pattern deck + big readable corner index ===== */
+const RN22={J:'jack',Q:'queen',K:'king',A:'ace'},SU22=['spades','hearts','clubs','diamonds'];
+const face22=c=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent('English pattern '+(RN22[c.r]||c.r)+' of '+SU22[c.s]+'.svg').replace(/%20/g,'_')+'?width=300';
+for(const k in SVGC)delete SVGC[k];
+cardSVG=function(c){const k=c.r+c.s;if(SVGC[k])return SVGC[k];const sy=SUITS[c.s]+'︎',ten=c.r==='10';
+  const idx=`<rect x="1.5" y="1.5" width="27" height="52" rx="5" fill="#fff"/><text class="ix19" x="15" y="20" font-size="${ten?25:29}" text-anchor="middle" dominant-baseline="central" fill="currentColor" ${ten?'textLength="24" lengthAdjust="spacingAndGlyphs"':''}>${c.r}</text><text x="15" y="42" font-size="22" text-anchor="middle" dominant-baseline="central" fill="currentColor">${sy}</text>`;
+  return SVGC[k]=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><image href="${face22(c)}" x="0" y="0" width="100" height="140" preserveAspectRatio="none"/>${idx}<g transform="rotate(180 50 70)">${idx}</g></svg>`};
+for(const k in FACES)delete FACES[k];
+Object.assign(FACES,{classic:'الورق الأصلي',four:'أربع ألوان'});
+if(!FACES[save.face])save.face='classic';
+
+/* ===== 2) card backs: real photos ===== */
+for(const k in BACKS)delete BACKS[k];
+const BK22={adel1:'سدو قطري',saduRed:'سدو أحمر',khurj:'خرج السدو',masnad:'مسند السدو',shirvan:'كليم شرواني',carpet:'سجاد عجمي',kilimG:'كليم أخضر',dallah:'الدلة',dunes:'رمال دبي'};
+for(const k in BK22)BACKS[k]=[BK22[k],url22(k)+' center/cover,#7a1f2e','#fff'];
+LOCKABLE.splice(0);REWARDS.splice(0,REWARDS.length);
+if(!BACKS[save.back])save.back='adel1';
+
+/* ===== 3) sessions: real rug photo on the table + real room photo around ===== */
+const R22={
+  sadu:['سدو قطري','adel1','majlis'],
+  saduRed:['سدو أحمر','saduRed','majlis'],
+  masnad:['مسند المجلس','masnad','dallahs'],
+  shirvan:['كليم شرواني','shirvan','majlis'],
+  carpet:['السجاد العجمي','carpet','dallahs'],
+  aksaray:['كليم البر','aksaray','liwa']};
+for(const k in FLOORS)delete FLOORS[k];
+for(const k in R22)FLOORS[k]=[R22[k][0],url22(R22[k][1])+' center/cover'];
+for(const k in SCN)delete SCN[k];
+for(const k in R22)SCN[k]={floor:k,table:'r19',chair:'none',decor:'none'};
+if(!R22[save.floor])save.floor='sadu';persist();
+roomSVG=function(k){const r=R22[k]||R22.sadu;const u=IMG22[r[2]].u;
+  return `<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><image href="${u}" x="-200" y="0" width="800" height="860" preserveAspectRatio="xMidYMid slice"/><rect width="400" height="860" fill="#000" opacity=".45"/></svg>`};
+const _applyScene22=applyScene;applyScene=function(){_applyScene22();const k=curScene();const r=R22[k]||R22.sadu;$('mid').style.setProperty('--rug19',url22(r[1]))};
+const _applyLook22=applyLook;applyLook=function(){if(!R22[save.floor])save.floor='sadu';if(!BACKS[save.back])save.back='adel1';if(!FACES[save.face])save.face='classic';_applyLook22()};
+const _renderSet22=renderSet;renderSet=function(){_renderSet22();
+  const ks=Object.keys(FLOORS);document.querySelectorAll('#optFloor .sw .rug19').forEach((d,i)=>{const r=R22[ks[i]];if(r)d.style.backgroundImage=url22(r[1])});
+  let cr=$('cred22');if(!cr){cr=document.createElement('details');cr.id='cred22';const host=$('optFloor');if(host&&host.parentNode)host.parentNode.appendChild(cr)}
+  cr.innerHTML='<summary>مصادر الصور (كلها صور حقيقية من ويكيميديا كومنز)</summary>'+Object.values(IMG22).map(o=>`<div><a href="https://commons.wikimedia.org/wiki/${o.p}" target="_blank" rel="noopener">${o.t}</a> — ${o.by} · ${o.lic}</div>`).join('')};
+
+/* ===== 4) styles ===== */
+const st=document.createElement('style');st.textContent=`
+#scrGame #mid.tbl{background:var(--rug19) center/cover no-repeat!important;box-shadow:0 12px 26px #000a,inset 0 0 0 3px #00000033!important;border-radius:6px!important}
+#scrGame.game{background:#3a2a1e}
+.card:not(.back){background:#fff!important;overflow:hidden}
+.card:not(.back) svg image{image-rendering:auto}
+.f-four .card.s3c:not(.back){color:#1f6fd1!important}.f-four .card.s2c:not(.back){color:#16833a!important}
+.card.back{background:var(--backimg)!important;border:3px solid #fff!important;box-shadow:0 0 0 1px #0004,0 2px 6px #0005!important}
+#cred22{margin:10px 4px;font-size:12px;line-height:1.7;color:inherit}#cred22 summary{font-weight:800;cursor:pointer}#cred22 a{color:#9a2a1e;direction:ltr;unicode-bidi:embed}
+#cred22 div{direction:ltr;text-align:left}
+`;document.head.appendChild(st);
+try{applyLook();if($('mid'))applyScene()}catch(e){}
+}
