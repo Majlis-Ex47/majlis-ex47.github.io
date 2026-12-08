@@ -34,8 +34,11 @@ input,textarea{font:inherit;font-size:16px}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="bootcss">html:not(.ready) body>*:not(#boot){visibility:hidden!important}html:not(.ready),html:not(.ready) body{background:#2b0d12!important}#boot{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#2b0d12;color:#e2b55a;font:800 22px system-ui,-apple-system,Tahoma,sans-serif;transition:opacity .25s}#boot img{width:92px;height:92px;border-radius:22px;box-shadow:0 6px 18px #0008}#boot i{width:26px;height:26px;border:3px solid #e2b55a40;border-top-color:#e2b55a;border-radius:50%;animation:bootspin .8s linear infinite}@keyframes bootspin{to{transform:rotate(360deg)}}html.ready #boot{opacity:0;pointer-events:none}</style>
+<script>setTimeout(function(){document.documentElement.classList.add("ready")},12000)</script>
 </head>
 <body>
+<div id="boot"><img src="icon.svg" alt=""><b>مجلس البلوت</b><i></i></div>
 
 <style>
 .top{display:flex;align-items:center;gap:10px;padding:10px max(4vw,12px);background:var(--felt2);color:#f3e9da;position:sticky;top:0;z-index:6}
@@ -395,7 +398,7 @@ body{--backimg:repeating-linear-gradient(45deg,#b3261e 0 5px,#5a140f 5px 10px)}
 </style>
 <div id="ov" class="ov hide"><div class="ovb" id="ovb"></div></div>
 
-<script>(function(){var n=7,a=[];for(var i=1;i<=n;i++)a.push(fetch("js/p"+i+".txt",{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text()}));Promise.all(a).then(function(t){var s=document.createElement("script");s.text=t.join("");document.body.appendChild(s)}).catch(function(e){document.body.insertAdjacentHTML("beforeend","<p style=\"position:fixed;top:40%;width:100%;text-align:center;color:#fff\">تعذر تحميل اللعبة، حدّث الصفحة</p>")})})()</script>
+<script>(function(){var n=7,a=[];for(var i=1;i<=n;i++)a.push(fetch("js/p"+i+".txt",{cache:"no-cache"}).then(function(r){if(!r.ok)throw r.status;return r.text()}));Promise.all(a).then(function(t){var s=document.createElement("script");s.text=t.join("");document.body.appendChild(s)}).catch(function(e){document.documentElement.classList.add("ready");document.body.insertAdjacentHTML("beforeend","<p style=\"position:fixed;top:40%;width:100%;text-align:center;color:#fff\">تعذر تحميل اللعبة، حدّث الصفحة</p>")})})()</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>
