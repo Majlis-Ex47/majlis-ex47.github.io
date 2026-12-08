@@ -12,5 +12,5 @@ async function commons(){const c=P.get('c'),q=P.get('q');let u='https://commons.
 async function ov(){const q=P.get('ov');const j=await (await fetch('https://api.openverse.org/v1/images/?page_size=40&license_type=commercial,modification&q='+encodeURIComponent(q))).json();
  for(const r of j.results)add({t:r.title,th:r.thumbnail||r.url,url:r.url,w:r.width,h:r.height,lic:r.license+' '+(r.license_version||''),by:r.creator,page:r.foreign_landing_url,src:r.source})}
 (async()=>{try{if(P.get('ov'))await ov();else await commons()}catch(e){h.textContent='ERR '+e}h.textContent+=' count '+n;window.OUT=out;
- const pre=document.createElement('pre');pre.id='json';pre.style.cssText='font-size:9px;white-space:pre-wrap;word-break:break-all';pre.textContent=out.map((o,i)=>(i+1)+'|'+o.lic+'|'+o.by+'|'+o.url+'|'+o.th+'|'+o.page).join('\n');document.body.appendChild(pre)})();
+ const pre=document.createElement('pre');pre.id='json';pre.style.cssText='font-size:9px;white-space:pre-wrap;word-break:break-all;display:'+(P.get('raw')?'block':'none');const only=(P.get('raw')||'').split(',').map(Number);pre.textContent=out.map((o,i)=>only.includes(i+1)?(i+1)+'|'+o.lic+'|'+o.by+'|'+o.th.split('?')[0]+'|'+o.page:'').filter(Boolean).join('\n');if(P.get('raw'))g.style.display='none';document.body.appendChild(pre)})();
 </script></body></html>
