@@ -1,0 +1,27 @@
+/* ---------- v23: Saif's 4 full sessions (picture of the whole majlis seen from above) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const S23={dw23:['الديوانية','img/s/diwaniya.jpg','#2b3440'],mj23:['المجلس','img/s/majlis.jpg','#241710'],mb23:['المجلس البني','img/s/majlis2.jpg','#6b4a2c'],sh23:['الساحة','img/s/saha.jpg','#c9b08a']};
+for(const k in FLOORS)delete FLOORS[k];
+for(const k in S23)FLOORS[k]=[S23[k][0],'url("'+S23[k][1]+'") center/cover'];
+Object.defineProperty(FLOORS,'felt',{value:FLOORS.mj23,enumerable:false,configurable:true});
+if(!BACKS.sadu)Object.defineProperty(BACKS,'sadu',{value:BACKS[Object.keys(BACKS)[0]],enumerable:false,configurable:true});
+for(const k in SCN)delete SCN[k];
+for(const k in S23)SCN[k]={floor:k,table:'r19',chair:'none',decor:'none'};
+Object.defineProperty(SCN,'felt',{value:SCN.mj23,enumerable:false,configurable:true});
+try{const f0=localStorage.getItem('floor23');if(S23[f0])save.floor=f0}catch(e){}
+if(!S23[save.floor])save.floor='mj23';persist();
+roomSVG=function(){return '<svg viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"></svg>'};
+const _as23=applyScene;applyScene=function(){_as23();const s=S23[curScene()]||S23.mj23;const g=$('scrGame');if(g){g.style.setProperty('--bg23','url("'+s[1]+'")');g.style.setProperty('--bgc23',s[2])}};
+const _al23=applyLook;applyLook=function(){if(!S23[save.floor])save.floor='mj23';const k=save.floor;try{localStorage.setItem('floor23',k)}catch(e){}_al23();save.floor=k};
+const _rs23=renderSet;renderSet=function(){_rs23();const ks=Object.keys(FLOORS);document.querySelectorAll('#optFloor .sw').forEach((d,i)=>{const s=S23[ks[i]];if(!s)return;d.querySelectorAll('svg,.rug19').forEach(e=>e.remove());let im=d.querySelector('.im23');if(!im){im=document.createElement('i');im.className='im23';d.prepend(im)}im.style.backgroundImage='url("'+s[1]+'")'})};
+const st=document.createElement('style');st.textContent=`
+#scrGame.game{background:var(--bgc23) var(--bg23) center 42%/cover no-repeat!important}
+#scrGame .scene,#scrGame .room,#scrGame>div:first-child>svg{display:none!important}
+#scrGame #mid.tbl{background:transparent!important;box-shadow:none!important}
+#scrGame .ginfo.g9{background:linear-gradient(#000a,#0000)!important;box-shadow:none!important}
+#scrGame .mebar,#scrGame>div:has(>#hand)>.actbar{background:#000b!important}
+#scrGame .msg{color:#fff!important;text-shadow:0 1px 3px #000!important}
+.sw .im23{display:block;width:70%;aspect-ratio:.52;margin:6px auto 0;border-radius:8px;background-size:cover;background-position:center;box-shadow:0 3px 8px #0006}
+`;document.head.appendChild(st);
+try{applyLook();if($('mid'))applyScene()}catch(e){}
+}
