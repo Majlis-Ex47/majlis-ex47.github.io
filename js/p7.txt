@@ -38,8 +38,10 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.datas
   for(let i=0;i<9;i++){const s=document.createElement('span');s.className='suit';s.textContent=SUITS[i%4];s.style.left=(5+i*11)+'%';s.style.animationDuration=(9+i%4*3)+'s';s.style.animationDelay=(-i*1.7)+'s';st.appendChild(s)}})();
 
 /* ---------- additions load from js/x1.txt, js/x2.txt … (each one is a later update) ---------- */
-(async()=>{let code='';for(let i=1;i<30;i++){try{const r=await fetch('js/x'+i+'.txt',{cache:'no-cache'});if(!r.ok)break;code+=(await r.text())+'\n'}catch(e){break}}
+(async()=>{const ts=await Promise.all(Array.from({length:29},(_,i)=>fetch('js/x'+(i+1)+'.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():null).catch(()=>null)));
+  let code='';for(const t of ts){if(t==null)break;code+=t+'\n'}
   try{eval(code)}catch(e){console.error(e)}
   try{speechSynthesis.getVoices()}catch(e){}
-  ensureDaily();applyLook();renderMenu()})();
+  try{ensureDaily();applyLook();renderMenu()}catch(e){console.error(e)}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{document.documentElement.classList.add('ready');setTimeout(()=>{const b=document.getElementById('boot');if(b)b.remove()},400)}))})();
 }
