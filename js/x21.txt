@@ -1,5 +1,5 @@
 /* ---------- v23: Saif's 4 full sessions (picture of the whole majlis seen from above) ---------- */
-if(/[?&]beta=1/.test(location.search)){
+{
 const S23={dw23:['الديوانية','img/s/diwaniya.jpg','#2b3440'],mj23:['المجلس','img/s/majlis.jpg','#241710'],mb23:['المجلس البني','img/s/majlis2.jpg','#6b4a2c'],sh23:['الساحة','img/s/saha.jpg','#c9b08a']};
 for(const k in FLOORS)delete FLOORS[k];
 for(const k in S23)FLOORS[k]=[S23[k][0],'url("'+S23[k][1]+'") center/cover'];

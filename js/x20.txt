@@ -1,5 +1,5 @@
 /* ---------- v22: real images only (Wikimedia Commons, free licenses) — no drawn/AI art for cards, backs, rugs, rooms ---------- */
-if(/[?&]beta=1/.test(location.search)){
+{
 const WM='https://upload.wikimedia.org/wikipedia/commons/',TH='https://thumb.wikimedia.org/wikipedia/commons/thumb/';
 const T=(p,f,w)=>TH+p+'/'+f+'/'+(w||1280)+'px-'+f;
 const IMG22={
