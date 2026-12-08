@@ -1,0 +1,142 @@
+/* ---------- v24 (beta): Kammelna play system — no bluff by default, project counters + labels, أكة in hokm, qaid screen over the played tricks, «حكم ثاني» then the suit, النشرة, القهوة, 10-second turns ---------- */
+if(/[?&]beta=1/.test(location.search)){
+
+/* ===== 1) bluffing off by default (still in the settings) ===== */
+if(!save.kam22){save.kam22=1;save.bluffOn=false;persist()}
+
+/* ===== 2) 10 seconds per move (hand lab keeps 25) + أكة check when the card is played ===== */
+const akaCards22=()=>G&&G.hands[0]?G.hands[0].filter(c=>!isT(c,G)&&isMaster(c,0)):[];
+waitUser=function(){return new Promise(res=>{let el=0;const T=G&&G.kind==='lab'?25000:10000;let iv;
+  userResolve=c=>{clearInterval(iv);ring(0,0,0);$('meT').textContent='';
+    if(G&&G.akaArm22){G.akaArm22=false;if(G.mode==='hokm'&&!G.trick.length&&!isT(c,G)&&isMaster(c,0)){G.aka22={p:0,t:G.trickNo};announce(0,'أكة');SFX.knock()}else toast('الأكة تكون بأكبر ورقة باقية في نوعها، ومو حكم')}
+    res(c)};updateActs();
+  iv=setInterval(()=>{if(!G||G.dead||!userResolve){clearInterval(iv);return}if(G.paused)return;el+=100;ring(0,0,el/T);$('meT').textContent=Math.ceil((T-el)/1000);
+    if(el>=T){const r=userResolve;userResolve=null;if(G)G.akaArm22=false;toast('خلص الوقت، انلعبت ورقة عنك');r(smartCard(0))}},100)})};
+
+/* ===== 3) project counters (like Kammelna) ===== */
+showDeclBar=function(){const b=$('decl');b.innerHTML='';b.classList.remove('hide');G.pendingDecl=null;
+  const real=G.real[0];if(!save.bluffOn&&!real)return;
+  const p=document.createElement('p');p.textContent=save.bluffOn?'المشاريع (تقدر تهوّش)':'المشاريع';b.appendChild(p);
+  const row=document.createElement('div');row.className='cn22';
+  const paint=()=>row.querySelectorAll('.c22').forEach(y=>{const on=y.dataset.t===G.pendingDecl;y.querySelector('i').textContent=on?'1':'0';y.classList.toggle('on',on)});
+  declOpts(G).forEach(t=>{const ok=save.bluffOn||RK[t]<=RK[real];const x=document.createElement('button');x.className='c22'+(ok?'':' off');x.disabled=!ok;x.dataset.t=t;
+    const i=document.createElement('i');i.textContent='0';const s=document.createElement('span');s.textContent=t;x.append(i,s);
+    x.onclick=()=>{G.pendingDecl=G.pendingDecl===t?null:t;paint()};row.appendChild(x)});
+  b.appendChild(row)};
+
+/* ===== 4) labels under the players: their project, and «أكة» for the trick ===== */
+const _rs22=renderSeats;renderSeats=function(){_rs22.apply(this,arguments);if(!G)return;
+  for(const p of [0,1,2,3]){const host=p===0?$('mebar'):$('seat'+p);if(!host)continue;
+    const txt=[];if(G.decl&&G.decl[p]&&G.declDone&&G.declDone[p]&&!G.ended&&G.trickNo>=0)txt.push(G.decl[p]);
+    if(G.aka22&&G.aka22.p===p&&G.aka22.t===G.trickNo&&G.trick&&G.trick.length&&!G.ended)txt.push('أكة');
+    let t=host.querySelector('.pj22');if(!txt.length){if(t)t.remove();continue}
+    if(!t){t=document.createElement('span');t.className='pj22';host.appendChild(t)}t.textContent=txt.join(' · ')}};
+const _rd22=runDeal;runDeal=function(){if(G){G.aka22=null;G.akaArm22=false}return _rd22.apply(this,arguments)};
+
+/* ===== 5) أكة (hokm, from the 2nd trick): the المشاريع button becomes «أكة» ===== */
+const _ua22=updateActs;updateActs=function(){_ua22.apply(this,arguments);const b=$('projBtn');if(!b)return;
+  if(G&&G.mode==='hokm'&&G.trickNo>=1&&!G.ended){b.textContent='أكة';b.disabled=!(userResolve&&!G.trick.length&&!G.paused&&akaCards22().length);b.classList.toggle('has',!!G.akaArm22)}
+  else{b.textContent='المشاريع'}};
+const _pb22=$('projBtn').onclick;$('projBtn').onclick=function(){
+  if(G&&G.mode==='hokm'&&G.trickNo>=1){if(!userResolve||G.trick.length)return;G.akaArm22=!G.akaArm22;if(G.akaArm22)toast('العب ورقة الأكة');updateActs();return}
+  return _pb22&&_pb22.apply(this,arguments)};
+const _bc22=botCard;botCard=function(p){
+  if(G&&G.mode==='hokm'&&G.aka22&&G.aka22.t===G.trickNo&&G.trick.length&&G.trick[0].p===G.aka22.p&&p!==G.aka22.p&&team(p)===team(G.aka22.p)){
+    const led=G.trick[0].c.s;if(!G.hands[p].some(c=>c.s===led)){const non=legal(G.hands[p],G.trick,G,p).filter(c=>!isT(c,G));if(non.length)return non.reduce((a,c)=>pts(c,G)<pts(a,G)?c:a)}}
+  const c=_bc22.apply(this,arguments);
+  if(G&&c&&G.mode==='hokm'&&G.trickNo>=1&&!G.trick.length&&!isT(c,G)&&isMaster(c,p)&&Math.random()<.7){G.aka22={p,t:G.trickNo};announce(p,'أكة')}
+  return c};
+
+/* ===== 6) «حكم ثاني» then pick the suit ===== */
+const _ac22=askChoice;askChoice=async function(q,opts,...rest){
+  const hk=(opts||[]).filter(o=>o[1]&&typeof o[1]==='object'&&o[1].t==='hokm');const sun=(opts||[]).find(o=>o[0]==='صن');
+  if(hk.length<2||!sun)return _ac22.call(this,q,opts,...rest);
+  const others=opts.filter(o=>!hk.includes(o)&&o!==sun);
+  for(;;){const r=await _ac22.call(this,q,[sun,['حكم ثاني','__h2']].concat(others),...rest);
+    if(r!=='__h2')return r;
+    const s=await _ac22.call(this,'اختار الحكم',hk.map(o=>[SUITS[o[1].s],o[1],'su22'+(RED[o[1].s]?' r':'')]).concat([['رجوع','__b','ghost']]),...rest);
+    if(s!=='__b')return s}};
+
+/* ===== 7) qaid screen: every trick played so far, pick the type and tap the card ===== */
+const _qb22=$('qaidBtn').onclick;
+function resolveCard22(tg,type,card){const others=G.viol.filter(x=>x.p===tg&&x.type===type&&!x.caught&&x.c&&key(x.c)!==key(card));others.forEach(x=>x.caught=true);
+  const r=resolveViol(0,tg,type);others.forEach(x=>x.caught=false);return r}
+$('qaidBtn').onclick=function(){
+  if(!G||G.ended||!G.mode||G.paused)return;G.paused=true;const my=token;
+  const H=G.mode==='hokm';const types=['قاطع'];if(H){types.push('ماكبر','ما دق حكم');if(G.closed)types.push('قادم بالحكم')}
+  const proj=save.bluffOn&&qaidTargets().length;
+  let ty=null,pick22=null,left=60,iv=null;
+  const box=document.createElement('div');box.id='qd22';
+  box.innerHTML='<div class="qh22"><div class="qt22"><b>نوع القيد:</b><span id="qty22"></span></div><div class="qs22" id="qsel22"></div><p id="qhint22"></p></div><div class="ql22" id="ql22"></div><div class="qf22"><button id="qgo22" disabled>قيدها</button><span class="qn22"><b>المقيد:</b> <span id="qwho22"></span> <i id="qtm22">60</i></span><button class="ghost" id="qx22">إلغاء</button></div>';
+  document.body.appendChild(box);$('qwho22').textContent=NAMES[0]||'أنت';
+  const close=()=>{clearInterval(iv);box.remove()};
+  const sync=()=>{$('qty22').textContent=ty||'اختار';$('qhint22').textContent=!ty?'اختار نوع القيد':!pick22?'اضغط على الورقة اللي فيها الغلط':'قيّد على '+NAMES[pick22.p]+' · '+cardName(pick22.c);
+    $('qgo22').disabled=!(ty&&pick22);box.querySelectorAll('.qs22 button').forEach(b=>b.classList.toggle('on',b.dataset.t===ty));
+    box.querySelectorAll('.qc22').forEach(e=>e.classList.toggle('sel',!!pick22&&e.dataset.k===key(pick22.c)))};
+  types.concat(proj?['مشروع']:[]).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.title=VTXT[t]||'المشروع اللي أعلنه تهويش';
+    b.onclick=()=>{if(t==='مشروع'){close();G.paused=false;return _qb22&&_qb22()}ty=t;sync()};$('qsel22').appendChild(b)});
+  const all=G.hist.map((h,i)=>({i,cards:h.cards}));if(G.trick.length&&G.trick.length<4)all.push({i:G.hist.length,cards:G.trick});
+  if(!all.length){const p=document.createElement('p');p.className='qe22';p.textContent='ما انلعب ورق للحين';$('ql22').appendChild(p)}
+  all.forEach(h=>{const d=document.createElement('div');d.className='qr22';const b=document.createElement('b');b.textContent='الأكلة '+(h.i+1);const row=document.createElement('div');row.className='qrow22';
+    h.cards.forEach(({p,c})=>{const w=document.createElement('div');w.className='qc22'+(team(p)===0?' mine':'');w.dataset.k=key(c);w.appendChild(cardEl(c));const n=document.createElement('span');n.textContent=NAMES[p];w.appendChild(n);
+      if(team(p)!==0)w.onclick=()=>{pick22={p,c};sync()};row.appendChild(w)});d.append(b,row);$('ql22').appendChild(d)});
+  $('qx22').onclick=()=>{close();G.paused=false};
+  $('qgo22').onclick=()=>{if(!ty||!pick22)return;close();if(my!==token||!G||G.ended){if(G)G.paused=false;return}
+    token++;userResolve=null;G.paused=false;SFX.qaid();announce(0,'قيدها!',true);finishDeal(resolveCard22(pick22.p,ty,pick22.c))};
+  iv=setInterval(()=>{left--;const t=$('qtm22');if(t)t.textContent=left;if(left<=0){close();if(G)G.paused=false;toast('خلص وقت القيد')}},1000);
+  sync()};
+
+/* ===== 8) النشرة (deal sheet) + the game is called «القهوة» ===== */
+const _ov22=overlay;overlay=function(h){
+  if(G&&typeof h==='string'&&h.indexOf('<th>لنا</th><th>لهم</th>')>=0&&h.indexOf('نتيجة الدور')>=0){
+    const rows={};h.replace(/<tr><td>([^<]*)<\/td><td class="n" data-v="(-?\d+)">0<\/td><td class="n" data-v="(-?\d+)">0<\/td><\/tr>/g,(m,a,x,y)=>{rows[a]=[+x,+y];return m});
+    const res=rows['نتيجة الدور']||[0,0],pr=rows['مشاريع']||[0,0];
+    const gt=G.hist&&G.hist.length===8?team(G.hist[7].w):null;const ground=[gt===0?10:0,gt===1?10:0];
+    const tk=[G.taken[0]-ground[0],G.taken[1]-ground[1]];
+    const R=[['الأكلات',tk],['الأرض',ground],['المشاريع',pr],['الأبناط',[G.taken[0],G.taken[1]]],['النتيجة',res]];if(rows['المجموع'])R.push(['المجموع',rows['المجموع']]);
+    const B=G.buyer!=null?team(G.buyer):0;const won=res[B]>res[1-B];
+    const tbl='<div class="ns22"><div><b>اللعبة:</b> <span>'+(G.mode==='sun'?'صن':'حكم '+SUITS[G.trump])+(G.mult>1?' · مدبّل':'')+'</span></div><div><b>المشتري:</b> <span>'+(B===0?'فريقنا':'فريقهم')+'</span></div><div><b>نتيجة الشراء:</b> <span class="'+(won?'w':'l')+'">'+(won?'ربحانة':'خسرانة')+'</span></div></div>'
+      +'<table class="nt22"><tr><th>النشرة</th><th>لنا</th><th>لهم</th></tr>'+R.map(r=>'<tr'+(r[0]==='النتيجة'?' class="res22"':'')+'><td>'+r[0]+'</td><td class="n" data-v="'+r[1][0]+'">0</td><td class="n" data-v="'+r[1][1]+'">0</td></tr>').join('')+'</table>';
+    h=h.replace(/<table><tr><th><\/th><th>لنا<\/th><th>لهم<\/th><\/tr>[\s\S]*?<\/table>/,tbl)}
+  const r=_ov22.call(this,h);
+  if(G&&G.kind==='full')setTimeout(()=>{const o=$('ovb');if(!o)return;const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT);let n;
+    while(n=w.nextNode()){const v=n.nodeValue;if(v.indexOf('قيم')<0)continue;n.nodeValue=v.replace('قيم جديد','قهوة جديدة').replace(/بالقيم/g,'بالقهوة').replace(/القيم/g,'القهوة')}},0);
+  return r};
+
+/* ===== 9) styles ===== */
+const st=document.createElement('style');st.textContent=`
+#scrGame #decl .cn22{display:flex;gap:6px;width:100%;direction:rtl}
+#scrGame #decl button.c22{flex:1 1 0;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;background:linear-gradient(#77777c,#454549);color:#fff;font-size:16px;font-weight:900;padding:4px}
+#scrGame #decl button.c22 i{font-style:normal;background:#111;color:#fff;border-radius:7px;min-width:24px;padding:1px 6px;font-size:15px}
+#scrGame #decl button.c22.on{background:linear-gradient(#ffe08a,#d9a441);color:#3a1a10}#scrGame #decl button.c22.on i{background:#3a1a10}
+#scrGame #decl button.c22.off{opacity:.35}
+.pj22{display:inline-block;background:#fff;color:#1d1d1f;font-size:11px;font-weight:900;border-radius:6px;padding:0 7px;margin-top:2px;box-shadow:0 1px 3px #0006;white-space:nowrap;position:relative;z-index:5}
+#scrGame .mebar .pj22{margin:0 4px}
+#scrGame #bid button.su22{font-size:30px;line-height:1;background:#fff!important;color:#141414!important}#scrGame #bid button.su22.r{color:#c8102e!important}
+#qd22{position:fixed;inset:0;z-index:40;background:#1d1d1f;color:#fff;display:flex;flex-direction:column;direction:rtl}
+#qd22 .qh22{padding:12px 12px 6px;background:#2c2c2f;box-shadow:0 2px 8px #0008}
+#qd22 .qt22{font-size:15px}#qd22 .qt22 span{color:#ffd36a;margin-inline-start:6px;font-weight:900}
+#qd22 .qs22{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#qd22 .qs22 button{min-height:38px;padding:4px 12px;font-size:14px;background:linear-gradient(#5a5a5e,#38383b);border:1px solid #0007}
+#qd22 .qs22 button.on{background:linear-gradient(#ffe08a,#d9a441);color:#3a1a10}
+#qd22 #qhint22{margin:8px 0 0;font-size:13px;color:#ff8a80;font-weight:700}
+#qd22 .ql22{flex:1;overflow:auto;padding:10px;display:grid;gap:10px;align-content:start}
+#qd22 .qe22{text-align:center;opacity:.7}
+#qd22 .qr22{background:#000;border-radius:12px;padding:8px}#qd22 .qr22>b{display:block;font-size:13px;margin-bottom:6px;text-align:right}
+#qd22 .qrow22{display:flex;justify-content:center;gap:6px;direction:ltr}
+#qd22 .qc22{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;cursor:pointer;border-radius:8px;padding:2px}
+#qd22 .qc22 .card{--cw:min(19vw,74px)}
+#qd22 .qc22.mine{opacity:.55;cursor:default}
+#qd22 .qc22.sel .card{outline:4px solid #e53935;outline-offset:1px;background:#ffcdd2!important}
+#qd22 .qf22{display:flex;align-items:center;gap:8px;padding:10px 12px 16px;background:#2c2c2f}
+#qd22 .qf22 button{min-height:46px;border-radius:12px}#qd22 #qgo22{background:linear-gradient(#c9e97a,#7cb82f);color:#1c3005;font-weight:900;min-width:96px}
+#qd22 .qn22{flex:1;font-size:13px}#qd22 .qn22 i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #ffd36a;margin-inline-start:6px}
+.ovb .ns22{display:grid;gap:4px;margin:8px 0;background:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px}
+.ovb .ns22 .w{color:#2e7d32;font-weight:900}.ovb .ns22 .l{color:#c62828;font-weight:900}
+.ovb table.nt22 th:first-child{text-align:start;color:var(--sadu)}
+.ovb table.nt22 tr.res22 td{font-weight:900;background:#d9a44133}
+`;document.head.appendChild(st);
+/* test hook (only with ?test=1) */
+if(/[?&]test=1/.test(location.search))window.__k22={get G(){return G},get save(){return save},get ur(){return userResolve},play(c){const r=userResolve;userResolve=null;r(c)},newMatch:(...a)=>newMatch(...a),pass:false};
+if(/[?&]test=1/.test(location.search)){const _bb22=botBid;botBid=function(){return window.__k22.pass?{t:'pass'}:_bb22.apply(this,arguments)}}
+}
