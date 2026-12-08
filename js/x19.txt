@@ -1,5 +1,5 @@
 /* ---------- v21: Kammelna-style table · big readable cards · Emirati card designs & sessions · projects reveal (winner only) · open/closed double ---------- */
-if(/[?&]beta=1/.test(location.search)){
+{
 const U19=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
 const SVG19=(vb,inner)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${inner}</svg>`;
 
