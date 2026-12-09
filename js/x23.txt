@@ -1,0 +1,108 @@
+/* ---------- v25 (beta): levels by points — مبتدئ → فاهم السالفة → معلم → أسطورة → لا يُقهر → GOAT; points go up with wins and down with losses ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const LV23=[['مبتدئ',0,'#9aa4b1','١'],['فاهم السالفة',1001,'#2fae66','٢'],['معلم',4001,'#2f7de1','٣'],['أسطورة',10001,'#9b4fd6','٤'],['لا يُقهر',20001,'#e0413a','٥'],['GOAT',40001,'#f2c14e','🐐']];
+/* points per result: quick deal / tournament stage, and a full game (القهوة); kaboot adds a bonus */
+const PTS23={quick:[40,20],tour:[40,20],full:[150,75],kab:30};
+if(typeof save.pts23!=='number')save.pts23=0;
+const tierOf23=n=>{let i=0;for(let k=0;k<LV23.length;k++)if(n>=LV23[k][1])i=k;return i};
+const fmt23=n=>Math.round(n).toLocaleString('en-US');
+function prog23(n){const i=tierOf23(n);if(i===LV23.length-1)return{i,p:1,lo:LV23[i][1],hi:null};const lo=LV23[i][1],hi=LV23[i+1][1]-1;return{i,p:Math.max(0,Math.min(1,(n-lo)/(hi-lo))),lo,hi}}
+
+/* the old card-rank ladder (سبعة → إكة) and the old level number are gone */
+rankResult=function(){return null};
+addXp=function(n){save.xp+=Math.max(0,Math.round(n));persist()};
+
+/* ===== points after each result ===== */
+const _fd23=finishDeal;finishDeal=function(q){const kind=G&&G.kind;_fd23.apply(this,arguments);
+  if(!G||!G.lastCalc||G.ptsRes23)return;if(typeof devOn==='function'&&devOn())return;
+  const g=G.lastCalc.g;let win=null;
+  if(kind==='quick'||kind==='tour')win=g[0]!==g[1]?g[0]>g[1]:G.taken[0]>G.taken[1];
+  else if(kind==='full'&&(G.total[0]>=152||G.total[1]>=152))win=G.total[0]>G.total[1];
+  if(win===null)return;
+  const tab=PTS23[kind]||PTS23.quick;let d=win?tab[0]:-tab[1];
+  const kab=!q&&G.tricks&&G.tricks[0]===8;if(kab)d+=PTS23.kab;
+  const before=save.pts23;save.pts23=Math.max(0,before+d);persist();
+  const a=tierOf23(before),b=tierOf23(save.pts23);G.ptsRes23={d:save.pts23-before,kab,before,after:save.pts23,up:b>a,down:b<a};
+  if(b>a)setTimeout(()=>{try{SFX.fanfare()}catch(e){}},600)};
+const _ov23=overlay;overlay=function(h){const r=_ov23.apply(this,arguments);
+  if(typeof h==='string'&&h.includes('id="xpt"')&&G&&G.ptsRes23&&!G.ptsRes23.shown){const R=G.ptsRes23;R.shown=1;
+    setTimeout(()=>{const at=$('sugs')||($('ovb')&&$('ovb').querySelector('table'));if(!at)return;
+      const pr=prog23(R.after),T=LV23[pr.i];const d=document.createElement('div');d.className='pr23'+(R.up?' up':'')+(R.down?' down':'');d.style.setProperty('--c',T[2]);
+      d.innerHTML='<div class="h"><span class="bd"></span><div class="tx"><b></b><small></small></div><em></em></div><div class="bar23"><i></i></div><div class="nn"><span></span><span></span></div>';
+      d.querySelector('.bd').textContent=T[3];
+      d.querySelector('b').textContent=R.up?'صرت «'+T[0]+'»!':R.down?'نزلت لـ«'+T[0]+'»':T[0];
+      d.querySelector('small').textContent=R.kab?'فيها كبوت +'+PTS23.kab:(R.d>=0?'فزت':'خسرت');
+      const em=d.querySelector('em');em.textContent=(R.d>=0?'+':'−')+fmt23(Math.abs(R.d));em.className=R.d>=0?'pos':'neg';
+      d.querySelector('.bar23 i').style.width=(pr.p*100)+'%';const sp=d.querySelectorAll('.nn span');sp[0].textContent=fmt23(R.after)+' نقطة';sp[1].textContent=pr.hi?'الجاي: '+LV23[pr.i+1][0]+' عند '+fmt23(pr.hi+1):'أعلى مستوى';
+      if(at.id==='sugs')at.before(d);else at.after(d)},0)}
+  return r};
+const _nm23=newMatch;newMatch=function(){const r=_nm23.apply(this,arguments);if(G){G.ptsRes23=null;
+  /* bots get a level close to yours */
+  const me=save.pts23;G.bpts23=[me,0,0,0];for(const p of [1,2,3]){const v=me*(0.6+Math.random()*0.9)+Math.random()*900;G.bpts23[p]=Math.round(v)}}return r};
+const _rd23=runDeal;runDeal=function(){if(G)G.ptsRes23=null;return _rd23.apply(this,arguments)};
+
+/* ===== level ladder ===== */
+function openLadder23(){const n=save.pts23,pr=prog23(n);
+  overlay('<h2>المستويات</h2><p class="nt">نقاطك: <b>'+fmt23(n)+'</b>. الفوز يزيدها والخسارة تنقصها.</p><div class="lad23" id="lad23"></div><p class="nt" style="font-size:13px">صكّة أو مرحلة بطولة: فوز +'+PTS23.quick[0]+' · خسارة −'+PTS23.quick[1]+'<br>قهوة كاملة: فوز +'+PTS23.full[0]+' · خسارة −'+PTS23.full[1]+' · الكبوت +'+PTS23.kab+'</p><div class="btns"><button id="lad23x">تمام</button></div>');
+  const box=$('lad23');LV23.forEach((T,i)=>{const d=document.createElement('div');d.className='st23'+(i<pr.i?' done':i===pr.i?' cur':'');d.style.setProperty('--c',T[2]);
+    const hi=i<LV23.length-1?LV23[i+1][1]-1:null;
+    d.innerHTML='<span class="ic"></span><div class="t"><b></b><small></small>'+(i===pr.i&&hi?'<div class="mini"><i style="width:'+(pr.p*100)+'%"></i></div>':'')+'</div><span class="lk"></span>';
+    d.querySelector('.ic').textContent=T[3];d.querySelector('b').textContent=T[0];
+    d.querySelector('small').textContent=(hi?fmt23(T[1])+' – '+fmt23(hi):fmt23(T[1])+' وفوق')+(i===pr.i&&hi?' · باقي لك '+fmt23(hi+1-n):'');
+    d.querySelector('.lk').textContent=i<pr.i?'✓':i>pr.i?'🔒':'';box.appendChild(d)});
+  $('lad23x').onclick=closeOv}
+try{openTiers=openLadder23}catch(e){}
+
+/* ===== home header: colored ring, badge, level chip, small bar ===== */
+const _rh23=renderHome9;renderHome9=function(){_rh23.apply(this,arguments);const H=$('home9');if(!H)return;const av=H.querySelector('.av20');const nm=H.querySelector('.nm');if(!av||!nm)return;
+  const n=save.pts23,pr=prog23(n),T=LV23[pr.i];H.style.setProperty('--lc23',T[2]);H.classList.toggle('goat23',pr.i===LV23.length-1);
+  const rg=av.querySelectorAll('svg.ring circle')[1];if(rg){rg.setAttribute('stroke',T[2]);rg.setAttribute('stroke-dashoffset',(150.8*(1-pr.p)).toFixed(1))}
+  const lb=av.querySelector('.lvb');if(lb){lb.className='lvb lv23b';lb.textContent=T[3]}
+  const sm=nm.querySelector('small');if(sm){sm.className='lv23s';sm.innerHTML='<span class="chip23"></span><span class="bar23"><i></i></span><span class="nn23"><span></span><span></span></span>';
+    sm.querySelector('.chip23').textContent=T[0];sm.querySelector('.bar23 i').style.width=(pr.p*100)+'%';
+    const s2=sm.querySelectorAll('.nn23 span');s2[0].textContent=fmt23(n)+' نقطة';s2[1].textContent=pr.hi?fmt23(pr.hi+1):'أعلى مستوى';sm.onclick=()=>{ac();openLadder23()}}};
+
+/* ===== table: level under every name, avatar ring in the level color ===== */
+const _rs23=renderSeats;renderSeats=function(){_rs23.apply(this,arguments);if(!G)return;
+  for(const p of [0,1,2,3]){const host=p===0?$('mebar'):$('seat'+p);if(!host)continue;
+    const pts=p===0?save.pts23:(G.bpts23?G.bpts23[p]:0);if(p!==0&&typeof netRemote==='function'&&netRemote(p)){const t=host.querySelector('.lv23');if(t)t.remove();continue}
+    const T=LV23[tierOf23(pts)];host.style.setProperty('--lc23',T[2]);host.classList.add('hl23');
+    const plate=host.querySelector('.plate');if(!plate)continue;let t=plate.querySelector('.lv23');if(!t){t=document.createElement('small');t.className='lv23';plate.appendChild(t)}t.textContent=T[0]}};
+
+/* ===== player card: level name instead of a number ===== */
+const _pc23=playerCard;playerCard=function(p){const r=_pc23.apply(this,arguments);setTimeout(()=>{const o=$('ovb');if(!o)return;
+  const pts=p===0?save.pts23:(G&&G.bpts23?G.bpts23[p]:0);const T=LV23[tierOf23(pts)];
+  const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(/مستوى\s*[\d٠-٩]+/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/مستوى\s*[\d٠-٩]+/,T[0]+(p===0?' · '+fmt23(pts)+' نقطة':''))}},0);return r};
+
+/* ===== styles ===== */
+const st=document.createElement('style');st.textContent=`
+.v20 .av20 .lv23b{background:var(--lc23)!important;color:#1b0a0d!important;border:2px solid #3a0f18;min-width:20px;text-align:center}
+.v20 .nm small.lv23s{display:block;color:#fff;cursor:pointer}
+.v20 .chip23{display:inline-block;background:var(--lc23);color:#1b0a0d;font-weight:900;font-size:11px;border-radius:999px;padding:0 9px;line-height:1.6}
+.v20 .bar23{display:block;height:6px;border-radius:9px;background:#00000066;margin-top:4px;overflow:hidden;box-shadow:inset 0 1px 2px #000a;max-width:220px}
+.v20 .bar23 i,.pr23 .bar23 i{display:block;height:100%;background:var(--lc23,var(--c));border-radius:9px}
+.v20 .nn23{display:flex;justify-content:space-between;font-size:10px;opacity:.8;max-width:220px;margin-top:1px}
+.v20.goat23 .chip23,.v20.goat23 .lv23b,.goat23 .chip23{background:linear-gradient(100deg,#f2c14e 30%,#fff6cf 50%,#f2c14e 70%)!important;background-size:250% 100%!important;animation:sh23 2.4s linear infinite}
+@keyframes sh23{from{background-position:120% 0}to{background-position:-120% 0}}
+#scrGame .hl23 .av{border-color:var(--lc23)!important;border-width:3px!important}
+#scrGame .plate small.lv23{display:block;color:var(--lc23);filter:brightness(.72) saturate(1.3);font-weight:900;font-size:10px;line-height:1.2}
+#scrGame .mebar .plate small.lv23{display:inline;margin-inline-start:6px;filter:none;color:var(--lc23)}
+.pr23{border:2px solid var(--c);border-radius:14px;padding:10px 12px;margin:10px 0;background:color-mix(in srgb,var(--c) 12%,transparent)}
+.pr23 .h{display:flex;align-items:center;gap:10px}.pr23 .bd{width:40px;height:40px;border-radius:12px;background:var(--c);display:grid;place-items:center;font-weight:900;font-size:18px;color:#1b0a0d;flex:none}
+.pr23 .tx{flex:1}.pr23 .tx b{display:block;font-size:16px}.pr23 .tx small{color:var(--mut)}
+.pr23 em{font-style:normal;font-weight:900;font-size:20px}.pr23 em.pos{color:#2e7d32}.pr23 em.neg{color:#c62828}
+.pr23 .bar23{display:block;height:8px;border-radius:9px;background:#0002;margin-top:8px;overflow:hidden}
+.pr23 .nn{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:3px}
+.pr23.up{animation:pop23 .6s both}@keyframes pop23{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.ovb .xpg{display:none!important}.ovb #pcR{display:none!important}
+.lad23{display:grid;gap:8px;margin:10px 0}
+.st23{display:flex;align-items:center;gap:10px;border-radius:14px;padding:9px 10px;border:1.5px solid var(--line);background:var(--bg)}
+.st23 .ic{width:40px;height:40px;border-radius:12px;background:var(--c);display:grid;place-items:center;color:#1b0a0d;font-weight:900;font-size:18px;flex:none;box-shadow:0 3px 8px #0003}
+.st23 .t{flex:1}.st23 .t b{display:block;color:var(--c);filter:brightness(.8)}.st23 .t small{color:var(--mut);font-size:12px}
+.st23.cur{border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.st23 .lk{font-size:12px;opacity:.6}.st23.done .lk{opacity:1;color:var(--c)}
+.st23 .mini{height:5px;border-radius:5px;background:#0002;margin-top:4px;overflow:hidden}.st23 .mini i{display:block;height:100%;background:var(--c)}
+`;document.head.appendChild(st);
+try{if($('home9'))renderHome9()}catch(e){}
+if(/[?&]test=1/.test(location.search))window.__k23={get save(){return save},get G(){return G},setPts(n){save.pts23=n;persist();renderHome9()},home:()=>renderHome9(),ladder:()=>openLadder23(),card:p=>playerCard(p)};
+}
