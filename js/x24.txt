@@ -2,19 +2,18 @@
 {
 document.documentElement.classList.add('k25');
 
-/* 1) cards: the real deck picture only (no extra big index box on top), like Kammelna */
+/* 1) cards: a classic public-domain deck (Byron Knoll's vector playing cards) kept on our own site so it always loads; its own big corner index, like Kammelna */
 const RN25={J:'jack',Q:'queen',K:'king',A:'ace'},SU25={'♠':'spades','♥':'hearts','♣':'clubs','♦':'diamonds'};
-const url25=c=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+('English_pattern_'+(RN25[c.r]||c.r)+'_of_'+SU25[SUITS[c.s]]+'.svg')+'?width=300';
+const url25=c=>'img/c/'+(RN25[c.r]||c.r)+'_of_'+SU25[SUITS[c.s]]+'.webp';
 const _cs25=cardSVG,C25={};
 cardSVG=function(c){if(save.face!=='classic')return _cs25(c);const k=c.r+c.s;
-  const ix='<i class="ix25"><b>'+c.r+'</b><s>'+SUITS[c.s]+'︎</s></i>';
-  return C25[k]||(C25[k]=_cs25(c)+'<img class="f25" src="'+url25(c)+'" alt="" draggable="false" onerror="this.nextSibling&&this.nextSibling.remove();this.nextSibling&&this.nextSibling.remove();this.remove()">'+ix+ix.replace('ix25','ix25 rv'))};
+  return C25[k]||(C25[k]=_cs25(c)+'<img class="f25" src="'+url25(c)+'" alt="" draggable="false" onerror="this.remove()">')};
 /* warm the cache so the first deal is sharp */
-try{setTimeout(()=>{for(let s=0;s<4;s++)for(const r of ['7','8','9','10','J','Q','K','A']){const i=new Image();i.src=url25({r,s})}},1500)}catch(e){}
+try{setTimeout(()=>{for(let s=0;s<4;s++)for(const r of ['7','8','9','10','J','Q','K','A']){const i=new Image();i.src=url25({r,s})}},300)}catch(e){}
 
 /* 2) layout */
 const st25=document.createElement('style');st25.textContent=`
-.k25 .card img.f25{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:inherit;pointer-events:none;z-index:6}
+.k25 .card img.f25{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:inherit;pointer-events:none;z-index:6;background:#fff}
 .k25 .card:has(img.f25)>svg{visibility:hidden}
 .k25 .card:not(.back){contain:layout}
 .k25 .card.back img.f25,.k25 .card.back .ix25{display:none}
@@ -47,6 +46,9 @@ const st25=document.createElement('style');st25.textContent=`
 .k25 #scrGame .seat .fan .card{--cw:30px!important;margin-left:-16px!important}
 .k25 #scrGame .seat .plate b.nm{font-size:13px!important}
 .k25 #scrGame .bub{font-size:15px!important;padding:5px 12px!important;border-radius:12px!important;background:#1d1d1f!important;color:#fff!important}
+/* top bar sits below the clock / island when the app fills the screen */
+.k25 #scrGame .ginfo.g9{padding-top:calc(4px + env(safe-area-inset-top,0px))!important}
+.k25 #qd22 .qh22{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
 /* full screen like Kammelna: no stripe on top (the game now runs under the status bar too) */
 .k25 .sadu{display:none!important}
 /* played cards in the middle a touch bigger */
