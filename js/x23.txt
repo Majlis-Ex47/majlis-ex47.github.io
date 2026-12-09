@@ -1,5 +1,5 @@
-/* ---------- v25 (beta): levels by points — مبتدئ → فاهم السالفة → معلم → أسطورة → لا يُقهر → GOAT; points go up with wins and down with losses ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v25: levels by points — مبتدئ → فاهم السالفة → معلم → أسطورة → لا يُقهر → GOAT; points go up with wins and down with losses ---------- */
+{
 const LV23=[['مبتدئ',0,'#9aa4b1','1'],['فاهم السالفة',1001,'#2fae66','2'],['معلم',4001,'#2f7de1','3'],['أسطورة',10001,'#9b4fd6','4'],['لا يُقهر',20001,'#e0413a','5'],['GOAT',40001,'#f2c14e','🐐']];
 /* points per result: quick deal / tournament stage, and a full game (القهوة); kaboot adds a bonus */
 const PTS23={quick:[40,20],tour:[40,20],full:[150,75],kab:30};
@@ -106,7 +106,7 @@ const st=document.createElement('style');st.textContent=`
 try{if($('home9'))renderHome9()}catch(e){}
 if(/[?&]test=1/.test(location.search))window.__k23={get save(){return save},get G(){return G},setPts(n){save.pts23=n;persist();renderHome9()},home:()=>renderHome9(),ladder:()=>openLadder23(),card:p=>playerCard(p)};
 
-/* ---------- v26 (beta): بطولة المجلس (5 stages per level, 5 rounds per stage, 5 attempts, lock your level), shiny level plates, English digits everywhere ---------- */
+/* ---------- v26: بطولة المجلس (5 stages per level, 5 rounds per stage, 5 attempts, lock your level), shiny level plates, English digits everywhere ---------- */
 
 /* ===== 1) English digits everywhere ===== */
 const AR24=/[٠-٩۰-۹]/;
