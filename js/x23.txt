@@ -1,6 +1,6 @@
 /* ---------- v25 (beta): levels by points — مبتدئ → فاهم السالفة → معلم → أسطورة → لا يُقهر → GOAT; points go up with wins and down with losses ---------- */
 if(/[?&]beta=1/.test(location.search)){
-const LV23=[['مبتدئ',0,'#9aa4b1','١'],['فاهم السالفة',1001,'#2fae66','٢'],['معلم',4001,'#2f7de1','٣'],['أسطورة',10001,'#9b4fd6','٤'],['لا يُقهر',20001,'#e0413a','٥'],['GOAT',40001,'#f2c14e','🐐']];
+const LV23=[['مبتدئ',0,'#9aa4b1','1'],['فاهم السالفة',1001,'#2fae66','2'],['معلم',4001,'#2f7de1','3'],['أسطورة',10001,'#9b4fd6','4'],['لا يُقهر',20001,'#e0413a','5'],['GOAT',40001,'#f2c14e','🐐']];
 /* points per result: quick deal / tournament stage, and a full game (القهوة); kaboot adds a bonus */
 const PTS23={quick:[40,20],tour:[40,20],full:[150,75],kab:30};
 if(typeof save.pts23!=='number')save.pts23=0;
@@ -14,7 +14,7 @@ addXp=function(n){save.xp+=Math.max(0,Math.round(n));persist()};
 
 /* ===== points after each result ===== */
 const _fd23=finishDeal;finishDeal=function(q){const kind=G&&G.kind;_fd23.apply(this,arguments);
-  if(!G||!G.lastCalc||G.ptsRes23)return;if(typeof devOn==='function'&&devOn())return;
+  if(!G||!G.lastCalc||G.ptsRes23||G.cup24)return;if(typeof devOn==='function'&&devOn())return;
   const g=G.lastCalc.g;let win=null;
   if(kind==='quick'||kind==='tour')win=g[0]!==g[1]?g[0]>g[1]:G.taken[0]>G.taken[1];
   else if(kind==='full'&&(G.total[0]>=152||G.total[1]>=152))win=G.total[0]>G.total[1];
@@ -105,4 +105,128 @@ const st=document.createElement('style');st.textContent=`
 `;document.head.appendChild(st);
 try{if($('home9'))renderHome9()}catch(e){}
 if(/[?&]test=1/.test(location.search))window.__k23={get save(){return save},get G(){return G},setPts(n){save.pts23=n;persist();renderHome9()},home:()=>renderHome9(),ladder:()=>openLadder23(),card:p=>playerCard(p)};
+
+/* ---------- v26 (beta): بطولة المجلس (5 stages per level, 5 rounds per stage, 5 attempts, lock your level), shiny level plates, English digits everywhere ---------- */
+
+/* ===== 1) English digits everywhere ===== */
+const AR24=/[٠-٩۰-۹]/;
+const en24=t=>t.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x660)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x6F0));
+function fixNode24(n){if(n.nodeType===3){if(AR24.test(n.nodeValue))n.nodeValue=en24(n.nodeValue);return}
+  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode())if(AR24.test(x.nodeValue))x.nodeValue=en24(x.nodeValue)}
+fixNode24(document.body);
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fixNode24(m.target);else m.addedNodes.forEach(fixNode24)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+const _toast24=toast;toast=function(t){return _toast24.call(this,typeof t==='string'?en24(t):t)};
+
+/* ===== 2) stages inside each level (5 each), suits like Kammelna ===== */
+const STG24=['','♦','♦♣','♦♣♥','♦♣♥♠'];
+const suitsHTML24=k=>STG24[k].split('').map(c=>'<span class="'+(c==='♦'||c==='♥'?'rd':'')+'">'+c+'</span>').join('');
+function lvlW24(i){const lo=LV23[i][1];const nx=i<LV23.length-1?LV23[i+1][1]:60001;return{lo,w:Math.round((nx-lo)/5)}}
+function posOf24(pts){const i=tierOf23(pts);const {lo,w}=lvlW24(i);return{i,k:Math.max(0,Math.min(4,Math.floor((pts-lo)/w)))}}
+const stStart24=(i,k)=>{const {lo,w}=lvlW24(i);return lo+k*w};
+const nextStart24=(i,k)=>k<4?stStart24(i,k+1):(i<LV23.length-1?LV23[i+1][1]:60001);
+function plate24(pts,small){const P=posOf24(pts),T=LV23[P.i];const s=document.createElement('span');s.className='lvp24'+(small?' sm':'')+(P.i===LV23.length-1?' goat':'');s.style.setProperty('--c',T[2]);
+  s.innerHTML='<b></b><span class="su">'+suitsHTML24(P.k)+'</span>';s.querySelector('b').textContent=T[0];return s}
+
+/* home header + table: the shiny plate instead of the flat chip */
+const _rh24=renderHome9;renderHome9=function(){_rh24.apply(this,arguments);const H=$('home9');if(!H)return;
+  const c=H.querySelector('.chip23');if(c)c.replaceWith(plate24(save.pts23));
+  /* tournament card on the home page */
+  const tr=H.querySelector('button.tour');if(tr){const b=tr.querySelector('b'),sm=tr.querySelector('small'),pr=tr.querySelector('.pr');
+    const C=save.cup24,P=C?{i:C.i,k:C.k}:posOf24(save.pts23);
+    if(b)b.textContent='بطولة المجلس';if(sm)sm.textContent=LV23[P.i][0]+' · المرحلة '+(P.k+1)+(C?' · '+C.r+'/5 · '+C.l+' محاولات':' · ارفع مستواك بسرعة');
+    if(pr){pr.innerHTML='';for(let k=0;k<5;k++){const x=document.createElement('i');if(k<P.k)x.className='on';else if(k===P.k)x.className='cur';pr.appendChild(x)}}
+    tr.onclick=()=>{ac();try{SFX.pop()}catch(e){}openCup24()}}};
+const _rs24=renderSeats;renderSeats=function(){_rs24.apply(this,arguments);if(!G)return;
+  for(const p of [0,1,2,3]){const host=p===0?$('mebar'):$('seat'+p);if(!host)continue;const old=host.querySelector('.plate small.lv23');if(!old)continue;
+    const pts=p===0?save.pts23:(G.bpts23?G.bpts23[p]:0);const np=plate24(pts,true);np.classList.add('lv23');old.replaceWith(np)}};
+
+/* ===== 3) بطولة المجلس ===== */
+function cupState24(){if(!save.cup24){const P=posOf24(save.pts23);save.cup24={base:save.pts23,i:P.i,k:P.k,r:0,l:5,pts:save.pts23};persist()}return save.cup24}
+function stagesHTML24(C){let h='<div class="stg24">';for(let k=0;k<5;k++){const cls=k<C.k?'done':k===C.k?'cur':'lock';const base=posOf24(C.base);const pin=C.i===base.i&&k===base.k;
+    h+='<div class="sg '+cls+(pin?' pin':'')+'"><b>'+(k+1)+'</b><span class="su">'+(suitsHTML24(k)||'·')+'</span><small>'+fmt23(stStart24(C.i,k))+'</small></div>'}return h+'</div>'}
+function roundsHTML24(C){let d='';for(let j=0;j<5;j++)d+='<i class="'+(j<C.r?'w':'')+'"></i>';return '<div class="rw24"><div class="lives24">'+C.l+'</div><div class="dots24">'+d+'</div></div>'}
+function openCup24(){goMenu();const C=cupState24(),T=LV23[C.i];const hi=C.i<LV23.length-1?LV23[C.i+1][1]-1:null;
+  overlay('<div class="cup24h"><h2>بطولة المجلس</h2><p class="nt">أسرع طريق ترفع فيه مستواك</p></div><div class="lvh24"><b>المستوى: '+T[0]+'</b><span class="rng24" dir="ltr">'+fmt23(T[1])+(hi?' – '+fmt23(hi):'+')+'</span></div>'+stagesHTML24(C)
+    +'<div class="rd24"><h3>المرحلة '+(C.k+1)+' · الجولات</h3>'+roundsHTML24(C)+'<p class="nt c">تفوز بـ 5 جولات وتخلص المرحلة · باقي لك '+C.l+' محاولات</p><button class="go24" id="cupGo">العب الجولة '+(C.r+1)+'</button></div>'
+    +'<div class="sv24"><span>📌 مستواك المثبّت: <b>'+LV23[posOf24(save.pts23).i][0]+' · المرحلة '+(posOf24(save.pts23).k+1)+'</b></span><span>'+fmt23(save.pts23)+' نقطة</span></div>'
+    +'<p class="nt" style="font-size:12px;line-height:1.7">• كل جولة صكّة وحدة: الفوز يعبي نقطة خضرا، والخسارة تاكل محاولة.<br>• تخلص المرحلة والمحاولات ترجع 5.<br>• المستوى ما يتثبّت إلا إذا ثبّته أنت بعد ما تخلص مرحلة.<br>• إذا خلصت المحاولات ترجع للمرحلة اللي بديت منها.</p><div class="btns"><button class="ghost" id="cupX">رجوع</button></div>');
+  $('ovb').classList.add('cupv24');$('cupGo').onclick=()=>{closeOv();startCup24()};$('cupX').onclick=()=>{closeOv();try{renderHome9()}catch(e){}}}
+try{openTour=openCup24}catch(e){}
+function startCup24(){const C=cupState24();newMatch('quick');if(!G)return;G.cup24=true;G.cupRes24=null;G.skill=Math.min(1,.45+C.i*.09+C.k*.02);
+  toast('بطولة المجلس · المرحلة '+(C.k+1)+' · الجولة '+(C.r+1))}
+
+const _fd24=finishDeal;finishDeal=function(q){const isCup=G&&G.cup24;_fd24.apply(this,arguments);
+  if(!isCup||!G||!G.lastCalc||G.cupRes24)return;const C=cupState24();const g=G.lastCalc.g;const win=g[0]!==g[1]?g[0]>g[1]:G.taken[0]>G.taken[1];
+  const R={win,from:{i:C.i,k:C.k}};
+  if(win){C.r++;if(C.r>=5){const to=nextStart24(C.i,C.k);R.cleared=true;R.champ=to>=60001&&C.i===LV23.length-1;C.pts=Math.max(C.pts,to);
+      const P=posOf24(Math.min(C.pts,60000));R.levelUp=P.i>C.i;if(!R.champ){C.i=P.i;C.k=P.k}C.r=0;C.l=5;R.pts=C.pts;try{setTimeout(()=>SFX.fanfare(),500)}catch(e){}}}
+  else{C.l--;if(C.l<=0){R.failed=true;R.base=C.base;save.cup24=null}}
+  persist();G.cupRes24=R};
+
+function lock24(){const C=save.cup24;if(!C)return;save.pts23=Math.max(save.pts23,C.pts);save.cup24=null;persist();try{if(typeof syncPlay==='function')syncPlay()}catch(e){}}
+const _ov24=overlay;overlay=function(h){const o=$('ovb');if(o)o.classList.remove('cup24','cupv24');const r=_ov24.apply(this,arguments);
+  if(typeof h==='string'&&h.includes('id="xpt"')&&G&&G.cup24&&G.cupRes24&&!G.cupRes24.shown){const R=G.cupRes24;R.shown=1;
+    setTimeout(()=>{const ov=$('ovb');if(!ov)return;ov.classList.add('cup24');const d=document.createElement('div');d.className='cr24';
+      if(R.failed){const P=posOf24(R.base);d.innerHTML='<div class="big24 x">💔</div><h3>خلصت المحاولات</h3><p>رجعت للمرحلة اللي بديت منها:</p><p class="pl24"></p><div class="btns c24b"><button id="c24a">حاول من جديد</button><button class="ghost" id="c24m">القائمة</button></div>';
+        d.querySelector('.pl24').append(plate24(R.base),document.createTextNode(' المرحلة '+(P.k+1)+' · '+fmt23(R.base)+' نقطة'))}
+      else if(R.cleared){const C=save.cup24;const P=posOf24(Math.min(R.pts,60000)),T=LV23[P.i];
+        d.style.setProperty('--c',T[2]);
+        d.innerHTML='<div class="big24">'+(R.levelUp?T[3]:(R.from.k+1))+'</div><h3></h3><p class="pp"></p><div class="btns c24b col"><button class="gold" id="c24l"></button>'+(R.champ?'':'<button id="c24c"></button>')+'</div>'+(R.champ?'':'<div class="warn24">إذا كملت وخسرت كل المحاولات، ترجع للمرحلة اللي بديت منها ('+fmt23(C.base)+' نقطة)</div>');
+        d.querySelector('h3').textContent=R.champ?'خلصت بطولة المجلس كاملة! 🐐':R.levelUp?'صرت «'+T[0]+'»! 🎉':'خلصت المرحلة '+(R.from.k+1)+'! 🎉';
+        d.querySelector('.pp').textContent='وصلت '+fmt23(R.pts)+' نقطة';
+        d.querySelector('#c24l').textContent='📌 ثبّت '+(R.levelUp?'«'+T[0]+'»':'المستوى')+' وأطلع';
+        const cb=d.querySelector('#c24c');if(cb)cb.textContent='كمّل: '+(R.levelUp?T[0]+' · ':'')+'المرحلة '+(P.k+1)+' (5 محاولات)'}
+      else{const C=save.cup24;d.innerHTML='<h3>'+(R.win?'فزت الجولة! ✅':'خسرت محاولة')+'</h3>'+roundsHTML24(C)+'<p class="nt c">المرحلة '+(C.k+1)+' · فزت '+C.r+' من 5 · باقي '+C.l+' محاولات</p><div class="btns c24b col"><button id="c24n">العب الجولة '+(C.r+1)+'</button><button class="ghost" id="c24o">بطولة المجلس</button></div>'}
+      const at=ov.querySelector('h2');if(at)at.after(d);else ov.prepend(d);
+      const on=(id,f)=>{const b=d.querySelector('#'+id);if(b)b.onclick=()=>{ac();f()}};
+      on('c24a',()=>{closeOv();openCup24()});on('c24m',()=>{closeOv();goMenu()});on('c24n',()=>{closeOv();startCup24()});on('c24o',()=>{closeOv();openCup24()});
+      on('c24l',()=>{lock24();closeOv();goMenu();toast('تثبّت مستواك: '+LV23[tierOf23(save.pts23)][0])});on('c24c',()=>{closeOv();startCup24()})},0)}
+  return r};
+
+/* ===== 4) styles ===== */
+const st24=document.createElement('style');st24.textContent=`
+.lvp24{position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 6px;border-radius:7px;color:#111;font-weight:900;font-size:12px;line-height:1.5;vertical-align:middle;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff) 0%,var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000) 100%);
+ box-shadow:0 3px 6px #0008,inset 0 1px 0 #ffffffaa,inset 0 -2px 0 #0003;overflow:hidden;border:1px solid #0004}
+.lvp24 b{color:#111!important;font-size:inherit!important;display:inline!important}
+.lvp24::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff8c,transparent);transform:skewX(-20deg);animation:gl24 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes gl24{0%,55%{left:-60%}100%{left:130%}}
+.lvp24 .su{background:#fff;border-radius:5px;padding:0 4px;font-size:10px;min-width:10px;min-height:14px;color:#111;box-shadow:inset 0 1px 2px #0003;direction:ltr}
+.lvp24 .su:empty{display:none}.lvp24 .rd,.stg24 .rd{color:#d0142c}
+.lvp24.goat{background:linear-gradient(100deg,#f2c14e 30%,#fff6cf 50%,#f2c14e 70%);background-size:250% 100%;animation:sh23 2.4s linear infinite}
+.lvp24.sm{font-size:10px;padding:0 6px 0 4px;border-radius:5px;margin-top:2px;box-shadow:0 2px 3px #0007,inset 0 1px 0 #fff9}
+.lvp24.sm .su{font-size:9px;min-height:12px}
+#scrGame .plate .lvp24.sm{display:inline-flex;filter:none}
+.v20 .lv23s .lvp24{margin-bottom:2px}
+.ovb.cupv24 .cup24h{text-align:center}.ovb.cupv24 .cup24h h2{color:#b07f2a}
+.lvh24{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.lvh24 b{font-size:16px}
+.rng24{background:#2fae66;color:#fff;border-radius:8px;padding:1px 8px;font-weight:900;font-size:13px;background:var(--sadu)}
+.stg24{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#e7d8bb;border-radius:14px;padding:8px}
+.stg24 .sg{border-radius:10px;padding:5px 2px 6px;text-align:center;background:#fff;box-shadow:0 2px 4px #0002;border:2px solid transparent;position:relative;color:#2a1a12}
+.stg24 .sg b{display:block;font-size:20px;line-height:1.1}.stg24 .sg .su{display:block;font-size:9px;min-height:14px;white-space:nowrap;direction:ltr}
+.stg24 .sg small{display:block;font-size:9px;color:#7a6656}
+.stg24 .sg.done{background:#cdebd6}.stg24 .sg.done::after{content:'✓';position:absolute;top:-6px;left:-4px;width:18px;height:18px;border-radius:50%;background:#2e7d32;color:#fff;font-size:11px;display:grid;place-items:center}
+.stg24 .sg.cur{border-color:#2e7d32;box-shadow:0 0 0 3px #2e7d3240;transform:translateY(-3px)}
+.stg24 .sg.lock{opacity:.55}.stg24 .sg.pin::before{content:'📌';position:absolute;top:-8px;right:-4px;font-size:13px}
+.rd24{margin-top:12px;background:#fff;border-radius:16px;padding:12px;color:#2a1a12}.rd24 h3,.cr24 h3{margin:0 0 8px;text-align:center;font-size:18px}
+.rw24{display:flex;align-items:center;gap:8px;direction:rtl}
+.lives24{width:44px;height:44px;border-radius:50%;border:4px dashed #d0312d;display:grid;place-items:center;font-weight:900;color:#d0312d;font-size:18px;flex:none;background:#fff}
+.dots24{flex:1;display:flex;align-items:center;justify-content:space-between;position:relative}
+.dots24::before{content:'';position:absolute;left:8px;right:8px;top:50%;height:4px;background:#e3d6c2;transform:translateY(-50%)}
+.dots24 i{position:relative;width:24px;height:24px;border-radius:50%;background:#e3d6c2;border:3px solid #fff;box-shadow:0 0 0 2px #e3d6c2}
+.dots24 i.w{background:#57b83a;box-shadow:0 0 0 2px #57b83a}
+.nt.c{text-align:center}
+.go24,.cr24 .btns button:not(.ghost):not(.gold){background:linear-gradient(#c9e97a,#7cb82f)!important;color:#1c3005!important;box-shadow:0 3px 0 #4f8a1c}
+.go24{display:block;width:100%;margin-top:10px;border-radius:14px;min-height:52px;font-size:19px;font-weight:900}
+.sv24{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:13px}
+.cr24{background:var(--bg);border-radius:16px;padding:12px;margin:10px 0;text-align:center;--c:#2fae66}
+.cr24 .big24{width:70px;height:70px;margin:0 auto 6px;border-radius:20px;background:var(--c);display:grid;place-items:center;font-size:30px;font-weight:900;color:#111;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
+.cr24 .big24.x{background:#e3d6c2}
+.cr24 .btns.col{flex-direction:column}.cr24 .btns button{width:100%;min-height:48px;font-weight:900}
+.cr24 button.gold{background:linear-gradient(#ffe08a,#d9a441)!important;color:#3a1a10!important;box-shadow:0 3px 0 #a87a2a}
+.warn24{background:#fdecea;color:#b71c1c;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:8px}
+.ovb.cup24>.btns,.ovb.cup24 #sugs,.ovb.cup24 .pr23{display:none!important}
+`;document.head.appendChild(st24);
+try{if($('home9'))renderHome9()}catch(e){}
+if(/[?&]test=1/.test(location.search))window.__k24={get save(){return save},ov:h=>overlay(h),openCup:()=>openCup24(),start:()=>startCup24(),setCup(c){save.cup24=c;persist()}};
 }
