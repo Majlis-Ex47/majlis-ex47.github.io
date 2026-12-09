@@ -1,5 +1,5 @@
-/* ---------- v24 (beta): Kammelna play system — no bluff by default, project counters (two projects allowed) + labels, أشكل in both rounds, anyone can flip a hokm to صن (not on an Ace), أكة in hokm, qaid screen over the played tricks, «حكم ثاني» then the suit, النشرة, القهوة, 10-second turns ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v24: Kammelna play system — no bluff by default, project counters (two projects allowed) + labels, أشكل in both rounds, anyone can flip a hokm to صن (not on an Ace), أكة in hokm, qaid screen over the played tricks, «حكم ثاني» then the suit, النشرة, القهوة, 10-second turns ---------- */
+{
 
 /* ===== 1) bluffing off by default (still in the settings) ===== */
 if(!save.kam22){save.kam22=1;save.bluffOn=false;persist()}
