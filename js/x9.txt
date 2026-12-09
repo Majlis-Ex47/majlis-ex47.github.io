@@ -48,7 +48,7 @@ function lobby9(){const n=NET;sheet9('مجلس أونلاين',b=>{const D=FB9.D
   const p=document.createElement('p');p.style.cssText='text-align:center;margin:0';p.textContent='رمز المجلس، ارسله لربعك:';const code=document.createElement('div');code.className='code';code.textContent=n.room;
   const sts=document.createElement('div');sts.className='sts';const stat=document.createElement('p');stat.style.cssText='text-align:center;font-weight:800';
   const share=document.createElement('button');share.className='big9';share.style.background='#1f8a3b';share.style.boxShadow='0 5px 0 #0d5226';share.textContent='شارك الرمز مع ربعك';
-  share.onclick=()=>{const t='تعال العب معي بلوت في «مجلس البلوت» 🃏 ادخل «ادخل مجلس» وحط الرمز: '+n.room+'\nhttps://saifalali97.github.io';try{if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard.writeText(t);toast('انسخ الرمز')}}catch(e){}};
+  share.onclick=()=>{const t='تعال العب معي بلوت في «مجلس البلوت» 🃏 ادخل «ادخل مجلس» وحط الرمز: '+n.room+'\n'+location.origin;try{if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard.writeText(t);toast('انسخ الرمز')}}catch(e){}};
   const go=document.createElement('button');go.className='big9';const out=document.createElement('button');out.className='big9';out.style.background='#555';out.style.boxShadow='0 5px 0 #222';out.textContent='اطلع من المجلس';out.onclick=()=>{leaveRoom9();closeSheet9()};
   b.append(p,code,share,sts,stat);if(n.host){go.textContent='ابدأ اللعب';b.appendChild(go)}b.appendChild(out);
   const draw=room=>{sts.innerHTML='';const seats=(room&&room.seats)||{};const lab=['أنت','يمينك','خويك','يسارك'];

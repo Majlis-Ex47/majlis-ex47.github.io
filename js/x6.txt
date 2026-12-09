@@ -1,4 +1,4 @@
-/* ---------- v9: new home (Saif's layout), bottom bar, sheets, majlis floor with sofas, game top bar, settings tabs ---------- */
+/* ---------- v9: new home (owner layout), bottom bar, sheets, majlis floor with sofas, game top bar, settings tabs ---------- */
 (()=>{const st=document.createElement('style');st.textContent=`
 body[data-scr="scrMenu"] header.top,body[data-scr="scrGame"] header.top{display:none}
 body[data-scr="scrMenu"]{background:#efe6d6}

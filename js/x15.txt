@@ -29,7 +29,7 @@ const _renderHome17=renderHome9;renderHome9=function(){_renderHome17();const pc=
   const b=document.createElement('button');b.className='pnow17';b.textContent='⚡ العب الحين';b.onclick=()=>{ac();newMatch('quick')};pc.appendChild(b)};
 
 /* 2) invite by link + QR, and open the room straight from the link */
-const inviteUrl17=c=>'https://saifalali97.github.io/?room='+encodeURIComponent(c);
+const inviteUrl17=c=>location.origin+'/?room='+encodeURIComponent(c);
 let QRP17=null;const loadQR17=()=>QRP17||(QRP17=new Promise(res=>{if(window.qrcode)return res(window.qrcode);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=()=>res(window.qrcode||null);s.onerror=()=>{QRP17=null;res(null)};document.head.appendChild(s)}));
 const _lobby17=lobby9;lobby9=function(){const r=_lobby17.apply(this,arguments);const n=NET,sh=$('sheet9');if(!n||!sh)return r;const url=inviteUrl17(n.room);
   const share=[...sh.querySelectorAll('button.big9')].find(b=>b.textContent.includes('شارك'));

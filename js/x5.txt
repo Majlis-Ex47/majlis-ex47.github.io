@@ -84,7 +84,7 @@ function shareCard(){const ov=$('ovb');if(!ov||ov.querySelector('.sharecard'))re
   sc.append(col('لنا',a),col('لهم',b));const nm=document.createElement('div');nm.className='nm';nm.textContent=(save.name||'أنت')+(tt?' «'+tt+'»':'');c.append(h,sc,nm);
   if(hl){const m=document.createElement('div');m.className='mo';m.textContent='أبرز لحظة: '+hl;c.appendChild(m)}
   const sb=document.createElement('button');sb.textContent='شاركها';sb.onclick=()=>shareResult(won,a,b,hl,(save.name||'')+(tt?' «'+tt+'»':''));c.appendChild(sb);ov.prepend(c)}
-async function shareResult(won,a,b,hl,who){const url='https://saifalali97.github.io';const text=(won?'فزنا قيم':'لعبنا قيم')+' في مجلس البلوت '+a+'–'+b+' 🃏 تعال العبها: '+url;
+async function shareResult(won,a,b,hl,who){const url=location.origin;const text=(won?'فزنا قيم':'لعبنا قيم')+' في مجلس البلوت '+a+'–'+b+' 🃏 تعال العبها: '+url;
   try{const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#8e1b24');g.addColorStop(1,'#3a070c');x.fillStyle=g;x.fillRect(0,0,1080,1350);
     x.strokeStyle='#e0b74a';x.lineWidth=10;x.strokeRect(40,40,1000,1270);x.direction='rtl';x.textAlign='center';
     x.fillStyle='#ffd54a';x.font='bold 80px system-ui,sans-serif';x.fillText('مجلس البلوت',540,190);
@@ -93,7 +93,7 @@ async function shareResult(won,a,b,hl,who){const url='https://saifalali97.github
     x.font='bold 170px system-ui,sans-serif';x.fillStyle='#ffd54a';x.fillText(String(a),760,670);x.fillText(String(b),320,670);
     x.fillStyle='#fff';x.font='bold 54px system-ui,sans-serif';if(who)x.fillText(who,540,800);
     if(hl){x.font='40px system-ui,sans-serif';x.fillStyle='#f1e3c6';const words=('أبرز لحظة: '+hl).split(' ');let line='',y=900;for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>880&&line){x.fillText(line,540,y);y+=56;line=w}else line=t}if(line)x.fillText(line,540,y)}
-    x.fillStyle='#fff';x.font='bold 50px system-ui,sans-serif';x.fillText('saifalali97.github.io',540,1180);x.font='36px system-ui,sans-serif';x.fillStyle='#f1e3c6';x.fillText('بدون اشتراك · العب مع ربعك',540,1245);
+    x.fillStyle='#fff';x.font='bold 50px system-ui,sans-serif';x.fillText(location.host,540,1180);x.font='36px system-ui,sans-serif';x.fillStyle='#f1e3c6';x.fillText('بدون اشتراك · العب مع ربعك',540,1245);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'majlis-baloot.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}
     const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='majlis-baloot.png';document.body.appendChild(l);l.click();l.remove()}catch(e){if(e&&e.name==='AbortError')return}
