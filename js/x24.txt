@@ -26,7 +26,7 @@ const st25=document.createElement('style');st25.textContent=`
 .k25 .card .ix25 b{font:700 calc(var(--cw,80px) * .2) Georgia,'Times New Roman',serif;letter-spacing:-.06em;margin-top:6%}
 .k25 .card .ix25 s{text-decoration:none;font-size:calc(var(--cw,80px) * .16);margin-top:4%}
 /* hand: bigger cards, 8 fit the width, nothing sits on top of them */
-.k25 #scrGame #hand{--cw:min(calc((100vw - 12px) / 4.3),104px)!important;height:calc(var(--cw) * 1.4 * .8 + 14px)!important;padding-top:14px!important}
+.k25 #scrGame #hand{--cw:min(calc((100vw - 12px) / 4),110px)!important;height:calc(var(--cw) * 1.4 * .9 + 14px)!important;padding-top:14px!important}
 .k25 #scrGame #hand .card{box-shadow:-2px 0 6px #0005,0 0 0 1px #0002!important}
 .k25 #scrGame #hand .card.ok{transform:translateY(-12px)}
 .k25 #scrGame #hand .card.dim{filter:brightness(.7)}
@@ -47,6 +47,8 @@ const st25=document.createElement('style');st25.textContent=`
 .k25 #scrGame .seat .fan .card{--cw:30px!important;margin-left:-16px!important}
 .k25 #scrGame .seat .plate b.nm{font-size:13px!important}
 .k25 #scrGame .bub{font-size:15px!important;padding:5px 12px!important;border-radius:12px!important;background:#1d1d1f!important;color:#fff!important}
+/* full screen like Kammelna: no stripe on top (the game now runs under the status bar too) */
+.k25 .sadu{display:none!important}
 /* played cards in the middle a touch bigger */
 .k25 #scrGame #mid .card:not(.dc){--cw:calc(var(--rw) * .23)!important}
 `;document.head.appendChild(st25);
