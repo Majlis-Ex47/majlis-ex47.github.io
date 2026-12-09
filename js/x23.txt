@@ -176,7 +176,7 @@ const _ov24=overlay;overlay=function(h){const o=$('ovb');if(o)o.classList.remove
         d.querySelector('.pp').textContent='وصلت '+fmt23(R.pts)+' نقطة';
         d.querySelector('#c24l').textContent='📌 ثبّت '+(R.levelUp?'«'+T[0]+'»':'المستوى')+' وأطلع';
         const cb=d.querySelector('#c24c');if(cb)cb.textContent='كمّل: '+(R.levelUp?T[0]+' · ':'')+'المرحلة '+(P.k+1)+' (5 محاولات)'}
-      else{const C=save.cup24;d.innerHTML='<h3>'+(R.win?'فزت الجولة! ✅':'خسرت محاولة')+'</h3>'+roundsHTML24(C)+'<p class="nt c">المرحلة '+(C.k+1)+' · فزت '+C.r+' من 5 · باقي '+C.l+' محاولات</p><div class="btns c24b col"><button id="c24n">العب الجولة '+(C.r+1)+'</button><button class="ghost" id="c24o">بطولة المجلس</button></div>'}
+      else{const C=save.cup24;d.innerHTML='<div class="where24"><span class="wl">وين وصلت</span><span class="wp"></span><span class="wt"></span></div>'+stagesHTML24(C)+'<h3>'+(R.win?'فزت الجولة! ✅':'خسرت محاولة')+'</h3>'+roundsHTML24(C)+'<p class="nt c">المرحلة '+(C.k+1)+' · فزت '+C.r+' من 5 · باقي '+C.l+' محاولات</p><div class="btns c24b col"><button id="c24n">العب الجولة '+(C.r+1)+'</button><button class="ghost" id="c24o">بطولة المجلس</button></div>';const w=d.querySelector('.where24');if(w){w.querySelector('.wp').append(plate24(stStart24(C.i,C.k)));w.querySelector('.wt').textContent='المستوى: '+LV23[C.i][0]+' · المرحلة '+(C.k+1)+' من 5'}}
       const at=ov.querySelector('h2');if(at)at.after(d);else ov.prepend(d);
       const on=(id,f)=>{const b=d.querySelector('#'+id);if(b)b.onclick=()=>{ac();f()}};
       on('c24a',()=>{closeOv();openCup24()});on('c24m',()=>{closeOv();goMenu()});on('c24n',()=>{closeOv();startCup24()});on('c24o',()=>{closeOv();openCup24()});
@@ -201,6 +201,10 @@ const st24=document.createElement('style');st24.textContent=`
 .ovb.cupv24 .cup24h{text-align:center}.ovb.cupv24 .cup24h h2{color:#b07f2a}
 .lvh24{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.lvh24 b{font-size:16px}
 .rng24{background:#2fae66;color:#fff;border-radius:8px;padding:1px 8px;font-weight:900;font-size:13px;background:var(--sadu)}
+.where24{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin:0 0 8px;font-weight:900}
+.where24 .wl{width:100%;text-align:center;font-size:13px;opacity:.75;font-weight:700}
+.where24 .wt{font-size:16px}
+.cr24 .stg24{margin-bottom:10px}
 .stg24{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#e7d8bb;border-radius:14px;padding:8px}
 .stg24 .sg{border-radius:10px;padding:5px 2px 6px;text-align:center;background:#fff;box-shadow:0 2px 4px #0002;border:2px solid transparent;position:relative;color:#2a1a12}
 .stg24 .sg b{display:block;font-size:20px;line-height:1.1}.stg24 .sg .su{display:block;font-size:9px;min-height:14px;white-space:nowrap;direction:ltr}
