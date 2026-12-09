@@ -1,5 +1,5 @@
-/* ---------- v28: Kammelna-like table — clean real cards, bigger hand, solid bottom bar, clearer sounds (beta) ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v28: Kammelna-like table — clean real cards, bigger hand, solid bottom bar, clearer sounds ---------- */
+{
 document.documentElement.classList.add('k25');
 
 /* 1) cards: the real deck picture only (no extra big index box on top), like Kammelna */
