@@ -1,0 +1,61 @@
+/* ---------- v28: Kammelna-like table — clean real cards, bigger hand, solid bottom bar, clearer sounds (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+document.documentElement.classList.add('k25');
+
+/* 1) cards: the real deck picture only (no extra big index box on top), like Kammelna */
+const RN25={J:'jack',Q:'queen',K:'king',A:'ace'},SU25={'♠':'spades','♥':'hearts','♣':'clubs','♦':'diamonds'};
+const url25=c=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+('English_pattern_'+(RN25[c.r]||c.r)+'_of_'+SU25[SUITS[c.s]]+'.svg')+'?width=300';
+const _cs25=cardSVG,C25={};
+cardSVG=function(c){if(save.face!=='classic')return _cs25(c);const k=c.r+c.s;
+  const ix='<i class="ix25"><b>'+c.r+'</b><s>'+SUITS[c.s]+'︎</s></i>';
+  return C25[k]||(C25[k]=_cs25(c)+'<img class="f25" src="'+url25(c)+'" alt="" draggable="false" onerror="this.nextSibling&&this.nextSibling.remove();this.nextSibling&&this.nextSibling.remove();this.remove()">'+ix+ix.replace('ix25','ix25 rv'))};
+/* warm the cache so the first deal is sharp */
+try{setTimeout(()=>{for(let s=0;s<4;s++)for(const r of ['7','8','9','10','J','Q','K','A']){const i=new Image();i.src=url25({r,s})}},1500)}catch(e){}
+
+/* 2) layout */
+const st25=document.createElement('style');st25.textContent=`
+.k25 .card img.f25{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:inherit;pointer-events:none;z-index:6}
+.k25 .card:has(img.f25)>svg{visibility:hidden}
+.k25 .card{position:relative}
+.k25 .card.back img.f25,.k25 .card.back .ix25{display:none}
+.k25 .card .ix25{position:absolute;z-index:7;left:3%;top:2.5%;width:19%;height:24%;background:#fff;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;direction:ltr;pointer-events:none;color:#111;font-style:normal;line-height:1}
+.k25 .card i.ix25{background:#fff!important;color:#111!important;box-shadow:none!important;border:0!important;padding:0!important}
+.k25 .card.red i.ix25{color:#d0021b!important}
+.k25 #hand .card .ix25.rv{display:none}
+.k25 .card .ix25.rv{left:auto;top:auto;right:3%;bottom:2.5%;transform:rotate(180deg)}
+.k25 .card .ix25 b{font:700 calc(var(--cw,80px) * .2) Georgia,'Times New Roman',serif;letter-spacing:-.06em;margin-top:6%}
+.k25 .card .ix25 s{text-decoration:none;font-size:calc(var(--cw,80px) * .16);margin-top:4%}
+/* hand: bigger cards, 8 fit the width, nothing sits on top of them */
+.k25 #scrGame #hand{--cw:min(calc((100vw - 12px) / 4.3),104px)!important;height:calc(var(--cw) * 1.4 * .8 + 14px)!important;padding-top:14px!important}
+.k25 #scrGame #hand .card{box-shadow:-2px 0 6px #0005,0 0 0 1px #0002!important}
+.k25 #scrGame #hand .card.ok{transform:translateY(-12px)}
+.k25 #scrGame #hand .card.dim{filter:brightness(.7)}
+/* bottom panel: solid and tidy (name row then the buttons) */
+.k25 #scrGame .mebar{background:#1c1c1e!important;min-height:44px!important;padding:4px 12px!important;justify-content:space-between!important;box-shadow:0 -4px 10px #0009!important;border-top:1px solid #ffffff14}
+.k25 #scrGame .mebar .plate{background:transparent!important;padding:0!important;display:flex;align-items:center;gap:6px}
+.k25 #scrGame .mebar .plate b{font-size:15px!important;font-weight:900;color:#fff}
+.k25 #scrGame .mebar .avw,.k25 #scrGame #meAvw{width:44px!important;height:44px!important;position:absolute!important;left:50%;top:-14px;transform:translateX(-50%);z-index:4}
+.k25 #scrGame>div:has(>#hand)>.actbar{background:#1c1c1e!important;padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px))!important}
+.k25 #scrGame .actbar button{min-height:46px!important;border-radius:12px!important;background:#2e2e31!important;border:1px solid #ffffff1a!important;font-size:17px!important}
+.k25 #scrGame .actbar button:not(:disabled){background:linear-gradient(#3b3b3f,#29292c)!important}
+.k25 #scrGame #bid,.k25 #scrGame #decl{background:#1c1c1e!important}
+.k25 #scrGame #bid button,.k25 #scrGame #decl button{background:#2e2e31;border:1px solid #ffffff1a;box-shadow:none}
+/* my countdown: big number on my picture, like Kammelna */
+.k25 #scrGame #meT{position:absolute!important;left:50%;top:-14px;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;display:grid!important;place-items:center;font:900 22px system-ui,sans-serif;color:#fff;background:#000a;z-index:5;pointer-events:none}
+.k25 #scrGame #meT:empty{display:none!important}
+/* other players: bigger fanned backs, clear plates and speech bubbles */
+.k25 #scrGame .seat .fan .card{--cw:30px!important;margin-left:-16px!important}
+.k25 #scrGame .seat .plate b.nm{font-size:13px!important}
+.k25 #scrGame .bub{font-size:15px!important;padding:5px 12px!important;border-radius:12px!important;background:#1d1d1f!important;color:#fff!important}
+/* played cards in the middle a touch bigger */
+.k25 #scrGame #mid .card:not(.dc){--cw:calc(var(--rw) * .23)!important}
+`;document.head.appendChild(st25);
+
+/* 3) sounds: louder and clearer (compressor + boost), crisp card snap, ticking in the last 5 seconds */
+const _ac25=ac;ac=function(){const a=_ac25();if(a&&MG&&!a.k25){a.k25=1;try{MG.disconnect();const cp=a.createDynamicsCompressor();cp.threshold.value=-20;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.12;
+  const g=a.createGain();g.gain.value=2.2;MG.connect(cp);cp.connect(g);g.connect(a.destination)}catch(e){try{MG.connect(a.destination)}catch(_){}}}return a};
+SFX.slap=function(d=0){W((a,t)=>{t+=d;nz(a,t,.022,'highpass',3400,2600,.8,.95,.001);nz(a,t,.05,'bandpass',1900,1200,1.4,.75,.001);nz(a,t+.004,.07,'lowpass',420,160,1,.5,.002)});tone(140,.06,'sine',.25,d,80)};
+SFX.pull=function(){W((a,t)=>nz(a,t,.09,'bandpass',4800,2400,1.1,.3,.02))};
+SFX.tick25=function(last){W((a,t)=>nz(a,t,.018,'highpass',3600,3200,.9,last?.7:.45,.001));tone(last?1320:1000,.05,'square',last?.09:.06)};
+try{const mt=$('meT');if(mt){let prev='';new MutationObserver(()=>{const v=mt.textContent.trim();if(v&&v!==prev){const n=+v;if(n>0&&n<=5&&save.fx!==false)SFX.tick25(n<=2)}prev=v}).observe(mt,{childList:true,characterData:true,subtree:true})}}catch(e){}
+}
