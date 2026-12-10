@@ -42,7 +42,7 @@ showDeclBar=function(){const b=$('decl');b.innerHTML='';b.classList.remove('hide
       const list=[];for(const k in cnt)for(let j=0;j<cnt[k];j++)list.push(k);G.pendingDecl=comboKey22(list);paint()};row.appendChild(x)});
   b.appendChild(row)};
 
-/* ===== 3b) bidding: أشكل in both rounds; after a hokm buy, every other player (partner too) can flip it to صن or أشكل — never on an exposed Ace ===== */
+/* ===== 3b) bidding: أشكل in both rounds; after a hokm buy, every other player (partner too) can take it to صن or أشكل; on an exposed Ace the buyer can't flip it himself and nobody can أشكل, but the others can still take it صن ===== */
 biddingNet=async function(){
   const ex=G.exposed,isA=ex.r==='A';let bid=null,by=null;
   const label=b=>b.t==='sun'?(b.ashkal?'أشكل!':pick(LINES.sun)):b.t==='hokm'?pick(LINES.hokm(b.s)):'';
@@ -62,8 +62,8 @@ biddingNet=async function(){
           b=p===0?(say('سمِّ الحكم'),await askChoice('',ch)):await netChoose(p,'سمِّ الحكم',ch,()=>ch[0][1]);if(!G||G.dead)return null}}
       if(b.t==='pass'){announce(p,pick(round===1?LINES.pass1:LINES.pass2));SFX.knock();await sleep(650);continue}
       announce(p,label(b));bid=b;by=p;await sleep(650);
-      if(bid.t==='hokm'&&!isA){
-        for(let k=1;k<=3;k++){const q=(by+k)%4;G.turn=q;renderSeats();const qa=ashOK(q);
+      if(bid.t==='hokm'){
+        for(let k=1;k<=3;k++){const q=(by+k)%4;G.turn=q;renderSeats();const qa=ashOK(q)&&!isA;
           const oo=[['صن',{t:'sun'}]];if(qa)oo.push(['أشكل',{t:'sun',ashkal:true}]);oo.push(['بس',{t:'pass'},'ghost']);
           const d=await ask(q,NAMES[by]+' اشترى حكم '+SUITS[bid.s]+'. تقلبه صن؟',oo,()=>{const r=botBid(q,ex,round,bid,qa);return r.t==='sun'?r:{t:'pass'}});
           if(!G||G.dead)return null;
