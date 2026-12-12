@@ -1,0 +1,99 @@
+/* ---------- v29: table type «مشاريع وهمية» chosen on the home page and shown on the score box; in that table the projects bar has «تلقائي / يدوي»: in يدوي you tap your own cards, can add a «كرت وهمي», then «حفظ» (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+
+/* ===== 1) table type on the home page ===== */
+const _rh25=renderHome9;renderHome9=function(){_rh25.apply(this,arguments);const H=$('home9');if(!H)return;
+  const ms=H.querySelector('.modes');if(!ms||H.querySelector('.tbl25'))return;
+  const w=document.createElement('div');w.className='tbl25';
+  w.innerHTML='<span>نوع الطاولة</span><div class="sg25"><button data-v="0">عادية</button><button data-v="1">مشاريع وهمية</button></div>';
+  const paint=()=>w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!save.bluffOn));
+  w.querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();try{SFX.pop()}catch(e){}save.bluffOn=b.dataset.v==='1';persist();paint();
+    toast(save.bluffOn?'طاولة مشاريع وهمية: تقدر تهوّش بالمشاريع، والخصم يقيّد عليك':'طاولة عادية: المشاريع الحقيقية بس')});
+  paint();ms.before(w)};
+
+/* ===== 2) the table type on the score box during the game ===== */
+const _ri25=renderInfo;renderInfo=function(){_ri25.apply(this,arguments);const t=$('gTarget');if(!t)return;
+  let b=$('gTbl25');if(!b){b=document.createElement('span');b.id='gTbl25';t.after(b)}
+  b.textContent=save.bluffOn&&G&&G.kind!=='lab'?'مشاريع وهمية':'';b.style.display=b.textContent?'':'none'};
+
+/* ===== 3) تلقائي / يدوي in the projects bar (fake-projects table only) ===== */
+const M25={name:null,cards:null,sel:[],fakes:[]};
+const _rd25=runDeal;runDeal=function(){Object.assign(M25,{name:null,cards:null,sel:[],fakes:[]});return _rd25.apply(this,arguments)};
+const ri25=c=>RANKS.indexOf(c.r);
+function evalSel25(cs){if(cs.length<3)return null;
+  const r0=cs[0].r;if(cs.length===4&&cs.every(c=>c.r===r0)){if(r0==='A')return G.mode==='sun'?'أربعمية':'مية';if(['10','K','Q','J'].includes(r0))return 'مية';return null}
+  const s0=cs[0].s;if(!cs.every(c=>c.s===s0))return null;const o=cs.slice().sort((a,b)=>ri25(a)-ri25(b));
+  for(let i=1;i<o.length;i++)if(ri25(o[i])!==ri25(o[i-1])+1)return null;return o.length>=5?'مية':o.length===4?'خمسين':'سرا'}
+const selCards25=()=>{const hand=G.hands[0];return M25.sel.map(k=>hand.find(c=>key(c)===k)).filter(Boolean).concat(M25.fakes)};
+function declOpen25(){return !!(G&&G.decl&&!G.declDone[0]&&$('decl')&&!$('decl').classList.contains('hide')&&$('decl').childElementCount)}
+setInterval(()=>{const m=$('m25');if(m&&!declOpen25())m.remove()},400);
+function manualOn25(){return !!(save.bluffOn&&save.declMode25==='man'&&G&&G.decl&&!G.declDone[0]&&$('decl')&&!$('decl').classList.contains('hide')&&$('decl').childElementCount)}
+function paintHand25(){const on=manualOn25();document.querySelectorAll('#hand .card').forEach(e=>e.classList.toggle('sel25',on&&M25.sel.includes(e.dataset.k25)));
+  const f=$('fk25');if(f){f.innerHTML='';M25.fakes.forEach((c,i)=>{const w=document.createElement('div');w.className='fkc25';w.appendChild(cardEl(c));const x=document.createElement('b');x.textContent='وهمي';w.appendChild(x);w.onclick=()=>{M25.fakes.splice(i,1);M25.name=null;paintBar25()};f.appendChild(w)})}}
+function paintBar25(){const bar=$('m25');if(!bar)return;const man=save.declMode25==='man';
+  bar.querySelectorAll('.tg25 button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='man')===man));
+  bar.querySelector('.tools25').style.display=man?'':'none';
+  const d=$('decl');d.classList.toggle('man25',man);
+  const st=$('decl').querySelector('.st25')||{};st.textContent=man?(M25.name?'مشروعك: '+M25.name+' ✓':'اضغط على ورقك، وتقدر تضيف كرت وهمي، وبعدين «حفظ»'):'';
+  paintHand25()}
+const _sdb25=showDeclBar;showDeclBar=function(){_sdb25.apply(this,arguments);if(!save.bluffOn||!G)return;const b=$('decl');if(!b.childElementCount)return;
+  if(!save.declMode25)save.declMode25='auto';
+  const bar=document.createElement('div');bar.id='m25';
+  bar.innerHTML='<div class="row25"><div class="tg25"><button data-v="auto">تلقائي</button><button data-v="man">يدوي</button></div><div class="fk25" id="fk25"></div><div class="tools25"><button class="fkb25">+ وهمي</button><button class="clr25">مسح</button><button class="sv25">حفظ</button></div></div>';
+  const hp=$('hand').parentElement;if(getComputedStyle(hp).position==='static')hp.style.position='relative';const old=$('m25');if(old&&old!==bar)old.remove();hp.appendChild(bar);
+  const st0=document.createElement('p');st0.className='st25';b.appendChild(st0);
+  bar.querySelectorAll('.tg25 button').forEach(x=>x.onclick=()=>{save.declMode25=x.dataset.v;persist();if(x.dataset.v==='auto'){M25.name=null;M25.cards=null;G.pendingDecl=null;b.querySelectorAll('.c22.on').forEach(y=>y.click())}paintBar25()});
+  bar.querySelector('.clr25').onclick=()=>{M25.sel=[];M25.fakes=[];M25.name=null;M25.cards=null;G.pendingDecl=null;paintBar25()};
+  bar.querySelector('.sv25').onclick=()=>{const cs=selCards25();const n=evalSel25(cs);
+    if(!n){toast(cs.length<3?'اختار ٣ ورقات على الأقل':'هالورق ما يكوّن مشروع');try{SFX.err&&SFX.err()}catch(e){}return}
+    if(!declOpts(G).includes(n)){toast(n+' ما تنفع في '+(G.mode==='sun'?'الصن':'الحكم'));return}
+    M25.name=n;M25.cards=cs.slice().sort((a,c)=>a.s-c.s||ri25(a)-ri25(c));G.pendingDecl=n;try{SFX.pop()}catch(e){}toast('انحفظ: '+n);paintBar25()};
+  bar.querySelector('.fkb25').onclick=()=>openFake25();
+  paintBar25()};
+/* card ids on the hand so a tap can select instead of play */
+const _rh25b=renderHand;renderHand=function(){_rh25b.apply(this,arguments);if(!G||!G.hands)return;
+  const cs=sortHand(G.hands[0],G.mode?G:{mode:'sun'});document.querySelectorAll('#hand .card').forEach((e,i)=>{if(cs[i])e.dataset.k25=key(cs[i])});paintHand25()};
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(!c||!manualOn25())return;
+  e.stopImmediatePropagation();e.preventDefault();const k=c.dataset.k25;if(!k)return;
+  const i=M25.sel.indexOf(k);if(i>=0)M25.sel.splice(i,1);else M25.sel.push(k);M25.name=null;M25.cards=null;G.pendingDecl=null;try{SFX.tick&&SFX.tick()}catch(_){}paintBar25()},true);
+/* «كرت وهمي»: pick a card you don't have */
+function openFake25(){if(!G)return;G.paused=true;const have=new Set(G.hands[0].map(key).concat(M25.fakes.map(key)));
+  const o=document.createElement('div');o.id='fp25';o.innerHTML='<div class="in25"><b>اختار الكرت الوهمي</b><div class="gr25"></div><button class="ghost cx25">رجوع</button></div>';
+  const gr=o.querySelector('.gr25');
+  for(let s=0;s<4;s++)for(const r of RANKS){const c={r,s};if(have.has(key(c)))continue;const w=document.createElement('div');w.className='fpc25';w.appendChild(cardEl(c));
+    w.onclick=()=>{M25.fakes.push(c);M25.name=null;M25.cards=null;G.pendingDecl=null;close()};gr.appendChild(w)}
+  const close=()=>{o.remove();if(G)G.paused=false;paintBar25()};o.querySelector('.cx25').onclick=close;document.body.appendChild(o)}
+/* the cards shown when the project is revealed are the ones you picked (the fake one too) */
+const _pc25=projCards;projCards=function(p,D){if(p===0&&G&&M25.cards&&D===M25.name&&G.decl&&G.decl[0]===M25.name)return M25.cards.slice();return _pc25.apply(this,arguments)};
+
+/* ===== 4) styles ===== */
+const st=document.createElement('style');st.textContent=`
+.v20 .tbl25{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 10px}
+.v20 .tbl25>span{font-weight:900;font-size:14px;opacity:.85}
+.sg25{display:flex;background:#0005;border-radius:999px;padding:3px;gap:2px;box-shadow:inset 0 1px 3px #000a}
+.sg25 button{min-height:32px;padding:2px 14px;border-radius:999px;background:transparent;color:#e9dccb;font-weight:900;font-size:13px;box-shadow:none;border:0}
+.sg25 button.on{background:linear-gradient(#ffe08a,#d9a441);color:#3a1a10}
+#gTbl25{display:inline-block;margin-inline-start:6px;background:#c8102e;color:#fff;border-radius:6px;padding:0 6px;font-size:10px;font-weight:900;line-height:1.6;vertical-align:middle}
+#m25{position:absolute;left:6px;right:6px;bottom:100%;margin-bottom:4px;z-index:9;pointer-events:none}#m25>*{pointer-events:auto}
+#m25 .row25{display:flex;align-items:center;justify-content:space-between;gap:6px;direction:rtl}
+#m25 .tg25{display:flex;background:#000c;border-radius:999px;padding:3px;box-shadow:0 2px 6px #0008}
+#m25 .tg25 button{min-height:28px;padding:0 11px;border-radius:999px;background:transparent!important;color:#bbb;font-weight:900;font-size:13px;box-shadow:none;border:0}
+#m25 .tg25 button.on{background:#c8102e!important;color:#fff}
+#m25 .tools25{display:flex;gap:5px}
+#m25 .tools25 button{min-height:28px;padding:0 9px;box-shadow:0 2px 6px #0008!important;border-radius:9px;background:#3a3a3e!important;color:#fff;font-size:12px;font-weight:900;border:1px solid #ffffff22;box-shadow:none}
+#m25 .tools25 .sv25{background:linear-gradient(#c9e97a,#7cb82f)!important;color:#1c3005}
+#m25 .fk25{display:flex;gap:4px;justify-content:center;flex:1}
+#m25 .fkc25{display:flex;flex-direction:column;align-items:center;gap:2px;background:#1f7a3a;border-radius:8px;padding:3px 3px 2px;cursor:pointer}
+#m25 .fkc25 .card{--cw:26px}#m25 .fkc25 b{font-size:10px;color:#fff}
+#scrGame #decl .st25{margin:2px 0 0;font-size:12px;color:#ffd36a;text-align:center;width:100%}#scrGame #decl .st25:empty{display:none}
+#scrGame #decl.man25 .cn22{display:none}
+#hand .card.sel25{transform:translateY(-16px)!important;filter:none!important}
+#hand .card.sel25::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#f7c948;mix-blend-mode:multiply;z-index:8;pointer-events:none}
+#fp25{position:fixed;inset:0;z-index:45;background:#000b;display:grid;place-items:center;direction:rtl}
+#fp25 .in25{background:#1d1d1f;color:#fff;border-radius:16px;padding:12px;width:min(94vw,420px);display:grid;gap:10px}
+#fp25 .in25>b{text-align:center;font-size:16px}
+#fp25 .gr25{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:60vh;overflow:auto;direction:ltr}
+#fp25 .fpc25{cursor:pointer;display:grid;place-items:center}#fp25 .fpc25 .card{--cw:min(13vw,56px)}
+`;document.head.appendChild(st);
+try{if($('home9'))renderHome9()}catch(e){}
+}
