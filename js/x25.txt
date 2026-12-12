@@ -1,5 +1,5 @@
-/* ---------- v29: «مشاريع وهمية» table like the video (no choice on the home page), shown on the score box; in that table the projects bar has «تلقائي / يدوي»: in يدوي you tap your own cards, can add a «كرت وهمي», then «حفظ» (beta) ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v29: «مشاريع وهمية» table like the video (no choice on the home page), shown on the score box; in that table the projects bar has «تلقائي / يدوي»: in يدوي you tap your own cards, can add a «كرت وهمي», then «حفظ» ---------- */
+{
 
 /* ===== 1) like the video: no choice on the home page; the table is «مشاريع وهمية» and the projects bar always shows ===== */
 save.bluffOn=true;persist();
