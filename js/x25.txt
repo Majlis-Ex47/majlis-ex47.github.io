@@ -1,16 +1,8 @@
-/* ---------- v29: table type «مشاريع وهمية» chosen on the home page and shown on the score box; in that table the projects bar has «تلقائي / يدوي»: in يدوي you tap your own cards, can add a «كرت وهمي», then «حفظ» (beta) ---------- */
+/* ---------- v29: «مشاريع وهمية» table like the video (no choice on the home page), shown on the score box; in that table the projects bar has «تلقائي / يدوي»: in يدوي you tap your own cards, can add a «كرت وهمي», then «حفظ» (beta) ---------- */
 if(/[?&]beta=1/.test(location.search)){
 
-/* ===== 1) table type on the home page ===== */
-const _rh25=renderHome9;renderHome9=function(){_rh25.apply(this,arguments);const H=$('home9');if(!H)return;
-  const ms=H.querySelector('.modes');if(!ms||H.querySelector('.tbl25'))return;
-  const w=document.createElement('div');w.className='tbl25';
-  w.innerHTML='<span>نوع الطاولة</span><div class="sg25"><button data-v="0">عادية</button><button data-v="1">مشاريع وهمية</button></div>';
-  const paint=()=>w.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!save.bluffOn));
-  w.querySelectorAll('button').forEach(b=>b.onclick=()=>{ac();try{SFX.pop()}catch(e){}save.bluffOn=b.dataset.v==='1';persist();paint();
-    toast(save.bluffOn?'طاولة مشاريع وهمية: تقدر تهوّش بالمشاريع، والخصم يقيّد عليك':'طاولة عادية: المشاريع الحقيقية بس')});
-  paint();ms.before(w)};
-
+/* ===== 1) like the video: no choice on the home page; the table is «مشاريع وهمية» and the projects bar always shows ===== */
+save.bluffOn=true;persist();
 /* ===== 2) the table type on the score box during the game ===== */
 const _ri25=renderInfo;renderInfo=function(){_ri25.apply(this,arguments);const t=$('gTarget');if(!t)return;
   let b=$('gTbl25');if(!b){b=document.createElement('span');b.id='gTbl25';t.after(b)}
@@ -38,6 +30,7 @@ function paintBar25(){const bar=$('m25');if(!bar)return;const man=save.declMode2
   paintHand25()}
 const _sdb25=showDeclBar;showDeclBar=function(){_sdb25.apply(this,arguments);if(!save.bluffOn||!G)return;const b=$('decl');if(!b.childElementCount)return;
   if(!save.declMode25)save.declMode25='auto';
+  b.querySelectorAll('.c22 span').forEach(x=>{const m={'خمسين':'50','مية':'100','أربعمية':'400'};if(m[x.textContent])x.textContent=m[x.textContent]});
   const bar=document.createElement('div');bar.id='m25';
   bar.innerHTML='<div class="row25"><div class="tg25"><button data-v="auto">تلقائي</button><button data-v="man">يدوي</button></div><div class="fk25" id="fk25"></div><div class="tools25"><button class="fkb25">+ وهمي</button><button class="clr25">مسح</button><button class="sv25">حفظ</button></div></div>';
   const hp=$('hand').parentElement;if(getComputedStyle(hp).position==='static')hp.style.position='relative';const old=$('m25');if(old&&old!==bar)old.remove();hp.appendChild(bar);
