@@ -12,7 +12,7 @@
 #dealBar .r{display:flex;gap:12px;align-items:center;justify-content:center;font-weight:800;font-size:18px}#dealBar .r b{color:#ffd54a}
 #dealBar small{display:block;font-size:12px;opacity:.85;margin-top:2px}#dealBar .dbwhy{display:block;font-size:13px;opacity:.9;max-width:78vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 #dealBar button{min-height:32px;padding:2px 10px;font-size:13px;flex:none}
-#dealBar .pg{height:3px;background:#ffffff22;border-radius:2px;margin-top:6px;overflow:hidden}#dealBar .pg i{display:block;height:100%;background:#e0b74a;animation:dbPg 2.3s linear forwards}@keyframes dbPg{from{width:100%}to{width:0}}
+#dealBar .pg{height:3px;background:#ffffff22;border-radius:2px;margin-top:6px;overflow:hidden}#dealBar .pg i{display:block;height:100%;background:#e0b74a;transform-origin:right;animation:dbPg 2.3s linear forwards}@keyframes dbPg{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .intro ol{margin:8px 0 14px;padding-inline-start:22px;line-height:1.6;font-size:16px}.intro ol li{margin:6px 0}.intro h2{margin-bottom:2px}
 .sharecard{background:linear-gradient(#8e1b24,#4b0b12);color:#fff;border:3px solid #e0b74a;border-radius:18px;padding:14px;margin:0 0 12px;text-align:center}
 .sharecard .sc{display:flex;justify-content:center;gap:26px;margin:6px 0}.sharecard .sc div{display:grid}.sharecard .sc b{font-size:40px;color:#ffd54a;line-height:1.1}.sharecard .sc span{font-size:13px;opacity:.85}
@@ -109,7 +109,7 @@ const _dealAnim8=dealAnim;dealAnim=async function(per){if(liteOn()||!G)return _d
   await sleep(t+340*sp)};
 const _midCollect8=midCollect;midCollect=function(w){if(liteOn())return _midCollect8(w);const f=FROM[w];const sp=Math.max(save.speed,.35);SFX.slide(.28);
   [...$('mid').querySelectorAll('.pc')].forEach((e,i)=>{const r=rnd(-8,8);
-    try{e.animate([{transform:e.style.transform},{transform:`translate(0px,0px) rotate(${r}deg)`,offset:.42},{transform:`translate(0px,0px) rotate(${r}deg)`,offset:.55},{transform:`translate(${f[0]*.55}px,${f[1]*.55}px) rotate(${r}deg) scale(.6)`,opacity:0}],{duration:500*sp,easing:'ease-in-out',fill:'forwards'})}catch(err){}})};
+    try{e.animate([{transform:e.style.transform},{transform:`translate(0px,0px) rotate(${r}deg)`,offset:.42},{transform:`translate(0px,0px) rotate(${r}deg)`,offset:.55},{transform:`translate(${f[0]*.55}px,${f[1]*.55}px) rotate(${r}deg) scale(.6)`,opacity:0}],{duration:340*sp,easing:'cubic-bezier(.77,0,.175,1)',fill:'forwards'})}catch(err){}})};
 
 /* --- the floor reacts for a moment to دبل / قيد / كبوت --- */
 const FLR8={maroon:'#ff5a4a',majlis:'#ffb347',desert:'#ff7a1a',car:'#ff3b3b',night:'#7fb2ff',felt:'#a8ffbe',wood:'#ffcc80',sadu:'#ffb347',istiraha:'#d4ff8a'};

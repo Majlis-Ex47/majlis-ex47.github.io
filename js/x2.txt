@@ -32,7 +32,7 @@ function handAnim(p,x,y){if(!save.handsOn)return;const mid=$('mid');if(!mid)retu
   const f=FROM[p],len=Math.hypot(f[0],f[1])||1,dx=f[0]/len,dy=f[1]/len,r=ROT[p];
   const far=`translate(${f[0]*1.6}px,${f[1]*1.6}px) rotate(${r}deg)`,at=`translate(${x+dx*24}px,${y+dy*24}px) rotate(${r}deg)`;
   mid.appendChild(h);const sp=Math.max(save.speed,.35);
-  try{h.animate([{transform:far,opacity:0},{transform:at,opacity:1,offset:.44},{transform:at,opacity:1,offset:.6},{transform:far,opacity:0}],{duration:820*sp,easing:'ease-in-out'}).onfinish=()=>h.remove()}catch(e){h.remove()}}
+  try{h.animate([{transform:far,opacity:0},{transform:at,opacity:1,offset:.44},{transform:at,opacity:1,offset:.6},{transform:far,opacity:0}],{duration:520*sp,easing:'cubic-bezier(.77,0,.175,1)'}).onfinish=()=>h.remove()}catch(e){h.remove()}}
 const _midAdd5=midAdd;midAdd=function(p,c,center){_midAdd5(p,c,center);if(center)return;const cards=[...$('mid').querySelectorAll('.pc')];const e=cards[cards.length-1];if(!e)return;
   const m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(e.style.transform||'');if(m)handAnim(p,+m[1],+m[2])};
 save.outfit=save.outfit||'kandura';if(save.watch===undefined)save.watch=true;if(save.handsOn===undefined)save.handsOn=true;

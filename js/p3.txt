@@ -49,7 +49,7 @@ function midAdd(p,c,center){
   try{e.animate([{transform:`translate(${f[0]}px,${f[1]}px) rotate(${r+rnd(-120,120)}deg) scale(1.25)`,opacity:.6,boxShadow:'0 30px 40px #0007'},
     {transform:`translate(${x}px,${y}px) rotate(${r}deg) scale(1.06)`,opacity:1,offset:.8},{transform:fin+' scale(1)',boxShadow:'0 2px 2px #0003,0 6px 14px #0006'}],{duration:360*sp,easing:'cubic-bezier(.2,.7,.3,1)'})}catch(err){}}
 function midCollect(w){const f=FROM[w];const sp=Math.max(save.speed,.35);SFX.slide(.28);
-  [...$('mid').children].forEach((e,i)=>{try{e.animate([{transform:e.style.transform},{transform:`translate(${f[0]*.55}px,${f[1]*.55}px) rotate(${rnd(-180,180)}deg) scale(.6)`,opacity:0}],{duration:420*sp,delay:i*25,easing:'ease-in',fill:'forwards'})}catch(err){}})}
+  [...$('mid').children].forEach((e,i)=>{try{e.animate([{transform:e.style.transform},{transform:`translate(${f[0]*.55}px,${f[1]*.55}px) rotate(${rnd(-180,180)}deg) scale(.6)`,opacity:0}],{duration:280*sp,delay:i*20,easing:'cubic-bezier(.77,0,.175,1)',fill:'forwards'})}catch(err){}})}
 async function dealAnim(per){const sp=Math.max(save.speed,.35);const order=[];for(let r=0;r<per;r++)for(let i=1;i<=4;i++)order.push((G.dealer+i)%4);
   order.forEach((p,i)=>{setTimeout(()=>{if(!G)return;const e=cardEl({r:'',s:0},'back dc');$('mid').appendChild(e);const f=FROM[p];SFX.dealOne();
     try{e.animate([{transform:`rotate(${rnd(-20,20)}deg)`,opacity:1},{transform:`translate(${f[0]*.7}px,${f[1]*.7}px) rotate(${rnd(-90,90)}deg)`,opacity:.15}],{duration:300*sp,easing:'ease-out',fill:'forwards'}).onfinish=()=>e.remove()}catch(err){e.remove()}},i*55*sp)});

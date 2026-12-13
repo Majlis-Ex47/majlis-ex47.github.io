@@ -113,5 +113,5 @@ function finishDeal(q){
   reveal.forEach(t=>{const d=document.createElement('div');d.textContent=t;$('rv').appendChild(d)});
   $('ovb').querySelectorAll('td[data-v]').forEach(td=>countUp(td,+td.dataset.v));
   const b0=lvInfo(before),a0=lvInfo(save.xp);$('xpt').textContent='+'+xp+' خبرة'+(bluffed?' · تهويشك مشى!':'')+' · مستوى '+a0.l+(a0.l>b0.l?' (طلعت مستوى!)':'');
-  $('xbi').style.width=(a0.l>b0.l?0:b0.cur/b0.need*100)+'%';setTimeout(()=>{const e=$('xbi');if(e)e.style.width=(a0.cur/a0.need*100)+'%'},120);
+  $('xbi').style.transform='scaleX('+(a0.l>b0.l?0:b0.cur/b0.need)+')';setTimeout(()=>{const e=$('xbi');if(e)e.style.transform='scaleX('+(a0.cur/a0.need)+')'},120);
   const sg=$('sugs');const sug=(txt,btnTxt,f,no)=>{const d=document.createElement('div');d.className='sug';d.textContent=txt;d.appendChild(document.createElement('br'));const b=document.createElement('button');b.textContent=btnTxt;b.onclick=()=>{closeOv();f()};d.appendChild(b);
