@@ -1,0 +1,58 @@
+/* ---------- v41 (beta): حسابك على السحابة — يحفظ تقدمك أونلاين (Supabase)، ويرجع لك نفس الحساب في أي جهاز أو في التطبيق المحفوظ بالشاشة الرئيسية برمز من 6 أرقام ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
+const LK='cloud37',SK='majlis-baloot-v3';
+const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(n));return [...r].map(x=>a[x%a.length]).join('')};
+const getC=()=>{try{return JSON.parse(localStorage.getItem(LK))||null}catch(e){return null}};
+const setC=c=>{try{localStorage.setItem(LK,JSON.stringify(c))}catch(e){}};
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(body)});
+  const t=await r.text();if(!r.ok)throw new Error(t||r.status);return t?JSON.parse(t):null}
+function snapshot(){const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};const d={save:g(SK),own:g('own36')};
+  ['me30bg','me30cv'].forEach(k=>{const v=g(k);if(v&&v.length<150000)d[k]=v});return d}
+function applyData(d){try{if(d.save)localStorage.setItem(SK,d.save);if(d.own==='1')localStorage.setItem('own36','1');['me30bg','me30cv'].forEach(k=>{if(d[k])localStorage.setItem(k,d[k])})}catch(e){}}
+let busy=false,status='',lastErr=0;
+async function push(force){const c=getC();if(!c||busy)return;const d=snapshot();if(!d.save)return;const h=JSON.stringify(d);if(!force&&h===c.h)return;
+  busy=true;try{const t=await rpc('save_game',{p_id:c.id,p_secret:c.secret,p_data:d});c.h=h;c.last=Date.parse(t)||Date.now();c.ok=Date.now();setC(c);status='ok'}catch(e){status='err';lastErr=Date.now()}busy=false}
+async function pull(){const c=getC();if(!c)return null;const r=await rpc('load_game',{p_id:c.id,p_secret:c.secret});return Array.isArray(r)&&r[0]?{data:r[0].data,at:Date.parse(r[0].updated_at)}:null}
+async function boot(){let c=getC();
+  if(!c){c={id:rnd(16),secret:rnd(32),h:'',last:0};setC(c);await push(true);return}
+  try{const r=await pull();if(r&&r.at>(c.last||0)+1500&&r.data&&r.data.save&&JSON.stringify(r.data)!==c.h){c.last=r.at;c.h=JSON.stringify(r.data);setC(c);applyData(r.data);sessionStorage.setItem('cl37','1');location.reload();return}}catch(e){}
+  push(false)}
+setTimeout(boot,2500);setInterval(()=>push(false),8000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)push(false)});
+setTimeout(()=>{if(sessionStorage.getItem('cl37')){sessionStorage.removeItem('cl37');try{toast('☁️ رجع حسابك من السحابة')}catch(e){}}},2600);
+
+/* sheet */
+function since(t){if(!t)return '—';const m=Math.round((Date.now()-t)/6e4);return m<1?'الحين':m<60?'قبل '+m+' دقيقة':m<1440?'قبل '+Math.round(m/60)+' ساعة':'قبل '+Math.round(m/1440)+' يوم'}
+function open37(){let P=document.getElementById('cs37');if(P)P.remove();P=document.createElement('div');P.id='cs37';const c=getC()||{};
+  P.innerHTML='<div class="bx37"><div class="hd37"><b>☁️ حسابك على السحابة</b><button id="x37">✕</button></div>'
+  +'<p class="st37" id="s37"></p>'
+  +'<h4>تبا تلعب من جهاز ثاني؟</h4><p class="nt37">اضغط هني وبيطلع لك رمز من 6 أرقام، حطه في الجهاز الثاني خلال 10 دقايق.</p><button class="pr37" id="mk37">طلّع رمز النقل</button><div class="code37" id="cd37"></div>'
+  +'<h4>عندك رمز من جهازك الثاني؟</h4><p class="nt37">بيجيك نفس حسابك بكل تقدمه، وبيمسح اللي على هالجهاز.</p><div class="rw37"><input id="in37" inputmode="numeric" maxlength="6" placeholder="000000"><button class="pr37" id="rd37">جيب حسابي</button></div></div>';
+  document.body.appendChild(P);const $$=i=>P.querySelector('#'+i);
+  const st=()=>{const c=getC()||{};$$('s37').textContent=status==='err'?'⚠️ ما قدرنا نوصل للسحابة الحين، بنحاول مرة ثانية بروحنا.':c.ok?'✓ حسابك محفوظ على السحابة · آخر حفظ '+since(c.ok):'يجهز الحفظ…'};st();
+  $$('x37').onclick=()=>P.remove();P.onclick=e=>{if(e.target===P)P.remove()};
+  $$('mk37').onclick=async()=>{const b=$$('mk37');b.disabled=true;b.textContent='لحظة…';try{await push(true);const cc=getC();const code=await rpc('make_link',{p_id:cc.id,p_secret:cc.secret});$$('cd37').textContent=String(code);b.textContent='طلّع رمز جديد';st()}catch(e){$$('cd37').textContent='';try{toast('ما قدرنا نطلّع الرمز، جرب بعد شوي')}catch(x){}b.textContent='طلّع رمز النقل'}b.disabled=false};
+  $$('rd37').onclick=async()=>{const v=$$('in37').value.replace(/\D/g,'');if(v.length!==6){try{toast('الرمز 6 أرقام')}catch(e){}return}
+    const b=$$('rd37');b.disabled=true;b.textContent='لحظة…';
+    try{const sec=rnd(32);const id=await rpc('redeem_link',{p_code:v,p_new_secret:sec});
+      if(id==='SLOW')throw {m:'محاولات كثيرة، انتظر دقيقة'};if(!id)throw {m:'الرمز غلط أو خلص وقته'};
+      setC({id:String(id),secret:sec,h:'',last:0});const r=await pull();if(!r||!r.data||!r.data.save)throw {m:'ما لقينا بيانات في الحساب'};
+      const c2=getC();c2.last=r.at;c2.h=JSON.stringify(r.data);setC(c2);applyData(r.data);sessionStorage.setItem('cl37','1');location.reload()}
+    catch(e){try{toast((e&&e.m)||'ما قدرنا نجيب الحساب')}catch(x){}b.disabled=false;b.textContent='جيب حسابي'}};
+}
+window.open37=open37;
+function btn37(){const H=document.getElementById('home35');if(!H||document.getElementById('cb37'))return;const b=document.createElement('button');b.id='cb37';b.textContent='☁️ حسابك محفوظ · انقله لجهاز ثاني';H.appendChild(b)}
+setInterval(btn37,1000);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#cb37'))open37()},true);
+const st=document.createElement('style');st.textContent=`
+#cb37{display:block;margin:12px auto 0;background:#ffffff12!important;color:#ddd!important;border:1.5px solid #ffffff24!important;border-radius:14px;padding:9px 16px;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
+#cs37{position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}
+#cs37 .bx37{background:#1d1d20;color:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));border-top:3px solid #4fb3ff}
+#cs37 .hd37{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+#cs37 button{font-family:inherit;background:#2c2c30;color:#fff;border:1.5px solid #000;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;cursor:pointer}
+#cs37 .pr37{background:linear-gradient(#ffd34d,#ffb300);color:#2a1800;border:2px solid #000}
+#cs37 h4{margin:16px 0 4px;font-size:15px;color:#ffd34d}#cs37 .nt37{margin:0 0 8px;font-size:12.5px;color:#aaa;line-height:1.6}#cs37 .st37{font-size:13px;color:#8fe39a;margin:8px 0 0}
+#cs37 .code37{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;direction:ltr;margin:10px 0 0;color:#fff}
+#cs37 .rw37{display:flex;gap:8px}#cs37 input{flex:1;min-width:0;background:#111;color:#fff;border:1.5px solid #444;border-radius:12px;padding:10px;font-size:22px;letter-spacing:6px;text-align:center;direction:ltr;font-family:inherit}
+`;document.head.appendChild(st);
+}
