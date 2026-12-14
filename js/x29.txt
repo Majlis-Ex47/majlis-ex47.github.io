@@ -1,0 +1,104 @@
+/* ---------- v33 (beta): الهدايا والعملات — كل يوم تدخل فيه تستلم 100 عملة، وإذا كمّلت 7 أيام ورا بعض تنفتح لك جلسة مميزة تختارها لمدة 7 أيام. العملات تبان فوق في الرئيسية، وزر 🎁 يفتح التقويم ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const PREM28=['hs25'];                       // الجلسات المميزة (تنفتح بهدية الـ7 أيام)
+const DAY=864e5;
+const today28=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/DAY)};
+save.coins28=save.coins28||0;save.gift28=Object.assign({last:'',day:0,claimed:''},save.gift28||{});save.prem28=save.prem28||{};
+PREM28.forEach(k=>{if(!LOCKABLE.includes('f:'+k))LOCKABLE.push('f:'+k)});
+
+/* premium sessions: open while the 7-day pass is running */
+function syncPrem28(){const now=Date.now();let ch=false;
+  PREM28.forEach(k=>{const id='f:'+k,on=(save.prem28[k]||0)>now,has=save.unlocked.includes(id);
+    if(on&&!has){save.unlocked.push(id);ch=true}if(!on&&has){save.unlocked=save.unlocked.filter(x=>x!==id);ch=true}});
+  if(PREM28.includes(save.floor)&&!((save.prem28[save.floor]||0)>now)){save.floor='mj23';try{localStorage.setItem('floor23','mj23')}catch(e){}ch=true}
+  if(ch){persist();try{applyLook()}catch(e){}}}
+syncPrem28();
+
+/* the daily streak: day 1..7, missing a day starts again from 1 */
+function state28(){const g=save.gift28,t=today28();
+  if(g.claimed===t)return{can:false,day:g.day};
+  const gap=g.claimed?dayNum(t)-dayNum(g.claimed):99;
+  const day=gap===1&&g.day<7?g.day+1:1;return{can:true,day}}
+function claim28(){const s=state28();if(!s.can)return null;save.gift28.day=s.day;save.gift28.claimed=today28();save.coins28+=100;persist();return s.day}
+
+/* coin pill + gift button on the home top bar */
+function coin28(){const n=save.coins28||0;return n.toLocaleString('en-US')}
+function homeUI28(){const tb=document.querySelector('#scrMenu .tb');if(!tb)return;
+  let c=$('cn28');if(!c){c=document.createElement('button');c.id='cn28';c.className='cn28';c.onclick=()=>openGift28();
+    const nm=tb.children[1];(nm||tb).appendChild(c)}
+  c.innerHTML='<i>●</i><b>'+coin28()+'</b>';
+  let g=$('gf28');if(!g){g=document.createElement('button');g.id='gf28';g.className='ib glass gf28';g.setAttribute('aria-label','الهدايا');g.innerHTML='<span>🎁</span><em></em>';g.onclick=()=>openGift28();
+    const first=tb.querySelector('.ib.glass');if(first)first.before(g);else tb.appendChild(g)}
+  g.classList.toggle('dot',state28().can)}
+const _rm28=renderMenu;renderMenu=function(){const r=_rm28.apply(this,arguments);try{syncPrem28();homeUI28()}catch(e){}return r};
+
+/* the gift sheet */
+function openGift28(auto){
+  if($('gs28'))return;const s=state28();const cur=s.can?s.day:save.gift28.day;
+  const d=document.createElement('div');d.id='gs28';
+  const days=[1,2,3,4,5,6,7].map(i=>{const done=i<cur||(!s.can&&i===cur),now=s.can&&i===cur;
+    return '<div class="dy'+(done?' done':'')+(now?' now':'')+(i===7?' big':'')+'"><small>اليوم '+i+'</small>'+(i===7?'<span class="ic">🏠</span><b>جلسة 7 أيام</b><em>+100</em>':'<span class="ic">●</span><b>100</b>')+(done?'<i>✓</i>':'')+'</div>'}).join('');
+  d.innerHTML='<div class="sh28"><button class="x" aria-label="إغلاق">✕</button><h3>الهدايا اليومية</h3><p class="sb">ادخل كل يوم واستلم <b>100 عملة</b>. كمّل <b>7 أيام ورا بعض</b> وتنفتح لك جلسة مميزة تختارها لمدة 7 أيام.</p>'
+    +'<div class="bal"><i>●</i> رصيدك: <b id="bl28">'+coin28()+'</b> عملة</div>'
+    +'<div class="cal">'+days+'</div>'
+    +(s.can?'<button class="go">استلم هدية اليوم</button>':'<button class="go off" disabled>استلمت هدية اليوم · ارجع باكر</button>')
+    +'<p class="ft">إذا فوّت يوم، العداد يرجع من اليوم 1.</p>'+prem28HTML()+'</div>';
+  document.body.appendChild(d);
+  const close=()=>{d.remove();try{homeUI28()}catch(e){}};
+  d.querySelector('.x').onclick=close;d.onclick=e=>{if(e.target===d)close()};
+  const go=d.querySelector('.go');if(s.can)go.onclick=()=>{const day=claim28();if(!day)return;try{SFX.fanfare()}catch(e){}
+    const box=d.querySelectorAll('.dy')[day-1];if(box){box.classList.remove('now');box.classList.add('done','pop');box.insertAdjacentHTML('beforeend','<i>✓</i>')}
+    go.disabled=true;go.classList.add('off');go.textContent='+100 عملة ✓';$('bl28').textContent=coin28();
+    if(day===7)setTimeout(()=>pickPrem28(d),700)};
+  d.querySelectorAll('.pp28 button[data-k]').forEach(b=>b.onclick=()=>{save.floor=b.dataset.k;persist();try{applyLook()}catch(e){}toast('تم: '+S28name(b.dataset.k));close()});
+}
+function S28name(k){return (FLOORS[k]||[k])[0]}
+function S28img(k){const f=FLOORS[k];const m=f&&String(f[1]).match(/url\("?([^")]+)/);return m?m[1]:''}
+function prem28HTML(){const now=Date.now();const on=PREM28.filter(k=>(save.prem28[k]||0)>now);if(!on.length)return '';
+  return '<div class="pp28"><h4>جلساتك المفتوحة</h4>'+on.map(k=>{const left=Math.ceil((save.prem28[k]-now)/DAY);return '<button data-k="'+k+'"><span style="background-image:url(\''+S28img(k)+'\')"></span><b>'+S28name(k)+'</b><small>باقي '+left+' '+(left>2&&left<11?'أيام':'يوم')+'</small></button>'}).join('')+'</div>'}
+function pickPrem28(host){
+  const w=document.createElement('div');w.className='pk28';
+  w.innerHTML='<h4>🎉 كمّلت 7 أيام! اختار جلستك</h4><p>تنفتح لك 7 أيام</p><div class="ls">'+PREM28.map(k=>'<button data-k="'+k+'"><span style="background-image:url(\''+S28img(k)+'\')"></span><b>'+S28name(k)+'</b></button>').join('')+'</div>';
+  (host.querySelector('.sh28')||host).appendChild(w);w.scrollIntoView({behavior:'smooth',block:'end'});
+  w.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;save.prem28[k]=Math.max(Date.now(),save.prem28[k]||0)+7*DAY;save.floor=k;persist();syncPrem28();try{applyLook()}catch(e){}
+    w.innerHTML='<h4>✓ انفتحت «'+S28name(k)+'» لمدة 7 أيام</h4><p>وحطيناها جلستك الحين</p>'})}
+
+/* locked premium session in settings → explain + open the gifts */
+const _rs28=renderSet;renderSet=function(){_rs28.apply(this,arguments);const ks=Object.keys(FLOORS);
+  document.querySelectorAll('#optFloor .opt').forEach((b,i)=>{const k=ks[i];if(!PREM28.includes(k))return;
+    if(!(save.prem28[k]>Date.now())){b.onclick=()=>{toast('جلسة مميزة: تنفتح لك 7 أيام لما تكمّل 7 أيام هدايا ورا بعض');openGift28()}}
+    else{let t=b.querySelector('.tg28');if(!t){t=document.createElement('small');t.className='tg28';b.appendChild(t)}t.textContent='باقي '+Math.ceil((save.prem28[k]-Date.now())/DAY)+' يوم'}})};
+
+/* show the gift sheet once a day on the home page */
+setTimeout(()=>{try{homeUI28();if(state28().can&&$('scrMenu')&&!$('scrMenu').classList.contains('hide')&&!$('end28'))openGift28(true)}catch(e){}},1600);
+
+const st=document.createElement('style');st.textContent=`
+.cn28{display:inline-flex;align-items:center;gap:5px;margin-top:3px;background:#0006;border:1px solid #ffd34d55;color:#fff;border-radius:999px;padding:1px 10px 1px 6px;font-size:12px;font-weight:900;min-height:22px}
+.cn28 i,#gs28 .bal i,#gs28 .dy .ic{font-style:normal;color:#ffc61a;text-shadow:0 0 0 #000;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe27a,#f0a800);color:transparent;box-shadow:inset 0 -2px 0 #b97800}
+.gf28{position:relative}.gf28 span{font-size:18px;line-height:1}.gf28.dot em{position:absolute;top:2px;inset-inline-end:2px;width:9px;height:9px;border-radius:50%;background:#e0423a;border:2px solid #3a0f18}
+#gs28{position:fixed;inset:0;z-index:80;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl}
+#gs28 .sh28{width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#262628;color:#fff;border-radius:24px 24px 0 0;border:4px solid #111;border-bottom:0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));position:relative;animation:up28 .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes up28{from{transform:translateY(40%);opacity:.3}}
+#gs28 .x{position:absolute;top:10px;left:12px;width:36px;height:36px;border-radius:50%;background:#141415;color:#fff;border:2px solid #000;font-size:15px}
+#gs28 h3{margin:4px 0 4px;text-align:center;font-size:22px;color:#ffc61a}
+#gs28 .sb{margin:0 0 10px;text-align:center;font-size:14px;color:#d6d6d8;line-height:1.6}#gs28 .sb b{color:#fff}
+#gs28 .bal{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:800;margin-bottom:10px}#gs28 .bal b{color:#ffc61a;font-size:18px}
+#gs28 .cal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#gs28 .dy{position:relative;background:#141415;border:3px solid #000;border-radius:14px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:900}
+#gs28 .dy small{font-size:11px;color:#aaa;font-weight:800}#gs28 .dy .ic{width:24px;height:24px}#gs28 .dy b{font-size:15px}
+#gs28 .dy.big{grid-column:span 2;background:linear-gradient(#3a2a10,#1d1408);border-color:#5a3d00}#gs28 .dy.big .ic{background:none;box-shadow:none;color:#fff;font-size:22px;width:auto}#gs28 .dy.big b{font-size:14px;color:#ffc61a}#gs28 .dy.big em{font-style:normal;font-size:11px;color:#ddd}
+#gs28 .dy.now{border-color:#ffc61a;box-shadow:0 0 0 2px #ffc61a66,0 0 18px #ffc61a55}
+#gs28 .dy.done{opacity:.6}#gs28 .dy.done>i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:30px;color:#59d36b;text-shadow:0 2px 0 #000}
+#gs28 .dy.pop{animation:pp28 .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pp28{40%{transform:scale(1.15)}}
+#gs28 .go{display:block;width:100%;margin-top:12px;min-height:52px;border-radius:26px;background:radial-gradient(circle at 50% 30%,#ffd34d,#ffb300);color:#3a2200;font-size:18px;font-weight:900;border:3px solid #111}
+#gs28 .go.off{background:#141415;color:#aaa}
+#gs28 .ft{text-align:center;font-size:12px;color:#999;margin:8px 0 0}
+#gs28 .pp28,#gs28 .pk28{margin-top:12px;background:#141415;border:3px solid #000;border-radius:16px;padding:10px}
+#gs28 .pp28 h4,#gs28 .pk28 h4{margin:0 0 6px;text-align:center;font-size:16px;color:#ffc61a}#gs28 .pk28 p{margin:0 0 8px;text-align:center;font-size:13px;color:#ccc}
+#gs28 .pp28 button,#gs28 .pk28 button{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;background:#262628;border:2px solid #000;border-radius:12px;padding:6px;color:#fff;text-align:right}
+#gs28 .pp28 span,#gs28 .pk28 span{width:44px;height:64px;border-radius:8px;background-size:cover;background-position:center;flex:0 0 auto}
+#gs28 .pp28 b,#gs28 .pk28 b{flex:1;font-size:15px}#gs28 .pp28 small{color:#59d36b;font-weight:800}
+.tg28{display:block;font-size:10px;color:#2e9e4f;font-weight:900}
+`;document.head.appendChild(st);
+}
