@@ -12,7 +12,7 @@ function handle(t){const T=norm(t);
   let r=null,s=null;for(const [re,v] of RW)if(re.test(T)){r=v;break}for(const [re,v] of SW)if(re.test(T)){s=v;break}
   if(r){const cards=[...document.querySelectorAll('#hand .card')].filter(e=>{const k=e.dataset.k25||'';return k.startsWith(r)&&(s==null||k===r+s)&&!(r==='1'&&k.startsWith('10'))});
     const ok=cards.filter(e=>e.classList.contains('ok'));const pickEl=(ok.length?ok:cards);
-    if(pickEl.length===1){pickEl[0].click();return 'لعبت '+r+(s!=null?SUITS[s]:'')}
+    if(pickEl.length===1){pickEl[0].click();if(pickEl[0].classList.contains('pre34'))pickEl[0].click();return 'لعبت '+r+(s!=null?SUITS[s]:'')}
     if(pickEl.length>1)return 'عندك أكثر من '+r+' · قل الشكل بعد ('+pickEl.map(e=>SUITS[+String(e.dataset.k25).slice(-1)]).join(' ')+')';
     return 'ما عندك '+r+(s!=null?SUITS[s]:'')}
   for(const [re,v] of CMD)if(re.test(T)){

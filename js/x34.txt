@@ -1,0 +1,19 @@
+/* ---------- v38 (beta): ضغطتين عشان تلعب الورقة — الضغطة الأولى ترفع الورقة (اختيار)، والضغطة الثانية على نفس الورقة تنزلها (تأكيد). تضغط على ورقة ثانية تتغير، وتضغط برا تلغي ---------- */
+if(/[?&]beta=1/.test(location.search)){
+let tipN=0;
+const clear34=()=>document.querySelectorAll('#hand .card.pre34').forEach(e=>e.classList.remove('pre34'));
+document.addEventListener('click',e=>{
+  const c=e.target.closest&&e.target.closest('#hand .card');
+  if(!c){if(!(e.target.closest&&e.target.closest('#m25,#decl,#bid')))clear34();return}
+  if(save.declMode25==='man'&&$('m25')&&$('decl')&&$('decl').children.length)return;   // يدوي: الضغط يختار ورق المشروع
+  if(!c.classList.contains('ok')||typeof userResolve==='undefined'||!userResolve||(G&&G.paused))return;
+  if(c.classList.contains('pre34')){c.classList.remove('pre34');return}              // الضغطة الثانية: تنزل
+  e.stopPropagation();e.preventDefault();clear34();c.classList.add('pre34');
+  try{SFX.pop&&SFX.pop()}catch(err){}
+  if(tipN<2&&!save.tip34){tipN++;toast('اضغط على الورقة مرة ثانية عشان تنزلها');if(tipN>=2){save.tip34=1;persist()}}
+},true);
+const st=document.createElement('style');st.textContent=`
+#hand .card.pre34{translate:0 -22px;z-index:5;outline:3px solid #ffc61a;outline-offset:-2px;box-shadow:0 10px 18px #0009!important;transition:translate .12s ease-out}
+#hand .card{transition:translate .12s ease-out}
+`;document.head.appendChild(st);
+}
