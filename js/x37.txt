@@ -1,5 +1,5 @@
-/* ---------- v41 (beta): حسابك على السحابة — يحفظ تقدمك أونلاين (Supabase)، ويرجع لك نفس الحساب في أي جهاز أو في التطبيق المحفوظ بالشاشة الرئيسية برمز من 6 أرقام ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v41: حسابك على السحابة — يحفظ تقدمك أونلاين (Supabase)، ويرجع لك نفس الحساب في أي جهاز أو في التطبيق المحفوظ بالشاشة الرئيسية برمز من 6 أرقام ---------- */
+{
 const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
 const LK='cloud37',SK='majlis-baloot-v3';
 const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(n));return [...r].map(x=>a[x%a.length]).join('')};
