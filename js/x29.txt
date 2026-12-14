@@ -1,6 +1,6 @@
-/* ---------- v33 (beta): الهدايا والعملات — كل يوم تدخل فيه تستلم 100 عملة، وإذا كمّلت 7 أيام ورا بعض تنفتح لك جلسة مميزة تختارها لمدة 7 أيام. العملات تبان فوق في الرئيسية، وزر 🎁 يفتح التقويم ---------- */
-if(/[?&]beta=1/.test(location.search)){
-const PREM28=['hs25'];                       // الجلسات المميزة (تنفتح بهدية الـ7 أيام)
+/* ---------- v33: الهدايا والعملات — كل يوم تدخل فيه تستلم 100 عملة، وإذا كمّلت 7 أيام ورا بعض تنفتح لك جلسة مميزة تختارها لمدة 7 أيام. العملات تبان فوق في الرئيسية، وزر 🎁 يفتح التقويم ---------- */
+{
+const PREM28=['mb23','sh23','hs25'];   // الجلسات المميزة (تنفتح بهدية الـ7 أيام) — المجلس والديوانية مفتوحة للكل
 const DAY=864e5;
 const today28=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/DAY)};
@@ -27,7 +27,7 @@ function coin28(){const n=save.coins28||0;return n.toLocaleString('en-US')}
 function homeUI28(){const tb=document.querySelector('#scrMenu .tb');if(!tb)return;
   let c=$('cn28');if(!c){c=document.createElement('button');c.id='cn28';c.className='cn28';c.onclick=()=>openGift28();
     const nm=tb.children[1];(nm||tb).appendChild(c)}
-  c.innerHTML='<i>●</i><b>'+coin28()+'</b>';
+  c.innerHTML='<i></i><b>'+coin28()+'</b>';
   let g=$('gf28');if(!g){g=document.createElement('button');g.id='gf28';g.className='ib glass gf28';g.setAttribute('aria-label','الهدايا');g.innerHTML='<span>🎁</span><em></em>';g.onclick=()=>openGift28();
     const first=tb.querySelector('.ib.glass');if(first)first.before(g);else tb.appendChild(g)}
   g.classList.toggle('dot',state28().can)}
@@ -38,9 +38,9 @@ function openGift28(auto){
   if($('gs28'))return;const s=state28();const cur=s.can?s.day:save.gift28.day;
   const d=document.createElement('div');d.id='gs28';
   const days=[1,2,3,4,5,6,7].map(i=>{const done=i<cur||(!s.can&&i===cur),now=s.can&&i===cur;
-    return '<div class="dy'+(done?' done':'')+(now?' now':'')+(i===7?' big':'')+'"><small>اليوم '+i+'</small>'+(i===7?'<span class="ic">🏠</span><b>جلسة 7 أيام</b><em>+100</em>':'<span class="ic">●</span><b>100</b>')+(done?'<i>✓</i>':'')+'</div>'}).join('');
+    return '<div class="dy'+(done?' done':'')+(now?' now':'')+(i===7?' big':'')+'"><small>اليوم '+i+'</small>'+(i===7?'<span class="ic">🏠</span><b>جلسة 7 أيام</b><em>+100</em>':'<span class="ic"></span><b>100</b>')+(done?'<i>✓</i>':'')+'</div>'}).join('');
   d.innerHTML='<div class="sh28"><button class="x" aria-label="إغلاق">✕</button><h3>الهدايا اليومية</h3><p class="sb">ادخل كل يوم واستلم <b>100 عملة</b>. كمّل <b>7 أيام ورا بعض</b> وتنفتح لك جلسة مميزة تختارها لمدة 7 أيام.</p>'
-    +'<div class="bal"><i>●</i> رصيدك: <b id="bl28">'+coin28()+'</b> عملة</div>'
+    +'<div class="bal"><i></i> رصيدك: <b id="bl28">'+coin28()+'</b> عملة</div>'
     +'<div class="cal">'+days+'</div>'
     +(s.can?'<button class="go">استلم هدية اليوم</button>':'<button class="go off" disabled>استلمت هدية اليوم · ارجع باكر</button>')
     +'<p class="ft">إذا فوّت يوم، العداد يرجع من اليوم 1.</p>'+prem28HTML()+'</div>';
