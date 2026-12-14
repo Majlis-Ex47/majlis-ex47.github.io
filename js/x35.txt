@@ -1,0 +1,105 @@
+/* ---------- v39 (beta): الصفحة الرئيسية الجديدة «الليل الذهبي» — فوق: صورتك واسمك ومستواك وعملاتك والهدايا، بطاقة كبيرة «العب الحين» (قيم كامل لين 152)، أنواع اللعب (صكّة سريعة · قيم من 52 · بطولة المجلس · المختبر)، أزرار سريعة (الدوريات · مجلس ربعك · المتجر · الدردشة العامة)، وشريط تحت ---------- */
+if(/[?&]beta=1/.test(location.search)){
+document.documentElement.classList.add('h35');
+const LV35=[['مبتدئ',0],['فاهم السالفة',1001],['معلم',4001],['أسطورة',10001],['لا يُقهر',20001],['GOAT',40001]];
+const IC={gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1zm0 0c1.5-3 5-3 5-1s-3 1-5 1z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>',
+ medal:'<circle cx="12" cy="15" r="5"/><path d="M8 3l4 7 4-7"/>',store:'<path d="M4 9l1-5h14l1 5M4 9h16v11H4zM9 20v-6h6v6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.5 4 2.5 4 6"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',chats:'<path d="M3 4h12v8H7l-4 3zM9 15v1h8l4 3V9h-4"/>',home:'<path d="M3 11 12 3l9 8M5 9v11h14V9"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',flask:'<path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3"/>'};
+const ic=(n,c)=>'<svg viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>';
+const CROWN={gold:['#ffc61a','#8a5a00'],silver:['#dfe4ea','#6b7480'],ruby:['#ff4d5e','#7a0f1c'],emerald:['#3fd27a','#0f5a2c']};
+function crown35(){const k=(save.f30&&save.f30.crown)||'gold';const c=CROWN[k];if(!c)return '';return '<svg class="cw5z" viewBox="0 0 24 18"><path d="M2 15 L1 4 L7 9 L12 1 L17 9 L23 4 L22 15Z" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="1.6" stroke-linejoin="round"/></svg>'}
+/* click an element of the old home (kept hidden) so every action stays exactly as before */
+function old(sel,txt){const L=[...document.querySelectorAll(sel)];const e=txt?L.find(x=>x.textContent.replace(/\s+/g,' ').indexOf(txt)>=0):L[0];if(e){e.click();return true}return false}
+function nav9(txt){return old('.nav9 button',txt)}
+function sessImg(){try{const f=FLOORS[save.floor]||FLOORS.mj23;const m=String(f[1]).match(/url\("?([^")]+)/);return m?m[1]:'img/s/majlis.jpg'}catch(e){return 'img/s/majlis.jpg'}}
+function sessName(){try{return (FLOORS[save.floor]||FLOORS.mj23)[0]}catch(e){return 'المجلس'}}
+function build35(){const host=$('scrMenu');if(!host)return;let H=$('home35');if(!H){H=document.createElement('div');H.id='home35'}if(H.parentElement!==host)host.prepend(H)
+  const pts=save.pts23||0;let pr={i:0,p:0,hi:1000};try{pr=prog23(pts)}catch(e){}const nx=LV35[pr.i+1];const tier=LV35[pr.i][0];
+  let face='';try{face=faceSVG(save.avatar||0)}catch(e){}
+  const giftDot=$('gf28')&&$('gf28').classList.contains('dot'),bellDot=!!document.querySelector('#home9 .ib.glass[aria-label="الإشعارات"] .dot, #home9 .ib.glass[aria-label="الإشعارات"] .bdg');
+  H.innerHTML='<div class="top5z"><button class="av5z" id="av35">'+face+'<span class="lv5z">'+(pr.i+1)+'</span></button>'
+   +'<div class="who5z"><b>'+crown35()+'<span id="nm35"></span></b><small>'+tier+'</small><div class="bar5z"><i style="width:'+Math.round((pr.p||0)*100)+'%"></i></div><em class="nn5z">'+pts.toLocaleString('en-US')+(nx?' / '+nx[1].toLocaleString('en-US'):'')+'</em></div>'
+   +'<button class="pill5z" id="cn35"><i class="coin5z"></i>'+(save.coins28||0).toLocaleString('en-US')+'</button>'
+   +'<button class="ib5z" id="gf35" aria-label="الهدايا">'+ic('gift')+(giftDot?'<span class="d5z"></span>':'')+'</button>'
+   +'<button class="ib5z sm5z" id="bl35" aria-label="الإشعارات">'+ic('bell')+(bellDot?'<span class="d5z"></span>':'')+'</button></div>'
+   +'<div class="hero5z"><div class="bg5z" style="background-image:url(\''+sessImg()+'\')"></div><div class="sh5z"></div><span class="tag5z">جلستك: '+sessName()+'</span>'
+   +'<div class="cards5z"><img src="img/c/ace_of_hearts.webp" style="right:0;transform:rotate(14deg)" alt=""><img src="img/c/king_of_spades.webp" style="right:62px;top:-8px" alt=""><img src="img/c/10_of_diamonds.webp" style="right:124px;transform:rotate(-14deg)" alt=""></div>'
+   +'<div class="sub5z">قيم كامل لين 152 · مع ربعك البوتات</div><button class="play5z" id="pl35">العب الحين</button></div>'
+   +'<div class="sec5z"><h3>وش تلعب؟</h3><small>4 أنواع</small></div>'
+   +'<div class="modes5z"><button class="md5z" id="m35q"><span class="ic5z" style="background:#2fae6633">♦</span><span><b>صكّة سريعة</b><small>دور واحد · دقيقتين</small></span></button>'
+   +'<button class="md5z" id="m35f"><span class="ic5z" style="background:#2f7de133">♣</span><span><b>قيم من 52</b><small>52 – 52 لين 152</small></span></button>'
+   +'<button class="md5z" id="m35t"><span class="ic5z" style="background:#ffc61a26">'+ic('trophy','#ffc61a')+'</span><span><b>بطولة المجلس</b><small id="tr35">ارفع مستواك بسرعة</small></span></button>'
+   +'<button class="md5z" id="m35l"><span class="ic5z" style="background:#9b4fd633">'+ic('flask','#c9a0ff')+'</span><span><b>المختبر</b><small>جرّب أي يد</small></span></button></div>'
+   +'<div class="quick5z"><button class="q5z" id="q35l">'+ic('medal')+'الدوريات</button><button class="q5z" id="q35m">'+ic('users')+'مجلس ربعك</button><button class="q5z" id="q35s">'+ic('store')+'المتجر</button><button class="q5z" id="q35c">'+ic('chats')+'الدردشة العامة</button></div>'
+   +'<div class="onl35" id="on35"></div>'
+   +'';let NV=$('nav35');if(!NV){NV=document.createElement('div');NV.id='nav35';NV.className='nav35';document.body.appendChild(NV)}NV.innerHTML=''+'<button id="n35f">'+ic('users')+'الأصدقاء</button><button id="n35m">'+ic('chat')+'الرسائل</button><button class="on5z" id="n35h">'+ic('home')+'الرئيسية</button><button id="n35e">'+ic('compass')+'استكشف</button><button id="n35s">'+ic('gear')+'الإعدادات</button>';vis35();
+  $('nm35').textContent=save.name||'لاعب جديد';
+  try{const t=document.querySelector('#home9 .tour small, #home9 .tour span:last-child');if(t&&t.textContent.trim())$('tr35').textContent=t.textContent.trim().split('·').slice(0,2).join('·')}catch(e){}
+  try{const o=$('onl20');if(o)$('on35').textContent=o.textContent.trim()}catch(e){}
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('av35',()=>{try{playerCard(0)}catch(e){old('#home9 .av20')}});
+  on('cn35',()=>{try{openStore30('cn')}catch(e){old('#cn28')}});
+  on('gf35',()=>old('#gf28'));
+  on('bl35',()=>old('#home9 .ib.glass[aria-label="الإشعارات"]'));
+  on('pl35',()=>old('#home9 .md','العب قيم')||old('.play'));
+  on('m35q',()=>old('#home9 .md','صكّة سريعة')||old('.play2'));
+  on('m35f',()=>old('#home9 .md','قيم من 52'));
+  on('m35t',()=>old('#home9 .tour'));
+  on('m35l',()=>old('#home9 .md','مختبر'));
+  on('q35l',()=>{try{openLeague31()}catch(e){old('#lgb31')}});
+  on('q35m',()=>old('#home9 button','سوّ مجلس'));
+  on('q35s',()=>{try{openStore30('ft')}catch(e){}});
+  on('q35c',()=>nav9('دردشة عامة'));
+  on('n35f',()=>nav9('الأصدقاء'));on('n35m',()=>nav9('دردشة خاصة'));on('n35e',()=>nav9('استكشف'));
+  on('n35s',()=>old('#home9 .ib.glass[aria-label="الإعدادات"]')||(show('scrSet'),renderSet()));
+}
+function vis35(){const n=$('nav35'),m=$('scrMenu');if(n&&m)n.style.display=m.classList.contains('hide')||getComputedStyle(m).display==='none'?'none':'flex'}
+setInterval(vis35,400);
+const _rm35=renderMenu;renderMenu=function(){const r=_rm35.apply(this,arguments);try{build35()}catch(e){console.error(e)}return r};
+setTimeout(()=>{try{build35()}catch(e){}},1900);
+const st=document.createElement('style');st.textContent=`
+html.h35 #scrMenu{background:radial-gradient(130% 70% at 50% 0%,#3a2a16 0%,#17171a 55%)!important;color:#fff}
+html.h35 #scrMenu>*:not(#home35){display:none!important}
+html.h35 body #scrMenu.menu>#home35{display:block!important;visibility:visible!important;opacity:1!important}
+html.h35 #scrMenu{min-height:100vh;min-height:100dvh}
+html.h35 .nav9{display:none!important}
+#home35{min-height:100%;padding:calc(10px + env(safe-area-inset-top)) 0 calc(100px + env(safe-area-inset-bottom));font-family:inherit;direction:rtl;max-width:520px;margin:0 auto}
+#home35 button{font-family:inherit;border:0;cursor:pointer;color:inherit;background:none}
+#home35 svg{display:block}
+#home35 .coin5z{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe27a,#f0a800);box-shadow:inset 0 -2px 0 #b97800}
+#home35 .cw5z{width:15px;height:12px;display:inline-block}
+#home35 .top5z{display:flex;align-items:center;gap:8px;padding:8px 16px 10px}
+#home35 .av5z{width:52px;height:52px;border-radius:50%;overflow:hidden;border:3px solid #ffc61a;flex:0 0 auto;position:relative;padding:0;background:#ddd}
+#home35 .av5z svg{width:100%;height:100%}
+#home35 .av5z .lv5z{position:absolute;bottom:-2px;left:-2px;background:#2fae66;color:#111;font-weight:900;font-size:11px;border:2px solid #17171a;border-radius:8px;padding:0 5px;line-height:1.4}
+#home35 .who5z{flex:1;min-width:0}#home35 .nn5z{display:block;font-style:normal;font-size:10.5px;color:#9a9aa0;margin-top:2px;direction:ltr;text-align:right}
+#home35 .who5z b{font-size:17px;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}#home35 .who5z small{display:block;font-size:11.5px;color:#bdbdc2;white-space:nowrap}
+#home35 .bar5z{height:6px;border-radius:3px;background:#ffffff1f;margin-top:4px;overflow:hidden;direction:rtl}#home35 .bar5z i{display:block;height:100%;background:linear-gradient(90deg,#c88a00,#ffcf4a);border-radius:3px}
+#home35 .pill5z{display:flex;align-items:center;gap:6px;background:#0007!important;border:1px solid #ffc61a55!important;border-radius:20px;padding:5px 12px 5px 8px;font-weight:900;font-size:15px;color:#fff}
+#home35 .ib5z{width:42px;height:42px;border-radius:14px;background:#ffffff12!important;display:grid;place-items:center;position:relative;flex:0 0 auto}#home35 .ib5z svg{width:22px;height:22px}
+#home35 .ib5z.sm5z{width:40px}#home35 .ib5z .d5z{position:absolute;top:6px;left:7px;width:9px;height:9px;border-radius:50%;background:#e0423a;border:2px solid #17171a}
+#home35 .hero5z{margin:4px 16px 0;height:262px;border-radius:26px;background:#262628;border:3px solid #000;position:relative;overflow:hidden;box-shadow:0 14px 30px #0008}
+#home35 .hero5z .bg5z{position:absolute;inset:0;background-size:cover;background-position:center 45%;opacity:.55}
+#home35 .hero5z .sh5z{position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c)}
+#home35 .hero5z .tag5z{position:absolute;top:14px;left:14px;background:#000a;border-radius:10px;padding:3px 10px;font-size:12px;color:#ffd34d;font-weight:800}
+#home35 .hero5z .cards5z{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:190px;height:110px;pointer-events:none}
+#home35 .hero5z .cards5z img{position:absolute;width:62px;border-radius:7px;box-shadow:0 6px 14px #0009;top:0}
+#home35 .hero5z .sub5z{position:absolute;bottom:90px;right:0;left:0;text-align:center;font-size:13px;color:#ddd;font-weight:700;text-shadow:0 2px 6px #000}
+#home35 .hero5z .play5z{position:absolute;bottom:18px;left:18px;right:18px;height:62px;border-radius:31px;background:linear-gradient(#ffd34d,#ffb300)!important;color:#2a1800!important;font-size:24px;font-weight:900;border:3px solid #000!important;box-shadow:0 6px 0 #8a5a00;transition:transform .1s}
+#home35 .hero5z .play5z:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5a00}
+#home35 .sec5z{display:flex;justify-content:space-between;align-items:center;margin:16px 18px 8px}#home35 .sec5z h3{font-size:17px;margin:0}#home35 .sec5z small{color:#999;font-size:12px}
+#home35 .modes5z{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+#home35 .md5z{background:#262628!important;border:2.5px solid #000!important;border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:10px;height:66px;text-align:right;color:#fff}
+#home35 .md5z .ic5z{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:0 0 auto}#home35 .md5z .ic5z svg{width:22px;height:22px}
+#home35 .md5z b{font-size:14.5px;display:block;white-space:nowrap}#home35 .md5z small{font-size:11px;color:#aaa;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+#home35 .md5z:active,#home35 .q5z:active{transform:scale(.97)}
+#home35 .quick5z{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 16px 0}
+#home35 .q5z{background:#262628!important;border:2.5px solid #000!important;border-radius:16px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:800;color:#ddd!important;line-height:1.2;padding:4px}
+#home35 .q5z svg{width:24px;height:24px;color:#ffc61a}
+#home35 .onl35{text-align:center;font-size:12px;color:#8a8a90;margin-top:12px}
+#nav35{position:fixed;bottom:0;left:0;right:0;z-index:20;height:calc(74px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#111113;border-top:1px solid #ffffff14;display:flex;justify-content:space-around;align-items:center}
+#nav35 button{font-family:inherit;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#8a8a90!important;font-weight:700;width:64px}#nav35 svg{display:block;width:24px;height:24px}
+#nav35 button.on5z{color:#ffc61a!important}
+`;document.head.appendChild(st);
+}
