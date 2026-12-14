@@ -1,0 +1,172 @@
+/* ---------- v31 (beta): القيد مثل كملنا — زر «قيدها» يفتح قائمة (إكة خاطئة · سوا خطأ · اكشف الورق · مشروع وهمي)، شاشة كشف الورق: نوع القيد (قاطع · ربع في الدبل · ما كبر بحكم · ما دق بحكم)، تختار الورقة اللي تم الغش بها (أحمر) وبعدين الورقة اللي كشفت الغش (أخضر)، كل الأكلات + ورق كل لاعب، وبعد «قيدها» تطلع النتيجة «يوجد غش / لا يوجد غش» و«إغلاق»، والنشرة فيها المقيد ونتيجة القيد ---------- */
+if(/[?&]beta=1/.test(location.search)){
+VTXT['إكة خاطئة']='قال أكة وورقته مب أكبر ورقة باقية';
+const T27=[['قاطع','قاطع'],['ربع في الدبل','قادم بالحكم'],['ما كبر بحكم','ماكبر'],['ما دق بحكم','ما دق حكم']];
+const lbl27=t=>(T27.find(x=>x[1]===t)||[t])[0];
+const _rd27=runDeal;runDeal=function(){if(G)G.q27=null;return _rd27.apply(this,arguments)};
+
+/* ---- popup menu above the button ---- */
+function menu27(){
+  const old=$('qm27');if(old){old.remove();return}
+  if(!G||G.ended||!G.mode||G.paused)return;
+  const H=G.mode==='hokm';
+  const akaOn=H&&G.aka22&&team(G.aka22.p)===1&&G.aka22.t===G.trickNo;
+  const projOn=qaidTargets().length>0;
+  const m=document.createElement('div');m.id='qm27';
+  const items=[];
+  if(H)items.push(['إكة خاطئة',akaOn,()=>aka27()]);
+  items.push(['سوا خطأ',false,null]);
+  items.push(['اكشف الورق',true,()=>screen27()]);
+  if(projOn)items.push(['مشروع وهمي',true,()=>proj27()]);
+  items.forEach(([t,on,fn])=>{const b=document.createElement('button');b.textContent=t;b.disabled=!on;if(fn)b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.appendChild(b)});
+  document.body.appendChild(m);
+  const r=$('qaidBtn').getBoundingClientRect();m.style.left=Math.max(6,r.left)+'px';m.style.bottom=(innerHeight-r.top+8)+'px';
+  setTimeout(()=>document.addEventListener('click',function off(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('click',off,true)}},true),0);
+}
+$('qaidBtn').onclick=menu27;
+
+/* ---- إكة خاطئة: bots only call أكة on the top card, so this qaid comes out wrong ---- */
+function aka27(){
+  if(!G||G.ended||!G.aka22)return;const tg=G.aka22.p;token++;userResolve=null;SFX.qaid();announce(0,'قيدها! إكة خاطئة',true);
+  const res=resolveViol(0,tg,'إكة خاطئة');G.q27={type:'إكة خاطئة',ok:res.correct};setTimeout(()=>{if(G&&!G.ended)finishDeal(res)},900);
+}
+
+/* ---- مشروع وهمي (same steps as before) ---- */
+async function proj27(){
+  if(!G||G.ended||G.paused)return;G.paused=true;const my=token;
+  const ask=(h,opts)=>new Promise(res=>{overlay('<h2>قيدها</h2><p class="nt"></p><div class="btns col"></div>');$('ovb').querySelector('.nt').textContent=h;
+    const bt=$('ovb').querySelector('.btns');for(const [t,v,cls] of opts){const x=document.createElement('button');x.textContent=t;if(cls)x.className=cls;x.onclick=()=>res(v);bt.appendChild(x)}});
+  const ts=qaidTargets();const tg=ts.length===1?ts[0]:await ask('على مين تقيّد؟',ts.map(p=>[NAMES[p]+' (أعلن '+G.decl[p]+')',p]).concat([['إلغاء',null,'ghost']]));
+  if(tg==null){closeOv();G.paused=false;return}
+  const g=await ask(NAMES[tg]+' أعلن '+G.decl[tg]+'. وش الغلط بالضبط؟',guessOpts(tg).map(x=>[guessLabel(x),x]).concat([['إلغاء',null,'ghost']]));
+  closeOv();if(g==null){G.paused=false;return}
+  if(my!==token)return;token++;userResolve=null;G.paused=false;SFX.qaid();announce(0,pick(LINES.qaid),true);
+  const res=resolveQaid(0,tg,g);G.q27={type:'مشروع',ok:!!(res&&res.correct)};finishDeal(res);
+}
+
+/* ---- the «اكشف الورق» screen ---- */
+function screen27(){
+  if(!G||G.ended||!G.mode||G.paused)return;G.paused=true;const my=token;
+  const H=G.mode==='hokm';
+  let ty='قاطع',bad=null,proof=null,left=60,iv=null,done=false;
+  const box=document.createElement('div');box.id='qd27';
+  box.innerHTML='<div class="hd27"><div class="r1"><span class="lb">نوع القيد</span><span class="pr" id="qp27"></span></div><div class="r2" id="qt27"></div></div>'
+    +'<div class="ls27" id="ql27"></div>'
+    +'<div class="ft27"><button id="qx27" class="x">إلغاء</button><span class="who"><i id="qtm27">60</i><b>المقيد:</b> <span id="qw27"></span></span><button id="qgo27" disabled>قيدها</button></div>';
+  document.body.appendChild(box);$('qw27').textContent=NAMES[0]||'أنت';
+  const close=()=>{clearInterval(iv);box.remove()};
+  // tricks so far
+  const tricks=G.hist.map((h,i)=>({i,cards:h.cards}));if(G.trick.length&&G.trick.length<4)tricks.push({i:G.hist.length,cards:G.trick,cur:true});
+  const tile=(p,c,where)=>{const w=document.createElement('div');w.className='qc27'+(team(p)===0?' mine':'');w.dataset.k=key(c);w.dataset.p=p;w.dataset.w=where;w.appendChild(cardEl(c));
+    if(team(p)!==0)w.onclick=()=>tap(p,c,where);return w};
+  const L=$('ql27');
+  if(!tricks.length){const e=document.createElement('p');e.className='em27';e.textContent='ما انلعب ورق للحين';L.appendChild(e)}
+  tricks.forEach(h=>{const d=document.createElement('div');d.className='tr27';d.innerHTML='<b>الأكلة '+(h.i+1)+'</b>';const row=document.createElement('div');row.className='rw27';
+    h.cards.forEach(({p,c})=>row.appendChild(tile(p,c,'t'+h.i)));d.appendChild(row);L.appendChild(d)});
+  // every player's remaining cards
+  const g=document.createElement('div');g.className='hs27';
+  [1,3,0,2].forEach(p=>{const d=document.createElement('div');d.className='hh27'+(team(p)===0?' mine':'');d.innerHTML='<b>'+NAMES[p]+'</b>';const row=document.createElement('div');row.className='rw27';
+    G.hands[p].forEach(c=>row.appendChild(tile(p,c,'h')));if(!G.hands[p].length)row.innerHTML='<i>ما بقى ورق</i>';d.appendChild(row);g.appendChild(d)});
+  L.appendChild(g);
+  // type buttons
+  T27.forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=v;
+    const on=v==='قاطع'||(H&&(v!=='قادم بالحكم'||G.closed));b.disabled=!on;b.onclick=()=>{if(done)return;ty=v;sync()};$('qt27').appendChild(b)});
+  function tap(p,c,where){if(done)return;const k=key(c);
+    if(bad&&key(bad.c)===k){bad=null;proof=null;return sync()}
+    if(proof&&key(proof.c)===k){proof=null;return sync()}
+    if(!bad){if(where==='h')return toast('اختار من الورق اللي انلعب');bad={p,c,where};return sync()}
+    if(p!==bad.p)return toast('ورقة الكشف لازم تكون من نفس اللاعب ('+NAMES[bad.p]+')');
+    proof={p,c,where};sync()}
+  function sync(){
+    const pr=$('qp27');
+    if(done)return;
+    if(!bad)pr.innerHTML='أختر الورقة التي <em class="r">تم الغش بها</em>';
+    else if(!proof)pr.innerHTML='أختر الورقة التي <em class="g">كشفت الغش</em>';
+    else pr.textContent='قيدها';
+    box.querySelectorAll('#qt27 button').forEach(b=>b.classList.toggle('on',b.dataset.t===ty));
+    box.querySelectorAll('.qc27').forEach(e=>{e.classList.toggle('bad',!!bad&&e.dataset.k===key(bad.c));e.classList.toggle('prf',!!proof&&e.dataset.k===key(proof.c))});
+    $('qgo27').disabled=!(ty&&bad&&proof)}
+  // is the proof card real evidence for this type?
+  function check(){
+    const tg=bad.p;const v=G.viol.find(x=>x.p===tg&&x.type===ty&&!x.caught&&x.c&&key(x.c)===key(bad.c));if(!v)return null;
+    const t=v.t;const pc=proof.c;
+    const later=G.hist.some((h,i)=>i>t&&h.cards.some(x=>x.p===tg&&key(x.c)===key(pc)))||(G.hist.length>t&&G.trick.some(x=>x.p===tg&&key(x.c)===key(pc)))||G.hands[tg].some(x=>key(x)===key(pc));
+    if(!later)return null;
+    const trk=t<G.hist.length?G.hist[t].cards:G.trick;const led=trk.length?trk[0].c.s:null;
+    if(ty==='قاطع')return led!=null&&pc.s===led?v:null;
+    if(ty==='ماكبر')return isT(pc,G)?v:null;
+    if(ty==='ما دق حكم')return isT(pc,G)?v:null;
+    if(ty==='قادم بالحكم')return !isT(pc,G)?v:null;
+    return null}
+  $('qx27').onclick=()=>{if(done)return;close();G.paused=false};
+  $('qgo27').onclick=()=>{
+    if(done||!ty||!bad||!proof)return;if(my!==token||!G||G.ended){close();if(G)G.paused=false;return}
+    done=true;clearInterval(iv);token++;userResolve=null;SFX.qaid();
+    const v=check();const tg=bad.p;
+    // resolve on exactly this card (or force a wrong qaid when the proof doesn't hold)
+    const hide=G.viol.filter(x=>x.p===tg&&x.type===ty&&!x.caught&&x!==v);hide.forEach(x=>x.caught=true);
+    const res=resolveViol(0,tg,ty);hide.forEach(x=>x.caught=false);
+    G.q27={type:lbl27(ty),ok:res.correct};
+    // result view
+    $('qt27').remove();
+    const pr=$('qp27');pr.className='pr res '+(res.correct?'ok':'no');pr.textContent=res.correct?'يوجد غش':'لا يوجد غش';
+    box.querySelector('.lb').textContent='نوع القيد : '+lbl27(ty);
+    const go=$('qgo27');go.textContent='إغلاق';go.disabled=false;$('qx27').style.visibility='hidden';
+    let k=5;$('qtm27').textContent=k;
+    const fin=()=>{if(!box.isConnected)return;close();if(!G||G.ended)return;G.paused=false;finishDeal(res)};
+    go.onclick=fin;const iv2=setInterval(()=>{k--;const t=$('qtm27');if(t)t.textContent=k;if(k<=0){clearInterval(iv2);fin()}},1000);
+  };
+  iv=setInterval(()=>{left--;const t=$('qtm27');if(t)t.textContent=left;if(left<=0){close();if(G)G.paused=false;toast('خلص وقت القيد')}},1000);
+  sync();
+}
+
+/* ---- النشرة: who called the qaid and how it went ---- */
+const _ov27=overlay;overlay=function(h){const r=_ov27.apply(this,arguments);
+  if(G&&G.q27&&typeof h==='string'&&h.indexOf('ns22')>=0){const q=G.q27;setTimeout(()=>{const ns=document.querySelector('#ovb .ns22');if(!ns||ns.querySelector('.q27'))return;
+    const a=document.createElement('div');a.className='q27';a.innerHTML='<b>المقيد:</b> <span></span>';a.querySelector('span').textContent=NAMES[0]+' · '+q.type;
+    const b=document.createElement('div');b.className='q27';b.innerHTML='<b>نتيجة القيد:</b> <span class="'+(q.ok?'w':'l')+'">'+(q.ok?'صحيح':'خاطئ')+'</span>';ns.append(a,b)},0)}
+  return r};
+
+const st=document.createElement('style');st.textContent=`
+#qm27{position:fixed;z-index:45;display:flex;flex-direction:column;gap:8px;direction:rtl}
+#qm27 button{min-width:128px;min-height:44px;border-radius:12px;background:linear-gradient(#f4f4f6,#cfcfd4);color:#2a2a2e;font-size:16px;font-weight:900;border:1px solid #0003;box-shadow:0 3px 8px #0007}
+#qm27 button:disabled{background:#8e8e93;color:#d0d0d4;opacity:1}
+#qd27{position:fixed;inset:0;z-index:40;background:#1b1b1d;color:#fff;display:flex;flex-direction:column;direction:rtl;padding-top:env(safe-area-inset-top)}
+#qd27 .hd27{background:#2a2a2d;padding:10px 10px 8px;box-shadow:0 3px 10px #000a}
+#qd27 .r1{display:flex;gap:8px;align-items:stretch}
+#qd27 .lb{flex:0 0 auto;display:grid;place-items:center;padding:6px 12px;border-radius:10px;background:#333337;font-size:14px;font-weight:900;border:1px solid #fff1}
+#qd27 .pr{flex:1;display:grid;place-items:center;padding:6px 8px;border-radius:10px;background:#333337;font-size:13px;white-space:nowrap;font-weight:800;border:1px solid #fff1;text-align:center}
+#qd27 .pr em{font-style:normal;font-weight:900}#qd27 .pr em.r{color:#ff3b3b}#qd27 .pr em.g{color:#39e639}
+#qd27 .pr.res{font-size:16px;font-weight:900}#qd27 .pr.res.no{background:linear-gradient(#ff5a6a,#d81e3a)}#qd27 .pr.res.ok{background:linear-gradient(#5fd86a,#239a35)}
+#qd27 .r2{display:flex;gap:6px;margin-top:8px}
+#qd27 .r2 button{flex:1 1 0;min-width:0;min-height:38px;padding:2px 4px;border-radius:10px;font-size:12.5px;font-weight:900;background:linear-gradient(#e9e9ec,#bdbdc2);color:#2a2a2e;border:1px solid #0004}
+#qd27 .r2 button.on{background:linear-gradient(#ffffff,#e0e0e4);box-shadow:0 0 0 2px #ffd36a}
+#qd27 .r2 button:disabled{opacity:.35}
+#qd27 .ls27{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px}
+#qd27 .tr27,#qd27 .hh27{background:#0f0f10;border-radius:12px;overflow:hidden;flex-shrink:0}
+#qd27 .hs27{flex-shrink:0}
+#qd27 .tr27>b,#qd27 .hh27>b{display:block;background:#2e2e31;padding:5px 12px;font-size:13px;text-align:right}
+#qd27 .rw27{display:flex;justify-content:center;gap:4px;padding:10px 6px;direction:ltr;flex-wrap:wrap}
+#qd27 .rw27 i{font-size:12px;opacity:.6;font-style:normal;padding:12px}
+#qd27 .qc27{cursor:pointer;border-radius:8px;transition:transform .12s}
+#qd27 .qc27 .card{--cw:min(17vw,66px);width:var(--cw)!important;height:calc(var(--cw)*1.4)!important;margin:0!important;position:relative!important;transform:none!important}
+#qd27 .hs27{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#qd27 .hh27 .qc27 .card{--cw:min(10.5vw,40px)}
+#qd27 .rw27{align-items:flex-start}
+#qd27 .hh27 .rw27{gap:2px}
+#qd27 .mine .card,#qd27 .qc27.mine .card{filter:grayscale(.2) brightness(.72)}
+#qd27 .qc27.mine{cursor:default}
+#qd27 .qc27.bad .card{background:#ffb3bd!important;box-shadow:0 0 0 3px #ff4d63}
+#qd27 .qc27.bad .card img{opacity:.62}
+#qd27 .qc27.prf .card{background:#b5f5b0!important;box-shadow:0 0 0 3px #3fd24b}
+#qd27 .qc27.prf .card img{opacity:.62}
+#qd27 .em27{text-align:center;opacity:.7}
+#qd27 .ft27{display:flex;align-items:center;gap:8px;padding:10px 10px calc(12px + env(safe-area-inset-bottom));background:#2a2a2d}
+#qd27 .ft27 button{min-height:46px;border-radius:12px;min-width:92px;font-weight:900}
+#qd27 #qgo27{background:linear-gradient(#f4f4f6,#cfcfd4);color:#2a2a2e}#qd27 #qgo27:disabled{opacity:.4}
+#qd27 #qx27{background:transparent;border:1px solid #fff4;color:#fff}
+#qd27 .who{flex:1;display:flex;align-items:center;gap:6px;justify-content:center;background:#333337;border-radius:12px;padding:8px 10px;font-size:13px}
+#qd27 .who i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #ffd36a;font-weight:900}
+.ns22 .q27 .w{color:#2e9e4f;font-weight:900}.ns22 .q27 .l{color:#c62828;font-weight:900}
+`;document.head.appendChild(st);
+}
