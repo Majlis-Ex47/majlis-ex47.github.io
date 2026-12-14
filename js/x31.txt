@@ -1,0 +1,82 @@
+/* ---------- v35 (beta): الدوريات الأسبوعية — 3 دوريات في نفس الوقت (الصكّة · القهوة · البطولة)، كل دوري 20 لاعب، الأسبوع من الإثنين للأحد، المراكز الأولى تاخذ عملات وتطلع درجة (برونزي ← فضي ← ذهبي ← ماسي) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const LG31=[['quick','دوري الصكّة','الفوز +3 · الخسارة +1'],['full','دوري القهوة','فوز القهوة +10 · الخسارة +2'],['tour','دوري البطولة','كل مرحلة تعديها +4']];
+const DIV31=[['برونزي','#c07a3a'],['فضي','#aab4be'],['ذهبي','#ffc61a'],['ماسي','#5fd3ff']];
+const PRIZE31=[500,300,150];
+const BOTN31=['بوراشد','أبو سالم','حمدان','بوخالد','راشد','سلطان','مبارك','بوسيف','خليفة','جاسم','ذياب','مطر','بوماجد','سعيد','عبيد','هزاع','منصور','بوحمد','ظاهر','فلاح','بطي','حارب','شما','بوعلي','مايد','نهيان','زايد','عيسى','بوهلال','ناصر'];
+function wk31(d){d=d||new Date();const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+const wkKey31=d=>{const x=wk31(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
+function rng31(seed){let s=0;for(const ch of String(seed))s=(s*31+ch.charCodeAt(0))>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+save.lg31=Object.assign({wk:'',div:{quick:0,full:0,tour:0},on:{quick:true,full:true,tour:false},me:{quick:0,full:0,tour:0},hist:[]},save.lg31||{});
+const L=save.lg31;
+/* bots: steady weekly growth based on the hour of the week, so the table moves while you play */
+function table31(k){const div=L.div[k]||0;const r=rng31(L.wk+k+div);const start=wk31().getTime();const p=Math.min(1,(Date.now()-start)/(7*864e5));
+  const names=BOTN31.filter(n=>n!==(save.name||'')).sort(()=>r()-.5).slice(0,19);
+  const mul=k==='full'?3.2:k==='tour'?1.6:1;
+  const rows=names.map((n,i)=>{const pace=(.25+r()*1.1)*(1+div*.35);const cur=Math.round((pace*60*mul)*Math.pow(p,.85+r()*.3));return {n,pts:cur,me:false,f:(i*7+div*3)%40}});
+  rows.push({n:save.name||'أنت',pts:L.me[k]||0,me:true,f:save.avatar||0});rows.sort((a,b)=>b.pts-a.pts);return rows}
+function rollWeek31(){const now=wkKey31();if(L.wk===now)return;
+  if(L.wk){const res=[];LG31.forEach(([k,n])=>{if(!L.on[k])return;const t=table31(k);const pos=t.findIndex(x=>x.me)+1;let prize=pos<=3?PRIZE31[pos-1]:0;
+      if(prize){save.coins28=(save.coins28||0)+prize}
+      if(pos<=3&&L.div[k]<DIV31.length-1)L.div[k]++;else if(pos>=18&&L.div[k]>0)L.div[k]--;
+      res.push({k,n,pos,prize,div:L.div[k]})});
+    if(res.length){L.hist.unshift({wk:L.wk,res});L.hist=L.hist.slice(0,8);setTimeout(()=>{const g=res.filter(x=>x.prize);toast(g.length?'🏆 الدوري خلص: '+g.map(x=>x.n+' المركز '+x.pos+' (+'+x.prize+' عملة)').join(' · '):'الدوري الأسبوعي خلص · بدأ أسبوع جديد')},2200)}}
+  L.wk=now;L.me={quick:0,full:0,tour:0};persist()}
+rollWeek31();
+
+/* points from your results */
+const _fd31=finishDeal;finishDeal=function(q){const kind=G&&G.kind;const r=_fd31.apply(this,arguments);
+  try{if(!G||!G.lastCalc||G.lg31done||(typeof devOn==='function'&&devOn()))return r;rollWeek31();const g=G.lastCalc.g;let add=0;
+    if(kind==='quick'){const win=g[0]!==g[1]?g[0]>g[1]:G.taken[0]>G.taken[1];add=win?3:1;if(G.tricks&&G.tricks[0]===8)add+=2}
+    else if(kind==='full'&&(G.total[0]>=152||G.total[1]>=152)){add=G.total[0]>G.total[1]?10:2}
+    else if(kind==='tour'){const win=g[0]!==g[1]?g[0]>g[1]:G.taken[0]>G.taken[1];add=win?4:0}
+    const k=kind==='quick'?'quick':kind==='full'?'full':kind==='tour'?'tour':null;
+    if(k&&add&&L.on[k]){G.lg31done=1;L.me[k]=(L.me[k]||0)+add;persist();setTimeout(()=>toast('🏆 '+LG31.find(x=>x[0]===k)[1]+': +'+add+' نقطة'),1500)}}catch(e){}
+  return r};
+
+/* the leagues sheet */
+function left31(){const end=wk31().getTime()+7*864e5;const ms=end-Date.now();const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return (d?d+' يوم و':'')+h+' ساعة'}
+function face31(n){try{return faceSVG(n)}catch(e){return ''}}
+function openLeague31(k){rollWeek31();const old=$('lg31');if(old)old.remove();k=k||LG31.find(x=>L.on[x[0]])&&LG31.find(x=>L.on[x[0]])[0]||'quick';
+  const d=document.createElement('div');d.id='lg31';
+  d.innerHTML='<div class="bx31"><div class="hd31"><button class="x" aria-label="إغلاق">✕</button><h3>🏆 الدوريات الأسبوعية</h3><small>ينتهي بعد '+left31()+'</small></div>'
+   +'<div class="tb31">'+LG31.map(([kk,n])=>'<button data-k="'+kk+'" class="'+(kk===k?'on':'')+'">'+n+(L.on[kk]?' ✓':'')+'</button>').join('')+'</div><div class="bd31" id="bd31"></div></div>';
+  document.body.appendChild(d);d.querySelector('.x').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
+  d.querySelectorAll('.tb31 button').forEach(b=>b.onclick=()=>openLeague31(b.dataset.k));
+  const B=$('bd31');const info=LG31.find(x=>x[0]===k);const dv=DIV31[L.div[k]||0];const cnt=Object.values(L.on).filter(Boolean).length;
+  if(!L.on[k]){B.innerHTML='<div class="jn31"><h4>'+info[1]+'</h4><p>'+info[2]+'</p><p>20 لاعب · الأوائل الثلاثة: '+PRIZE31.join(' / ')+' عملة ويطلعون درجة</p>'+(cnt>=3?'<p class="w">مشترك في 3 دوريات (الحد)</p>':'<button class="go">اشترك</button>')+'</div>';
+    const go=B.querySelector('.go');if(go)go.onclick=()=>{L.on[k]=true;persist();openLeague31(k)};return}
+  const t=table31(k);const me=t.findIndex(x=>x.me);
+  B.innerHTML='<div class="dv31" style="--c:'+dv[1]+'"><b>الدرجة: '+dv[0]+'</b><span>'+info[2]+'</span></div>'
+   +'<div class="mine31">مركزك <b>'+(me+1)+'</b> من 20 · نقاطك <b>'+(L.me[k]||0)+'</b></div>'
+   +'<ol class="ls31">'+t.map((x,i)=>'<li class="'+(x.me?'me ':'')+(i<3?'up ':'')+(i>=17?'dn':'')+'"><em>'+(i+1)+'</em><span class="f">'+face31(x.f)+'</span><b></b><i>'+x.pts+'</i>'+(i<3?'<small>🪙'+PRIZE31[i]+'</small>':'')+'</li>').join('')+'</ol>'
+   +'<p class="nt31">الثلاثة الأوائل يطلعون درجة وياخذون عملات · آخر ثلاثة ينزلون درجة</p><button class="off31">إلغاء الاشتراك في هالدوري</button>';
+  B.querySelectorAll('.ls31 li b').forEach((e,i)=>e.textContent=t[i].n);
+  B.querySelector('.off31').onclick=()=>{L.on[k]=false;persist();openLeague31(k)};
+  const m=B.querySelector('li.me');if(m)setTimeout(()=>m.scrollIntoView({block:'center'}),60)}
+window.openLeague31=openLeague31;
+/* entry: on the tournament banner area of the home page */
+const _rm31=renderMenu;renderMenu=function(){const r=_rm31.apply(this,arguments);try{if(!$('lgb31')){const tb=document.querySelector('#scrMenu .tb');const g=$('gf28');if(tb){const b=document.createElement('button');b.id='lgb31';b.className='ib glass';b.setAttribute('aria-label','الدوريات');b.innerHTML='<span style="font-size:17px">🏅</span>';b.onclick=()=>openLeague31();(g||tb.querySelector('.ib.glass')).before(b)}}}catch(e){}return r};
+setTimeout(()=>{try{renderMenu()}catch(e){}},1800);
+
+const st=document.createElement('style');st.textContent=`
+#lg31{position:fixed;inset:0;z-index:86;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl}
+#lg31 .bx31{width:100%;max-width:460px;height:92vh;display:flex;flex-direction:column;background:#1d1d1f;color:#fff;border-radius:22px 22px 0 0;overflow:hidden;animation:up28 .3s cubic-bezier(.2,.9,.3,1)}
+#lg31 .hd31{position:relative;padding:14px 14px 6px;text-align:center}#lg31 .hd31 h3{margin:0;font-size:20px;color:#ffc61a}#lg31 .hd31 small{color:#aaa}
+#lg31 .x{position:absolute;top:10px;left:12px;width:36px;height:36px;border-radius:50%;background:#333;color:#fff;border:0}
+#lg31 .tb31{display:flex;gap:6px;padding:8px}#lg31 .tb31 button{flex:1;min-height:44px;border-radius:12px;background:#2c2c2f;color:#ddd;font-weight:900;font-size:13px;border:0}#lg31 .tb31 button.on{background:#ffc61a;color:#1d1d1f}
+#lg31 .bd31{flex:1;overflow:auto;padding:4px 12px calc(16px + env(safe-area-inset-bottom))}
+#lg31 .dv31{display:flex;justify-content:space-between;align-items:center;background:#2a2a2d;border-inline-start:6px solid var(--c);border-radius:12px;padding:10px 12px;margin-bottom:8px}#lg31 .dv31 b{color:var(--c);font-size:16px}#lg31 .dv31 span{font-size:12px;color:#bbb}
+#lg31 .mine31{text-align:center;margin:6px 0 10px;font-size:15px}#lg31 .mine31 b{color:#ffc61a;font-size:18px}
+#lg31 .ls31{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#lg31 .ls31 li{display:flex;align-items:center;gap:8px;background:#262628;border-radius:12px;padding:6px 10px;min-height:44px}
+#lg31 .ls31 li em{font-style:normal;width:24px;text-align:center;font-weight:900;color:#aaa}
+#lg31 .ls31 li .f{width:32px;height:32px;border-radius:50%;overflow:hidden;background:#ddd;flex:0 0 auto}#lg31 .ls31 li .f svg{width:100%;height:100%;display:block}
+#lg31 .ls31 li b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lg31 .ls31 li i{font-style:normal;font-weight:900;color:#ffc61a}
+#lg31 .ls31 li small{font-size:11px;color:#ffd34d;margin-inline-start:4px}
+#lg31 .ls31 li.up{background:#2c2a1c}#lg31 .ls31 li.dn{background:#2c1c1c}#lg31 .ls31 li.me{background:#c8102e;box-shadow:0 0 0 2px #fff4}#lg31 .ls31 li.me em,#lg31 .ls31 li.me i{color:#fff}
+#lg31 .nt31{text-align:center;font-size:12px;color:#999}#lg31 .off31{display:block;margin:6px auto 0;background:none;border:0;color:#888;text-decoration:underline;font-size:13px}
+#lg31 .jn31{text-align:center;padding:30px 10px}#lg31 .jn31 h4{font-size:22px;margin:0 0 8px;color:#ffc61a}#lg31 .jn31 p{color:#ccc}#lg31 .jn31 .w{color:#ff8a80}
+#lg31 .jn31 .go{min-height:50px;padding:0 40px;border-radius:25px;background:#ffc61a;color:#1d1d1f;font-weight:900;font-size:17px;border:3px solid #000;margin-top:10px}
+`;document.head.appendChild(st);
+}

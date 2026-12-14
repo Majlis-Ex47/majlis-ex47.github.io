@@ -23,7 +23,7 @@
 #net9 .res9{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#1d1d1fee;border:2px solid #e0b74a;border-radius:18px;padding:12px 18px;text-align:center;z-index:8;min-width:220px}#net9 .res9 b{display:block;font-size:22px;color:#ffd54a}#net9 .res9 button{margin-top:8px}
 body[data-scr="scrNet"] header.top,body[data-scr="scrNet"] .nav9{display:none!important}`;document.head.appendChild(st)})();
 
-let NET=null;
+let NET=null;try{Object.defineProperty(window,"NET9",{get:()=>NET,configurable:true})}catch(e){}
 const netRemote=p=>!!(NET&&NET.host&&p>0&&NET.seats&&NET.seats[p]);
 const CODE9='ABCDEFGHJKLMNPQRSTUVWXYZ';const newCode9=()=>Array.from({length:4},()=>CODE9[Math.random()*CODE9.length|0]).join('');
 const seatOrder9=[2,1,3];

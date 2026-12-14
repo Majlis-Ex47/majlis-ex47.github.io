@@ -1,0 +1,74 @@
+/* ---------- v36 (beta): الغرف الصوتية — تكلّم ربعك بالصوت داخل المجلس الأونلاين (زر 🎙 في الطاولة)، وفيه «الديوانية الصوتية» العامة لأي أحد أونلاين. صوت مباشر بين الأجهزة (WebRTC) والإشارات تمر عبر Firebase ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const ICE32={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+let V=null; // {room,me,stream,pcs:{},unsub:[],muted,names:{}}
+const R=p=>FB9.D.ref(FB9.db,p);
+function vpath(room){return 'rooms/'+room+'/voice'}
+async function joinVoice32(room,label){
+  if(!window.FB9||!FB9.ok||!FB9.uid){toast('الغرف الصوتية تحتاج تسجيل دخول أونلاين');return false}
+  if(V&&V.room===room)return true;if(V)leaveVoice32();
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}catch(e){toast('ما قدرنا نشغّل المايك · اسمح للمتصفح يستخدمه');return false}
+  const D=FB9.D;V={room,label:label||'الغرفة الصوتية',me:FB9.uid,stream,pcs:{},unsub:[],muted:false,names:{},peers:{}};
+  const meRef=R(vpath(room)+'/peers/'+V.me);
+  await D.set(meRef,{n:String(save.name||'لاعب').slice(0,16),t:D.serverTimestamp(),m:false});try{D.onDisconnect(meRef).remove()}catch(e){}
+  try{D.onDisconnect(R(vpath(room)+'/sig/'+V.me)).remove()}catch(e){}
+  V.unsub.push(D.onValue(R(vpath(room)+'/peers'),s=>{const ps=s.val()||{};V.peers=ps;
+    Object.keys(V.pcs).forEach(id=>{if(!ps[id])dropPeer(id)});
+    Object.keys(ps).forEach(id=>{if(id===V.me||V.pcs[id])return;if(V.me<id)call(id)});ui32()}));
+  V.unsub.push(D.onChildAdded(R(vpath(room)+'/sig/'+V.me),async s=>{const m=s.val();D.remove(s.ref);if(!m||!V)return;
+    try{if(m.type==='offer'){const pc=peer(m.from);await pc.setRemoteDescription({type:'offer',sdp:m.sdp});const a=await pc.createAnswer();await pc.setLocalDescription(a);send(m.from,{type:'answer',sdp:a.sdp})}
+      else if(m.type==='answer'){const pc=V.pcs[m.from];if(pc)await pc.setRemoteDescription({type:'answer',sdp:m.sdp})}
+      else if(m.type==='ice'){const pc=V.pcs[m.from];if(pc&&m.c)await pc.addIceCandidate(m.c)}}catch(e){}}));
+  ui32();toast('🎙 دخلت '+V.label);return true}
+function send(to,msg){msg.from=V.me;FB9.D.push(R(vpath(V.room)+'/sig/'+to),msg)}
+function peer(id){if(V.pcs[id])return V.pcs[id];const pc=new RTCPeerConnection(ICE32);V.pcs[id]=pc;
+  V.stream.getTracks().forEach(t=>pc.addTrack(t,V.stream));
+  pc.onicecandidate=e=>{if(e.candidate)send(id,{type:'ice',c:e.candidate.toJSON()})};
+  pc.ontrack=e=>{let a=document.getElementById('va32_'+id);if(!a){a=document.createElement('audio');a.id='va32_'+id;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.play&&a.play().catch(()=>{});talkMeter(id,e.streams[0])};
+  pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))dropPeer(id);ui32()};return pc}
+async function call(id){const pc=peer(id);const o=await pc.createOffer({offerToReceiveAudio:true});await pc.setLocalDescription(o);send(id,{type:'offer',sdp:o.sdp})}
+function dropPeer(id){const pc=V&&V.pcs[id];if(pc){try{pc.close()}catch(e){}delete V.pcs[id]}const a=document.getElementById('va32_'+id);if(a)a.remove()}
+let AC=null;function talkMeter(id,stream){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const an=AC.createAnalyser();an.fftSize=256;AC.createMediaStreamSource(stream).connect(an);const buf=new Uint8Array(an.frequencyBinCount);
+  const tick=()=>{if(!V||!V.pcs[id])return;an.getByteFrequencyData(buf);const v=buf.reduce((a,b)=>a+b,0)/buf.length;const e=document.querySelector('#vp32 [data-id="'+id+'"]');if(e)e.classList.toggle('talk',v>18);requestAnimationFrame(tick)};tick()}catch(e){}}
+function mute32(){if(!V)return;V.muted=!V.muted;V.stream.getAudioTracks().forEach(t=>t.enabled=!V.muted);try{FB9.D.update(R(vpath(V.room)+'/peers/'+V.me),{m:V.muted})}catch(e){}ui32()}
+function leaveVoice32(){if(!V)return;const v=V;V=null;v.unsub.forEach(u=>{try{u()}catch(e){}});Object.keys(v.pcs).forEach(id=>{try{v.pcs[id].close()}catch(e){}const a=document.getElementById('va32_'+id);if(a)a.remove()});
+  v.stream.getTracks().forEach(t=>t.stop());try{FB9.D.remove(R(vpath(v.room)+'/peers/'+v.me))}catch(e){}ui32()}
+/* floating voice pill */
+function ui32(){let p=$('vp32');if(!V){if(p)p.remove();btn32();return}
+  if(!p){p=document.createElement('div');p.id='vp32';document.body.appendChild(p)}
+  const ps=V.peers||{};const ids=Object.keys(ps);
+  p.innerHTML='<div class="hd"><b>🎙 '+V.label+'</b><small>'+ids.length+' بالغرفة</small></div><div class="ps">'+ids.map(id=>'<span data-id="'+id+'" class="'+(ps[id].m?'mu ':'')+(id===V.me?'me':'')+'"><i>'+(ps[id].m?'🔇':'🎙')+'</i><b></b></span>').join('')+'</div><div class="bt"><button class="mu">'+(V.muted?'شغّل المايك':'اكتم')+'</button><button class="lv">اطلع</button></div>';
+  p.querySelectorAll('.ps span b').forEach((b,i)=>b.textContent=ps[ids[i]].n||'لاعب');
+  p.querySelector('.mu').onclick=mute32;p.querySelector('.lv').onclick=leaveVoice32;btn32()}
+/* a 🎙 button on the table when you're in an online majlis */
+function btn32(){const g=$('scrGame');const net=window.NET9;let b=$('vb32');
+  if(g&&net&&net.room&&!g.classList.contains('hide')){if(!b){b=document.createElement('button');b.id='vb32';g.appendChild(b)}
+    const on=V&&V.room===net.room;b.textContent=on?'🎙 بالصوت':'🎙 صوت';b.classList.toggle('on',!!on);b.onclick=()=>on?mute32():joinVoice32(net.room,'صوت المجلس')}
+  else if(b)b.remove()}
+setInterval(btn32,1500);
+function openVoice32(){const net=window.NET9;
+  if(net&&net.room)return joinVoice32(net.room,'صوت المجلس');
+  const d=document.createElement('div');d.id='vr32';
+  d.innerHTML='<div class="bx"><button class="x">✕</button><h3>🎧 الغرف الصوتية</h3><p>كلّم ربعك بالصوت. داخل أي مجلس أونلاين يطلع لك زر 🎙 فوق الطاولة.</p>'
+   +'<button class="go" data-r="vpub">🎙 ادخل «الديوانية الصوتية» العامة</button><button class="go2" data-a="mk">سوّ مجلس مع ربعك وتكلموا فيه</button>'
+   +'<p class="nt">الصوت يروح مباشرة بين الأجهزة. بعض شبكات الجوال تسكّر هالنوع من الاتصال، فإذا ما سمعتوا بعض جرّبوا الواي فاي.</p></div>';
+  document.body.appendChild(d);const cl=()=>d.remove();d.querySelector('.x').onclick=cl;d.onclick=e=>{if(e.target===d)cl()};
+  d.querySelector('.go').onclick=async()=>{cl();await joinVoice32('vpub','الديوانية الصوتية')};
+  d.querySelector('.go2').onclick=()=>{cl();try{goMenu()}catch(e){}const b=[...document.querySelectorAll('#scrMenu button')].find(x=>x.textContent.indexOf('سوّ مجلس')>=0);b&&b.click()}}
+window.openVoice32=openVoice32;window.leaveVoice32=leaveVoice32;
+addEventListener('pagehide',()=>{try{leaveVoice32()}catch(e){}});
+const st=document.createElement('style');st.textContent=`
+#vp32{position:fixed;z-index:75;top:calc(96px + env(safe-area-inset-top));left:8px;width:170px;background:#141415ee;color:#fff;border-radius:14px;padding:8px;border:1px solid #ffffff22;direction:rtl;box-shadow:0 6px 18px #0008}
+#vp32 .hd{display:flex;justify-content:space-between;align-items:center;font-size:12px}#vp32 .hd small{color:#aaa}
+#vp32 .ps{display:flex;flex-direction:column;gap:3px;margin:6px 0;max-height:150px;overflow:auto}
+#vp32 .ps span{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 6px;border-radius:8px;background:#262628}#vp32 .ps span.talk{background:#1f8a3b}#vp32 .ps span.mu{opacity:.6}#vp32 .ps span.me b::after{content:' (أنت)';color:#aaa;font-weight:400}
+#vp32 .ps i{font-style:normal}#vp32 .ps b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vp32 .bt{display:flex;gap:4px}#vp32 .bt button{flex:1;min-height:34px;border-radius:10px;font-size:12px;font-weight:900;border:0;background:#333;color:#fff}#vp32 .bt .lv{background:#c8102e}
+#vb32{position:absolute;z-index:25;top:calc(100px + env(safe-area-inset-top));left:8px;min-height:38px;padding:0 12px;border-radius:19px;background:#000b;color:#fff;font-weight:900;border:1px solid #fff3;font-size:13px}#vb32.on{background:#1f8a3b}
+#vr32{position:fixed;inset:0;z-index:86;background:#000a;display:flex;align-items:center;justify-content:center;direction:rtl;padding:16px}
+#vr32 .bx{position:relative;max-width:400px;width:100%;background:#1d1d1f;color:#fff;border-radius:20px;padding:18px;text-align:center}
+#vr32 .x{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;border:0;background:#333;color:#fff}
+#vr32 h3{margin:0 0 6px;color:#ffc61a}#vr32 p{color:#ccc;font-size:14px}#vr32 .nt{font-size:12px;color:#999}
+#vr32 .go,#vr32 .go2{display:block;width:100%;min-height:50px;border-radius:25px;font-weight:900;font-size:16px;margin-top:10px;border:0}#vr32 .go{background:#ffc61a;color:#1d1d1f}#vr32 .go2{background:#333;color:#fff}
+`;document.head.appendChild(st);
+}
