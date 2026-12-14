@@ -1,0 +1,33 @@
+/* ---------- v37: اللعب بالصوت — زر 🎙 في الطاولة: تقول «صن / حكم / بس / ولا / أشكل / دبل / سوا / قيدها» أو اسم الورقة («إكة شريحة»، «عشرة هاص»، «ولد ديمن») واللعبة تنفّذها ---------- */
+{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(save.vp33===undefined)save.vp33=true;
+const RW=[[/سبع|^7$|\b7\b/,'7'],[/ثمان|\b8\b/,'8'],[/تسع|\b9\b/,'9'],[/عشر|\b10\b/,'10'],[/ولد|شب|جاك|جك/,'J'],[/بنت|ملكة|ملكه|كيو/,'Q'],[/شايب|شيب|ملك|كنق|كينج/,'K'],[/[إاأآ]ك[ةه]|[إاأآ]كا|آس|اس\b|إص|اص/,'A']];
+const SW=[[/شري[حا]|سبيت|بستوني|شريح/,0],[/هاص|هاس|هارت|قلب|كب[ةه]/,1],[/سباتي|سبات|كلفس|اسباتي/,2],[/ديمن|دايمن|ديناري|الماس|ألماس|ديم/,3]];
+const CMD=[[/صن/,'صن'],[/حكم ثاني/,'حكم ثاني'],[/حكم/,'حكم'],[/أشكل|اشكل/,'أشكل'],[/^ولا|ولا$/,'ولا'],[/^بس|بس$|باس/,'بس'],[/دبل/,'دبل'],[/ثري/,'ثري'],[/فور/,'فور'],[/قهو[ةه]/,'قهوة'],[/سوا/,'__sawa'],[/قيد/,'__qaid']];
+function norm(t){return String(t).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim()}
+function clickBtn(sel,txt){const b=[...document.querySelectorAll(sel)].find(x=>!x.disabled&&x.offsetParent&&norm(x.textContent).indexOf(txt)>=0);if(b){b.click();return true}return false}
+function handle(t){const T=norm(t);
+  // cards first if it names a rank
+  let r=null,s=null;for(const [re,v] of RW)if(re.test(T)){r=v;break}for(const [re,v] of SW)if(re.test(T)){s=v;break}
+  if(r){const cards=[...document.querySelectorAll('#hand .card')].filter(e=>{const k=e.dataset.k25||'';return k.startsWith(r)&&(s==null||k===r+s)&&!(r==='1'&&k.startsWith('10'))});
+    const ok=cards.filter(e=>e.classList.contains('ok'));const pickEl=(ok.length?ok:cards);
+    if(pickEl.length===1){pickEl[0].click();return 'لعبت '+r+(s!=null?SUITS[s]:'')}
+    if(pickEl.length>1)return 'عندك أكثر من '+r+' · قل الشكل بعد ('+pickEl.map(e=>SUITS[+String(e.dataset.k25).slice(-1)]).join(' ')+')';
+    return 'ما عندك '+r+(s!=null?SUITS[s]:'')}
+  for(const [re,v] of CMD)if(re.test(T)){
+    if(v==='__sawa'){const b=$('sawaBtn');if(b&&!b.disabled){b.click();return 'سوا'}return 'سوا ما تنفع الحين'}
+    if(v==='__qaid'){const b=$('qaidBtn');if(b&&!b.disabled){b.click();return 'قيدها'}return 'القيد ما ينفع الحين'}
+    if(clickBtn('#bid button, #decl button, #ovb button',v))return v;return '«'+v+'» مب متاحة الحين'}
+  return null}
+let rec=null,on=false;
+function listen(){if(!SR){toast('المتصفح ما يدعم الصوت · جرّب Chrome أو Safari');return}if(on){try{rec.stop()}catch(e){}return}
+  rec=new SR();rec.lang='ar-SA';rec.interimResults=false;rec.maxAlternatives=5;on=true;mic();
+  rec.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);let msg=null;for(const a of alts){msg=handle(a);if(msg)break}toast('🎙 «'+alts[0]+'»'+(msg?' · '+msg:' · ما فهمت'))};
+  rec.onerror=e=>{if(e.error==='not-allowed')toast('اسمح للمايك من إعدادات المتصفح')};rec.onend=()=>{on=false;mic()};try{rec.start()}catch(e){on=false;mic()}}
+function mic(){const g=$('scrGame');let b=$('mc33');if(!save.vp33||!g||!G||G.ended){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='mc33';b.setAttribute('aria-label','اللعب بالصوت');b.onclick=listen;g.appendChild(b)}b.textContent=on?'🎙 أسمعك…':'🎙';b.classList.toggle('on',on)}
+const _rs33=renderSeats;renderSeats=function(){const r=_rs33.apply(this,arguments);try{mic()}catch(e){}return r};
+window.listen33=listen;
+const st=document.createElement('style');st.textContent=`#mc33{position:absolute;z-index:26;left:8px;bottom:calc(252px + env(safe-area-inset-bottom));min-width:46px;min-height:46px;padding:0 12px;border-radius:23px;background:#000b;color:#fff;font-weight:900;border:1px solid #fff3;font-size:18px}#mc33.on{background:#c8102e;font-size:14px}`;document.head.appendChild(st);
+}

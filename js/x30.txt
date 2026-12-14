@@ -1,5 +1,5 @@
-/* ---------- v34 (beta): المتجر والمميزات — كل مميزات الاشتراك مجانية: تاج المشترك، غلاف الملف، خلفية بصورتك، البوت الشريك، وضع البث، شراء الجلسات المميزة بالعملات، وصفحة «المميزات» فيها الـ18 ميزة وكل وحدة تفتح مكانها ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v34: المتجر والمميزات — كل مميزات الاشتراك مجانية: تاج المشترك، غلاف الملف، خلفية بصورتك، البوت الشريك، وضع البث، شراء الجلسات المميزة بالعملات، وصفحة «المميزات» فيها الـ18 ميزة وكل وحدة تفتح مكانها ---------- */
+{
 save.f30=Object.assign({crown:'gold',cover:'sadu',partner:'',plv:'',stream:false},save.f30||{});
 const F=save.f30;
 const LS30=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){toast('ما قدرت أحفظ الصورة، جرّب صورة أصغر')}};
@@ -50,7 +50,6 @@ setInterval(()=>{if(!F.stream)return;document.documentElement.classList.toggle('
 const FEAT30=[
  ['♾️','لعب بلا حدود','العب صكّة أو قيم أو بطولة بلا حد يومي',()=>{close30();goMenu()}],
  ['🚫','بدون إعلانات','ما في ولا إعلان في اللعبة',null],
- ['🎲','جاكارو وهاند','لعبتين ثانيتين في نفس التطبيق ضد البوتات',()=>{const ds=$('ds30');ds.innerHTML='<div class="ic">🎲</div><h4>اختار اللعبة</h4><p>جاكارو: لوحة وحبات بالورق · هاند: نزلات ورمي</p><button class="go30" onclick="location.href=\'games/jackaroo.html\'">جاكارو</button> <button class="go30" onclick="location.href=\'games/hand.html\'">هاند</button>'}],
  ['🏆','الدوريات','دوري أسبوعي مع جوائز عملات',()=>{close30();try{openLeague31()}catch(e){toast('الدوريات: قريباً')}}],
  ['🔒','جلسة خاصة','سوّ مجلس خاص لربعك بكود',()=>{close30();goMenu();const b=[...document.querySelectorAll('#scrMenu button')].find(x=>x.textContent.indexOf('سوّ مجلس')>=0);b&&b.click()}],
  ['🛋️','شكل الجلسة','غيّر الجلسة والطاولة',()=>tab30('ss')],
@@ -58,7 +57,7 @@ const FEAT30=[
  ['✉️','الرسائل الخاصة','أرسل رسائل خاصة لأصدقائك',()=>{close30();goMenu();const b=[...document.querySelectorAll('.nav9 button')].find(x=>x.textContent.indexOf('دردشة خاصة')>=0);b&&b.click()}],
  ['👥','الصكّة الثنائية','ادخل مع صديقك كفريق واحد ضد الخصوم',()=>{close30();goMenu();const b=[...document.querySelectorAll('#scrMenu button')].find(x=>x.textContent.indexOf('سوّ مجلس')>=0);b&&b.click()}],
  ['⚡','الاختصارات','ردود وتعابير سريعة وقت اللعب',()=>toast('داخل اللعبة اضغط «اختصارات» فوق')],
- ['🎙️','اللعب بالصوت','قل اسم الورقة أو «صن / حكم / بس» بالمايك',()=>toast('فعّلها من الإعدادات ← الصوت')],
+ ['🎙️','اللعب بالصوت','داخل اللعبة اضغط 🎙 وقل اسم الورقة («إكة شريحة») أو «صن / حكم / بس / سوا / قيدها»',()=>{save.vp33=!save.vp33;persist();toast(save.vp33?'اللعب بالصوت شغّال · زر 🎙 يطلع في الطاولة':'طفّيت اللعب بالصوت')}],
  ['📺','وضع البث','يخفي الأسماء والدردشة وورقك عن المتابعين',()=>tab30('me')],
  ['👑','تاج المشترك','تاج جنب اسمك يشوفه الكل',()=>tab30('me')],
  ['🃏','شكل الورق','غيّر ظهر الورق وشكله',()=>{close30();goMenu();show('scrSet');renderSet()}],
@@ -116,7 +115,7 @@ html.st30 #scrGame #hand .card:not(.back){filter:none}
 html.st30:not(.turn30):not(.peek30) #scrGame #hand .card{background:#7a1f2e!important}
 html.st30:not(.turn30):not(.peek30) #scrGame #hand .card>*{visibility:hidden}
 html.st30 #pubChat,html.st30 .chat9,html.st30 #scrGame .bub{display:none!important}
-#pk30{position:absolute;z-index:30;left:8px;bottom:calc(150px + env(safe-area-inset-bottom));min-height:40px;padding:0 14px;border-radius:20px;background:#000c;color:#fff;font-weight:900;border:1px solid #fff3;font-size:14px;touch-action:none}
+#pk30{position:absolute;z-index:30;left:8px;bottom:calc(306px + env(safe-area-inset-bottom));min-height:40px;padding:0 14px;border-radius:20px;background:#000c;color:#fff;font-weight:900;border:1px solid #fff3;font-size:14px;touch-action:none}
 html.turn30 #pk30{display:none}
 #sh30{position:fixed;inset:0;z-index:85;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl}
 #sh30 .bx30{width:100%;max-width:460px;height:92vh;display:flex;flex-direction:column;background:#ece3d3;color:#1d1d1f;border-radius:22px 22px 0 0;overflow:hidden;animation:up28 .3s cubic-bezier(.2,.9,.3,1)}

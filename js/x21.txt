@@ -1,6 +1,6 @@
 /* ---------- v23: 4 full recorded sessions (picture of the whole majlis seen from above) ---------- */
 {
-const S23={dw23:['الديوانية','img/s/diwaniya.jpg','#2b3440'],mj23:['المجلس','img/s/majlis.jpg','#241710'],mb23:['المجلس البني','img/s/majlis2.jpg','#6b4a2c'],sh23:['الساحة','img/s/saha.jpg','#c9b08a'],hs25:['الحوش بالليل','img/s/hosh.jpg','#2a1a10']};
+const S23={dw23:['الديوانية','img/s/diwaniya.jpg','#2b3440'],mj23:['المجلس','img/s/majlis.jpg','#241710'],mb23:['المجلس البني','img/s/majlis2.jpg','#6b4a2c'],sh23:['الساحة','img/s/saha.jpg','#c9b08a'],hs25:['الحوش بالليل','img/s/hosh.jpg','#2a1a10'],tn30:['خيمة البر','img/s/tent.jpg','#3a2814'],dh30:['على ظهر السفينة','img/s/dhow.jpg','#0c2f45'],fm30:['المزرعة بالليل','img/s/farm.jpg','#12341a']};
 for(const k in FLOORS)delete FLOORS[k];
 for(const k in S23)FLOORS[k]=[S23[k][0],'url("'+S23[k][1]+'") center/cover'];
 Object.defineProperty(FLOORS,'felt',{value:FLOORS.mj23,enumerable:false,configurable:true});
