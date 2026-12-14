@@ -1,0 +1,17 @@
+/* ---------- v43 (beta): تحت اسم المشتري يطلع نوع اللعب: «صن» أو «حكم ♠ سبيت» (مع الدبل إذا فيه)، بشارة واضحة ---------- */
+if(/[?&]beta=1/.test(location.search)){
+function buyTag39(){try{if(!G||G.buyer==null||!G.mode)return '';let t=G.mode==='sun'?'صن':('حكم '+SUITS[G.trump]+' '+SN[G.trump]);if(G.gahwa)t+=' · قهوة';else if(G.mult>1)t+=' · '+({2:'دبل',3:'ثري',4:'فور'})[G.mult];return t}catch(e){return ''}}
+function paint39(){const t=buyTag39();
+  document.querySelectorAll('.bt39').forEach(e=>e.remove());
+  if(!t||G.buyer==null)return;const sun=G.mode==='sun',red=!sun&&(G.trump===1||G.trump===3);
+  const mk=()=>{const b=document.createElement('div');b.className='bt39'+(sun?' sun':'')+(red?' red':'');b.textContent=t;return b};
+  if(G.buyer===0){const m=document.getElementById('mebar');if(m)m.appendChild(mk())}
+  else{const s=document.getElementById('seat'+G.buyer);const nm=s&&s.querySelector('.pr');if(nm)nm.after(mk())}}
+const _rs39=renderSeats;renderSeats=function(){const r=_rs39.apply(this,arguments);try{paint39()}catch(e){}return r};
+setInterval(()=>{try{const want=buyTag39(),has=document.querySelector('.bt39');if((want||'')!==(has?has.textContent:''))paint39()}catch(e){}},500);
+const st=document.createElement('style');st.textContent=`
+.bt39{display:block;width:max-content;max-width:100%;box-sizing:border-box;margin:3px auto 0;padding:1px 7px;border-radius:9px;background:#111;color:#fff;font-weight:900;font-size:12px;line-height:1.45;border:2px solid #ffd34d;white-space:normal;text-align:center;box-shadow:0 2px 6px #0006}
+.bt39.sun{background:#ffd34d;color:#2a1800;border-color:#000}.bt39.red{color:#ff5a5a}
+#mebar .bt39{display:inline-block;margin:0 8px;vertical-align:middle;font-size:12.5px}
+`;document.head.appendChild(st);
+}

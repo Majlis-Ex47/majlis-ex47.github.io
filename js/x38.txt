@@ -1,0 +1,40 @@
+/* ---------- v42 (beta): عداد الزوار — يحسب كم لاعب دخل كل يوم، من أي دولة (من توقيت الجهاز)، وأي وضع لعبوا. بدون أسامي ولا بيانات شخصية. الأرقام تطلع للمالك بس ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
+const rpc=(fn,b)=>fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(r=>r.ok?r.text().then(t=>t?JSON.parse(t):null):null).catch(()=>null);
+const TZ={'Asia/Dubai':'الإمارات','Asia/Riyadh':'السعودية','Asia/Kuwait':'الكويت','Asia/Qatar':'قطر','Asia/Bahrain':'البحرين','Asia/Muscat':'عُمان','Asia/Baghdad':'العراق','Asia/Amman':'الأردن','Africa/Cairo':'مصر','Europe/London':'بريطانيا','America/New_York':'أمريكا','America/Los_Angeles':'أمريكا','America/Chicago':'أمريكا','Asia/Karachi':'باكستان','Asia/Kolkata':'الهند','Asia/Calcutta':'الهند','Asia/Beirut':'لبنان','Asia/Damascus':'سوريا','Asia/Aden':'اليمن','Africa/Casablanca':'المغرب','Europe/Istanbul':'تركيا'};
+function country(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';return TZ[z]||(z.split('/')[0]==='Europe'?'أوروبا':z.split('/')[0]==='America'?'أمريكا':'دول ثانية')}catch(e){return 'دول ثانية'}}
+const isOwn=()=>{try{return localStorage.getItem('own36')==='1'}catch(e){return false}};
+/* one visit a day per device (owner's own visits are not counted) */
+setTimeout(()=>{try{if(isOwn())return;let v=localStorage.getItem('vid38'),nw=false;if(!v){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';v=[...crypto.getRandomValues(new Uint8Array(14))].map(x=>a[x%a.length]).join('');localStorage.setItem('vid38',v);nw=true}
+  const d=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'});if(localStorage.getItem('vd38')===d)return;
+  rpc('log_visit',{p_vid:v,p_country:country(),p_new:nw}).then(()=>localStorage.setItem('vd38',d))}catch(e){}},4000);
+/* which mode they start */
+const MODE={pl35:'full',m35q:'quick',m35f:'f52',m35t:'tour',m35l:'lab'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pl35,#m35q,#m35f,#m35t,#m35l');if(b&&!isOwn())rpc('log_play',{p_mode:MODE[b.id]})},true);
+/* owner view */
+const MN={full:'قيم كامل',quick:'صكّة سريعة',f52:'قيم من 52',tour:'بطولة المجلس',lab:'المختبر'};
+async function open38(){let P=document.getElementById('vs38');if(P)P.remove();P=document.createElement('div');P.id='vs38';P.innerHTML='<div class="bx38"><div class="hd38"><b>📊 الزوار</b><button id="x38">✕</button></div><p class="ld38">يجيب الأرقام…</p></div>';document.body.appendChild(P);
+  P.querySelector('#x38').onclick=()=>P.remove();P.onclick=e=>{if(e.target===P)P.remove()};
+  const s=await rpc('visit_stats');const bx=P.querySelector('.bx38');const ld=bx.querySelector('.ld38');if(!s){ld.textContent='ما قدرنا نجيب الأرقام الحين.';return}ld.remove();
+  const el=(t,c,x)=>{const d=document.createElement(t);if(c)d.className=c;if(x!=null)d.textContent=x;return d};
+  const k=el('div','k38');[['اليوم',s.today],['جدد اليوم',s.today_new],['آخر 7 أيام',s.week],['آخر 30 يوم',s.month],['من البداية',s.all]].forEach(([l,n])=>{const c=el('div');c.append(el('b',null,Number(n||0).toLocaleString('en-US')),el('span',null,l));k.appendChild(c)});bx.appendChild(k);
+  bx.appendChild(el('h4',null,'آخر 14 يوم'));const ch=el('div','ch38');const days=s.days||[];const mx=Math.max(1,...days.map(d=>d.n));
+  if(!days.length)ch.appendChild(el('p','nt38','ما فيه زيارات للحين.'));days.forEach(d=>{const c=el('div','c38');const i=el('i');i.style.height=Math.max(4,Math.round(d.n/mx*90))+'px';c.append(el('em',null,String(d.n)),i,el('span',null,String(d.d).slice(8)));ch.appendChild(c)});bx.appendChild(ch);
+  const list=(t,arr,f)=>{bx.appendChild(el('h4',null,t));if(!arr||!arr.length){bx.appendChild(el('p','nt38','ما فيه بيانات للحين.'));return}const tot=arr.reduce((a,x)=>a+x.n,0);arr.forEach(x=>{const r=el('div','r38');const bar=el('div','b38');const i=el('i');i.style.width=Math.round(x.n/tot*100)+'%';bar.appendChild(i);r.append(el('span',null,f(x)),bar,el('small',null,String(x.n)));bx.appendChild(r)})};
+  list('من وين (آخر 30 يوم)',s.countries,x=>x.c||'؟');list('وش يلعبون (آخر 7 أيام)',s.modes,x=>MN[x.m]||x.m);
+  bx.appendChild(el('p','nt38','الدولة تنعرف من توقيت الجوال، وزياراتك أنت ما تنحسب.'))}
+window.open38=open38;
+setInterval(()=>{if(!isOwn())return;const o=document.getElementById('ob36');if(!o||document.getElementById('vb38'))return;const b=document.createElement('button');b.id='vb38';b.textContent='📊 الزوار';o.after(b)},1000);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#vb38'))open38()},true);
+const st=document.createElement('style');st.textContent=`
+#vb38{display:block;margin:10px auto 0;background:#ffffff12!important;color:#ffd34d!important;border:1.5px solid #ffd34d66!important;border-radius:14px;padding:9px 20px;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer}
+#vs38{position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}
+#vs38 .bx38{background:#1d1d20;color:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));border-top:3px solid #ffd34d}
+#vs38 .hd38{display:flex;justify-content:space-between;align-items:center;font-size:18px}#vs38 button{font-family:inherit;background:#2c2c30;color:#fff;border:1.5px solid #000;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer}
+#vs38 .k38{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#vs38 .k38 div{background:#2a2a2e;border-radius:14px;padding:10px;text-align:center}#vs38 .k38 b{display:block;font-size:24px;color:#ffd34d}#vs38 .k38 span{font-size:11.5px;color:#bbb}
+#vs38 h4{margin:16px 0 8px;font-size:14px;color:#ffd34d}#vs38 .nt38,#vs38 .ld38{font-size:12px;color:#999;margin:6px 0}
+#vs38 .ch38{display:flex;gap:4px;align-items:flex-end;height:130px;direction:ltr}#vs38 .c38{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}#vs38 .c38 i{display:block;width:100%;background:linear-gradient(#ffd34d,#c88a00);border-radius:4px 4px 0 0}#vs38 .c38 em{font-style:normal;font-size:10px;color:#ddd}#vs38 .c38 span{font-size:10px;color:#888}
+#vs38 .r38{display:grid;grid-template-columns:110px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:5px 0}#vs38 .b38{height:8px;background:#ffffff14;border-radius:4px;overflow:hidden}#vs38 .b38 i{display:block;height:100%;background:#ffd34d}#vs38 .r38 small{color:#aaa;text-align:left}
+`;document.head.appendChild(st);
+}
