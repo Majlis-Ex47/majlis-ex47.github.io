@@ -1,0 +1,152 @@
+/* ---------- v32 (beta): صفحة نهاية القهوة مثل كملنا — «مبروك / حظ أوفر» مع النتيجة، بطاقة اللاعب (النقاط · المستوى · التقدم)، نقاط الفوز + سلسلة الانتصارات + نقاط اللعب + الخبرة، الإحصائيات · قيّم قبيلك · دردشة، «آخر مشترى»، ألقاب القهوة (المحظوظ · المكبّت · كاسر الصن)، لنا / لهم، مغادرة · لعبة جديدة · حفظ الصكة ---------- */
+if(/[?&]beta=1/.test(location.search)){
+
+/* ---- stats through the game ---- */
+const _fd28=finishDeal;finishDeal=function(q){
+  const kind=G&&G.kind;
+  if(G&&kind==='full'){const S=G.s28=G.s28||{proj:[0,0,0,0],tricks:[0,0,0,0],sun:[0,0,0,0],kab:[0,0,0,0],my:0};
+    (G.hist||[]).forEach(h=>{if(h&&h.w!=null)S.tricks[h.w]++});
+    [0,1,2,3].forEach(p=>{if(G.real&&G.real[p]){S.proj[p]++;if(p===0)S.my++}})}
+  const r=_fd28.apply(this,arguments);
+  if(G&&kind==='full'&&G.lastCalc&&G.s28){const S=G.s28,g=G.lastCalc.g;
+    if(G.mode==='sun'&&G.buyer!=null){const bt=team(G.buyer);if(g[bt]>g[1-bt])S.sun[G.buyer]++}
+    if(G.tricks&&(G.tricks[0]===8||G.tricks[1]===8)){const t=G.tricks[0]===8?0:1;const p=G.buyer!=null&&team(G.buyer)===t?G.buyer:t===0?0:1;S.kab[p]++}
+    if((G.total[0]>=152||G.total[1]>=152)&&!G.end28){
+      const won=G.total[0]>G.total[1];const R=G.ptsRes23||{d:0,before:save.pts23,after:save.pts23};
+      save.wst28=won?(save.wst28||0)+1:0;
+      const bonus=won?Math.min(8,Math.max(0,(save.wst28-1)*2)):0,play=won?Math.min(5,S.my):0;
+      const before=save.pts23;save.pts23=Math.max(0,save.pts23+bonus+play);persist();
+      G.end28={won,a:G.total[0],b:G.total[1],base:R.d||0,bonus,play,streak:save.wst28,total:(R.d||0)+bonus+play,pts:save.pts23,xp:won?200:0}}}
+  return r};
+
+/* ---- when the last النشرة opens, put the end page on top ---- */
+const _ov28=overlay;overlay=function(h){const r=_ov28.apply(this,arguments);
+  if(G&&G.end28&&!G.end28.shown&&typeof h==='string'&&h.indexOf('id="xpt"')>=0){G.end28.shown=1;setTimeout(()=>{if(G&&G.end28)page28()},650)}
+  return r};
+
+const SUITSVG28={s:'<path d="M12 2C8 7 3 9.5 3 14a4.5 4.5 0 0 0 8 2.8L10 22h4l-1-5.2A4.5 4.5 0 0 0 21 14c0-4.5-5-7-9-12z"/>',c:'<path d="M12 2a4.6 4.6 0 0 0-3.9 7A4.6 4.6 0 1 0 11 16.6L10 22h4l-1-5.4A4.6 4.6 0 1 0 15.9 9 4.6 4.6 0 0 0 12 2z"/>',h:'<path d="M12 21.5C5 16 2 12.5 2 8.6A5.2 5.2 0 0 1 12 6a5.2 5.2 0 0 1 10 2.6c0 3.9-3 7.4-10 12.9z"/>',d:'<path d="M12 1.5 20.5 12 12 22.5 3.5 12z"/>'};
+function fly28(s,x,y,rot,red){return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><rect x="-22" y="-28" width="44" height="56" rx="7" fill="#fffaf0" stroke="#1a1a1a" stroke-width="3"/><g transform="translate(-13 -13) scale(1.1)" fill="'+(red?'#e01e2e':'#151515')+'">'+SUITSVG28[s]+'</g></g>'}
+function banner28(E){
+  const t=E.won?'مبروك':'حظ أوفر';const y1=E.won?'#ffc61a':'#c9ced6',y2=E.won?'#ffa800':'#8f98a5';
+  return '<svg class="bn28" viewBox="0 0 360 230" aria-hidden="true">'
+   +'<defs><linearGradient id="g28" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+y1+'"/><stop offset="1" stop-color="'+y2+'"/></linearGradient></defs>'
+   +(E.won?'<path d="M60 175 C10 120 60 70 150 70 C240 66 300 60 300 40" fill="none" stroke="#a5101c" stroke-width="16" stroke-linecap="round"/><path d="M60 175 C10 120 60 70 150 70 C240 66 300 60 300 40" fill="none" stroke="#e4232f" stroke-width="9" stroke-linecap="round"/>':'')
+   +(E.won?'<g fill="#ffe600" stroke="#1a1a1a" stroke-width="2"><path d="M232 40 l14 -12 l-4 14z"/><path d="M296 30 l12 -14 l-1 16z"/><path d="M296 60 l16 -2 l-12 10z"/><path d="M70 92 l-14 -10 l4 14z"/><path d="M168 74 l4 -16 l6 14z"/></g>':'')
+   +fly28('s',44,120,-24,0)+fly28('c',92,82,-6,0)+fly28('h',132,62,-16,1)+fly28('d',310,96,40,1)
+   +(E.won?'<g transform="translate(262 34) rotate(18)"><path d="M-26 14 L-30 -14 L-14 0 L0 -20 L14 0 L30 -14 L26 14Z" fill="#ffc61a" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/><rect x="-27" y="12" width="54" height="9" rx="3" fill="#ff9d00" stroke="#1a1a1a" stroke-width="3"/></g>':'')
+   +'<g transform="rotate(-9 180 108)"><rect x="66" y="80" width="228" height="62" rx="24" fill="#3a2200" /><rect x="66" y="74" width="228" height="60" rx="24" fill="url(#g28)" stroke="#1a1a1a" stroke-width="4"/><rect x="82" y="80" width="196" height="12" rx="6" fill="#fff" opacity=".35"/>'
+   +'<text x="180" y="117" text-anchor="middle" font-family="Baloo Bhaijaan 2,sans-serif" font-weight="800" font-size="38" fill="#fff" stroke="#1a1a1a" stroke-width="7" paint-order="stroke">'+t+'</text></g>'
+   +'<g transform="rotate(-6 180 190)">'
+   +'<rect x="196" y="160" width="122" height="54" rx="12" fill="#ffb300" stroke="#1a1a1a" stroke-width="4"/><rect x="206" y="168" width="102" height="38" rx="8" fill="#2a1d0e"/><text x="257" y="199" text-anchor="middle" font-family="Baloo Bhaijaan 2,sans-serif" font-weight="800" font-size="30" fill="'+(E.won?'#ffd34d':'#fff')+'">'+E.a+'</text>'
+   +'<rect x="166" y="181" width="28" height="12" rx="6" fill="#ffb300" stroke="#1a1a1a" stroke-width="3"/>'
+   +'<rect x="42" y="166" width="122" height="54" rx="12" fill="#ffb300" stroke="#1a1a1a" stroke-width="4"/><rect x="52" y="174" width="102" height="38" rx="8" fill="#2a1d0e"/><text x="103" y="205" text-anchor="middle" font-family="Baloo Bhaijaan 2,sans-serif" font-weight="800" font-size="30" fill="'+(E.won?'#fff':'#ffd34d')+'">'+E.b+'</text>'
+   +'</g></svg>'}
+const CROWN28='<svg viewBox="0 0 24 18" class="cr28"><path d="M2 15 L1 4 L7 9 L12 1 L17 9 L23 4 L22 15Z" fill="#ffc61a" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+function nm28(p){return p===0?(save.name||'أنت'):NAMES[p]}
+function face28(p){try{return faceSVG(p===0?(save.avatar||0):faceOf(p))}catch(e){return ''}}
+function award28(S){
+  const best=(arr,ok)=>{let m=-1,w=null;[0,1,2,3].forEach(p=>{if(arr[p]>m){m=arr[p];w=p}});return {p:w,n:m}};
+  const lucky=best(S.proj),kab=best(S.kab.some(x=>x)?S.kab:S.tricks),sun=best(S.sun.some(x=>x)?S.sun:S.tricks.map((x,i)=>S.sun[i]*100+x));
+  return [['المحظوظ','أكثر مشاريع',lucky.p,'#2fae66','🍀'],['المكبّت',S.kab.some(x=>x)?'سوّى كبوت':'أكثر أكلات',kab.p,'#2f7de1','🗜️'],['كاسر الصن','أكثر صن ربحان',sun.p,'#f28c1b','☀️']]}
+
+function page28(){
+  const E=G.end28;if(!E||$('end28'))return;const S=G.s28||{proj:[0,0,0,0],tricks:[0,0,0,0],sun:[0,0,0,0],kab:[0,0,0,0],my:0};
+  const fmt23=n=>Number(n).toLocaleString("en-US");const LV=[['مبتدئ',0],['فاهم السالفة',1001],['معلم',4001],['أسطورة',10001],['لا يُقهر',20001],['GOAT',40001]];const pr=prog23(E.pts),T=LV[pr.i]||LV[0],next=pr.hi!=null?pr.hi+1:null;
+  const d=document.createElement('div');d.id='end28';
+  const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+  const seg=[0,1,2,3,4].map(i=>'<i class="'+(i<Math.min(5,E.streak)?'on':'')+'"></i>').join('');
+  d.innerHTML='<div class="sc28">'+banner28(E)
+   +'<div class="av28">'+face28(0)+'</div>'
+   +'<div class="cd28">'
+     +'<div class="top28"><span class="pts">'+fmt23(E.pts)+' نقطة</span><span class="nm">'+CROWN28+'<b></b></span><span class="dl '+(E.total<0?'neg':'')+'">'+sg(E.total)+'</span></div>'
+     +'<div class="lv28"><div class="r"><span class="t">'+T[0]+'</span><span class="n">'+fmt23(E.pts)+(next?' / '+fmt23(next):'')+'</span></div><div class="bar"><i style="width:'+Math.round(pr.p*100)+'%"></i></div></div>'
+     +'<div class="bx28">'
+       +'<div class="ln"><span>'+(E.won?'نقاط الفوز':'نقاط الخسارة')+'</span><b class="'+(E.base<0?'neg':'')+'">'+sg(E.base)+'</b></div>'
+       +(E.won?'<div class="ln"><span>🔥 سلسلة انتصارات '+E.streak+'×</span><b>'+sg(E.bonus)+'</b></div><div class="seg">'+seg+'</div>'
+         +'<div class="ln g"><span><i class="dot"></i> نقاط اللعب</span><b class="gr">'+sg(E.play)+'</b></div><div class="sub">مشروع '+sg(Math.min(5,S.my))+'</div>'
+         +'<div class="hr"></div><div class="ln"><span>جائزة الفوز</span><b class="xp">⭐ '+sg(E.xp)+' خبرة</b></div>':'<div class="sub">السلسلة انقطعت · العب وارجع لها</div>')
+     +'</div>'
+     +'<div class="row28"><button class="st"><span>📊</span> الإحصائيات</button><button class="rt"><span>☆</span> قيّم قبيلك</button><button class="ch" aria-label="دردشة">💬</button></div>'
+     +'<button class="last28">آخر مشترى</button>'
+     +'<div class="aw28">'+award28(S).map(a=>'<div class="a" title="'+a[1]+'"><div class="h"><span class="f">'+face28(a[2])+'</span><span class="b" style="--c:'+a[3]+'"><em>'+a[4]+'</em>'+a[0]+'</span></div><div class="w">'+CROWN28+'<span data-p="'+a[2]+'"></span></div></div>').join('')+'</div>'
+     +'<div class="tm28"><div class="t"><h4>لنا</h4>'+[0,2].map(p=>'<div class="p"><span class="f">'+face28(p)+'</span>'+CROWN28+'<span data-p="'+p+'"></span></div>').join('')+'</div><div class="t"><h4>لهم</h4>'+[1,3].map(p=>'<div class="p"><span class="f">'+face28(p)+'</span>'+CROWN28+'<span data-p="'+p+'"></span></div>').join('')+'</div></div>'
+   +'</div>'
+   +'<div class="bt28"><button class="sv"><span>⤓</span>حفظ الصكة</button><button class="ng">لعبة<br>جديدة</button><button class="lv"><span>‹</span>مغادرة</button></div>'
+   +'<p class="nt28">يشمل اللعب، الجولات، النقاط والمحادثة</p>'
+  +'</div>';
+  document.body.appendChild(d);
+  d.querySelector('.top28 .nm b').textContent=nm28(0);
+  d.querySelectorAll('[data-p]').forEach(s=>s.textContent=nm28(+s.dataset.p));
+  const close=()=>d.remove();
+  d.querySelector('.lv').onclick=()=>{close();goMenu()};
+  d.querySelector('.ng').onclick=()=>{close();closeOv();newMatch('full')};
+  d.querySelector('.sv').onclick=()=>{let hl='';try{hl=($('hl')&&$('hl').textContent||'').replace(/^أبرز لحظة: /,'')}catch(e){}shareResult(E.won,E.a,E.b,hl,save.name||'')};
+  d.querySelector('.st').onclick=()=>{d.classList.add('hide28');try{gameStats17()}catch(e){}back28()};
+  d.querySelector('.last28').onclick=()=>{d.classList.add('hide28');back28()};
+  d.querySelector('.ch').onclick=()=>{$('tray')&&$('tray').classList.toggle('hide')};
+  d.querySelector('.rt').onclick=e=>{const b=e.currentTarget;if(b.dataset.done)return;const w=document.createElement('div');w.className='stars28';
+    for(let i=1;i<=5;i++){const s=document.createElement('button');s.textContent='★';s.onclick=ev=>{ev.stopPropagation();save.rate28=save.rate28||[];save.rate28.push(i);persist();b.dataset.done=1;b.innerHTML='<span>★</span> شكراً';w.remove();toast('قيّمت خويك '+i+' من 5')};w.appendChild(s)}
+    b.after(w)};
+  try{SFX[E.won?'fanfare':'lose']()}catch(e){}
+}
+function back28(){if($('bk28'))return;const b=document.createElement('button');b.id='bk28';b.textContent='‹ رجوع للنتيجة';
+  b.onclick=()=>{b.remove();const d=$('end28');if(d)d.classList.remove('hide28');const s=$('st17')||document.querySelector('.ov17');};document.body.appendChild(b)}
+const _rd28=runDeal;runDeal=function(){const d=$('end28');if(d)d.remove();const b=$('bk28');if(b)b.remove();return _rd28.apply(this,arguments)};
+const _gm28=goMenu;goMenu=function(){const d=$('end28');if(d)d.remove();const b=$('bk28');if(b)b.remove();return _gm28.apply(this,arguments)};
+
+const st=document.createElement('style');st.textContent=`
+#end28{position:fixed;inset:0;z-index:60;overflow:auto;direction:rtl;background:radial-gradient(120% 80% at 50% 20%,#4a2a14cc,#150a06f2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:inherit;color:#fff}
+#end28.hide28{display:none}
+#end28 .sc28{max-width:430px;margin:0 auto;padding:calc(6px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));position:relative}
+#end28 .bn28{width:100%;display:block;margin-bottom:-6px;animation:pop28 .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop28{from{transform:scale(.6) translateY(-20px);opacity:0}to{transform:none;opacity:1}}
+#end28 .av28{width:84px;height:84px;border-radius:50%;border:5px solid #1a1a1a;background:#fff;overflow:hidden;margin:0 auto -38px;position:relative;z-index:2;box-shadow:0 0 0 3px #fff}
+#end28 .av28 svg{width:100%;height:100%;display:block}
+#end28 .cd28{background:#262628;border:4px solid #111;border-radius:26px;padding:44px 0 12px;box-shadow:0 10px 30px #000a}
+#end28 .top28{display:flex;align-items:center;gap:8px;padding:0 12px 10px;border-bottom:3px solid #ffb300}
+#end28 .top28 .pts{color:#ffc61a;font-weight:900;font-size:15px;white-space:nowrap}
+#end28 .top28 .nm{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#121213;border-radius:14px;padding:6px 10px;font-size:16px;min-width:0}
+#end28 .top28 .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#end28 .top28 .dl{background:#ffc61a;color:#1a1a1a;font-weight:900;border-radius:14px;padding:3px 14px;border:3px solid #111;font-size:16px}
+#end28 .top28 .dl.neg{background:#e0413a;color:#fff}
+#end28 .cr28{width:18px;height:14px;flex:0 0 auto}
+#end28 .lv28{padding:10px 16px 6px}
+#end28 .lv28 .r{display:flex;justify-content:space-between;font-size:14px;color:#c9c9cc;font-weight:700}
+#end28 .lv28 .bar{height:14px;border-radius:8px;background:#111;border:2px solid #000;margin-top:4px;overflow:hidden;direction:rtl}
+#end28 .lv28 .bar i{display:block;height:100%;background:linear-gradient(90deg,#c88a00,#ffcf4a);border-radius:6px;animation:bar28 1s .3s both}
+@keyframes bar28{from{width:0}}
+#end28 .bx28{margin:6px 12px;background:#141415;border:3px solid #000;border-radius:18px;padding:10px 14px}
+#end28 .bx28 .ln{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800;margin:4px 0}
+#end28 .bx28 .ln b{color:#ffc61a;font-weight:900;direction:ltr}#end28 .bx28 .ln b.gr{color:#59d36b}#end28 .bx28 .ln b.neg{color:#ff6b6b}#end28 .bx28 .ln b.xp{color:#ffc61a}
+#end28 .bx28 .seg{display:flex;gap:6px;margin:6px 0 10px}#end28 .bx28 .seg i{flex:1;height:7px;border-radius:4px;background:#2a2a2c;border:1.5px solid #000}#end28 .bx28 .seg i.on{background:#ff9f1a}
+#end28 .bx28 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#59d36b;margin-inline-end:4px}
+#end28 .bx28 .sub{color:#aaa;font-size:13px;font-weight:700;margin:-2px 18px 4px 0}
+#end28 .bx28 .hr{height:1px;background:#ffffff1a;margin:8px 0}
+#end28 .row28{display:flex;gap:8px;margin:10px 12px 0}
+#end28 .row28 button{flex:1;min-height:46px;border-radius:24px;background:#141415;border:3px solid #000;color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px}
+#end28 .row28 button span{color:#ffc61a}#end28 .row28 .ch{flex:0 0 56px}
+#end28 .stars28{display:flex;justify-content:center;gap:6px;margin:8px 12px 0}
+#end28 .stars28 button{background:#141415;border:2px solid #000;color:#ffc61a;font-size:22px;width:44px;height:44px;border-radius:50%}
+#end28 .last28{display:block;width:calc(100% - 24px);margin:10px 12px 0;min-height:48px;border-radius:24px;background:#141415;border:3px solid #000;color:#fff;font-size:18px;font-weight:900}
+#end28 .aw28{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 12px 0;background:#141415;border:3px solid #000;border-radius:18px;padding:8px 2px}
+#end28 .aw28 .a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px;border-inline-start:1px solid #ffffff1a}#end28 .aw28 .a:first-child{border:0}
+#end28 .aw28 .h{display:flex;align-items:center;gap:4px}
+#end28 .aw28 .f{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#ddd;flex:0 0 auto}#end28 .aw28 .f svg{width:100%;height:100%;display:block}
+#end28 .aw28 .b{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:900;color:#fff;-webkit-text-stroke:.3px #000;text-shadow:0 2px 0 #000,0 0 6px var(--c)}
+#end28 .aw28 .b em{font-style:normal;font-size:20px;line-height:1}
+#end28 .aw28 .w{display:flex;align-items:center;gap:3px;font-size:12.5px;font-weight:800;max-width:100%}#end28 .aw28 .w span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#end28 .tm28{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 12px 0}
+#end28 .tm28 .t{background:#141415;border:3px solid #000;border-radius:18px;padding:6px 10px 8px}
+#end28 .tm28 h4{margin:0 0 4px;text-align:center;font-size:17px;color:#d8d8da}
+#end28 .tm28 .p{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;margin:4px 0;min-width:0}
+#end28 .tm28 .p span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#end28 .tm28 .f{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#ddd;flex:0 0 auto}#end28 .tm28 .f svg{width:100%;height:100%;display:block}
+#end28 .bt28{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:-2px 22px 0;background:#262628;border:4px solid #111;border-top:0;border-radius:0 0 26px 26px;padding:10px 10px 14px;position:relative}
+#end28 .bt28 button{min-height:48px;border-radius:16px;font-weight:900;font-size:15px;border:3px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:2px 12px}
+#end28 .bt28 .sv{background:linear-gradient(#ff3b4e,#c8102e);color:#fff;flex:1}
+#end28 .bt28 .lv{background:#141415;color:#fff;flex:1}
+#end28 .bt28 .ng{width:92px;height:92px;flex:0 0 92px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ffd34d,#ffb300);color:#3a2200;font-size:19px;margin:-30px 0 -20px;border:5px solid #1a1a1a;box-shadow:0 6px 16px #0009}
+#end28 .nt28{text-align:center;font-size:12px;color:#bbb;margin:14px 0 0}
+#bk28{position:fixed;z-index:70;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:46px;padding:0 22px;border-radius:24px;background:#ffc61a;color:#1a1a1a;font-weight:900;font-size:16px;border:3px solid #111;box-shadow:0 6px 16px #0009}
+`;document.head.appendChild(st);
+}
