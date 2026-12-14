@@ -50,7 +50,7 @@ setInterval(()=>{if(!F.stream)return;document.documentElement.classList.toggle('
 const FEAT30=[
  ['♾️','لعب بلا حدود','العب صكّة أو قيم أو بطولة بلا حد يومي',()=>{close30();goMenu()}],
  ['🚫','بدون إعلانات','ما في ولا إعلان في اللعبة',null],
- ['🎲','جاكارو وهاند','لعبتين ثانيتين في نفس التطبيق (قريباً)',()=>toast('جاكارو وهاند: نشتغل عليهم')],
+ ['🎲','جاكارو وهاند','لعبتين ثانيتين في نفس التطبيق ضد البوتات',()=>{const ds=$('ds30');ds.innerHTML='<div class="ic">🎲</div><h4>اختار اللعبة</h4><p>جاكارو: لوحة وحبات بالورق · هاند: نزلات ورمي</p><button class="go30" onclick="location.href=\'games/jackaroo.html\'">جاكارو</button> <button class="go30" onclick="location.href=\'games/hand.html\'">هاند</button>'}],
  ['🏆','الدوريات','دوري أسبوعي مع جوائز عملات',()=>{close30();try{openLeague31()}catch(e){toast('الدوريات: قريباً')}}],
  ['🔒','جلسة خاصة','سوّ مجلس خاص لربعك بكود',()=>{close30();goMenu();const b=[...document.querySelectorAll('#scrMenu button')].find(x=>x.textContent.indexOf('سوّ مجلس')>=0);b&&b.click()}],
  ['🛋️','شكل الجلسة','غيّر الجلسة والطاولة',()=>tab30('ss')],
