@@ -1,0 +1,160 @@
+/* ---------- v34 (beta): المتجر والمميزات — كل مميزات الاشتراك مجانية: تاج المشترك، غلاف الملف، خلفية بصورتك، البوت الشريك، وضع البث، شراء الجلسات المميزة بالعملات، وصفحة «المميزات» فيها الـ18 ميزة وكل وحدة تفتح مكانها ---------- */
+if(/[?&]beta=1/.test(location.search)){
+save.f30=Object.assign({crown:'gold',cover:'sadu',partner:'',plv:'',stream:false},save.f30||{});
+const F=save.f30;
+const LS30=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){toast('ما قدرت أحفظ الصورة، جرّب صورة أصغر')}};
+
+/* ---------- 1) التاج ---------- */
+const CROWNS30={gold:['ذهبي','#ffc61a','#8a5a00'],silver:['فضي','#dfe4ea','#6b7480'],ruby:['ياقوت','#ff4d5e','#7a0f1c'],emerald:['زمرد','#3fd27a','#0f5a2c'],none:['بدون','','']};
+function crownSVG30(k){const c=CROWNS30[k||F.crown];if(!c||!c[1])return '';return '<svg class="cw30" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 15 L1 4 L7 9 L12 1 L17 9 L23 4 L22 15Z" fill="'+c[1]+'" stroke="'+c[2]+'" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="11" r="2" fill="'+c[2]+'"/></svg>'}
+function paintCrowns30(){
+  const nb=document.querySelector('#scrMenu .tb .nm>b');if(nb){nb.querySelectorAll('.cw30').forEach(e=>e.remove());nb.insertAdjacentHTML('afterbegin',crownSVG30())}
+  const me=$('mebar');if(me){const t=[...me.querySelectorAll('b,strong,.nm')].find(e=>e.textContent.indexOf(save.name||'أنت')>=0&&!e.querySelector('.cw30'));if(t)t.insertAdjacentHTML('afterbegin',crownSVG30())}}
+const _rm30=renderMenu;renderMenu=function(){const r=_rm30.apply(this,arguments);try{paintCrowns30()}catch(e){}return r};
+const _rs30=renderSeats;renderSeats=function(){const r=_rs30.apply(this,arguments);try{paintCrowns30();stream30()}catch(e){}return r};
+
+/* ---------- 2) غلاف الملف ---------- */
+const COVERS30={sadu:['سدو','repeating-linear-gradient(90deg,#7a1520 0 18px,#141010 18px 22px,#efe6d6 22px 26px,#141010 26px 30px)'],
+  night:['ليل المجلس','radial-gradient(circle at 70% 30%,#ffcf7a55,transparent 40%),linear-gradient(135deg,#1b0a12,#3a0f18 60%,#120608)'],
+  gold:['ذهب','linear-gradient(135deg,#6b4a10,#ffcf4a 45%,#b98410 70%,#ffe9a3)'],
+  sea:['بحر','linear-gradient(180deg,#0c2f45,#145a7a 60%,#d9b37a 61%,#c99a62)'],
+  desert:['رمل','linear-gradient(180deg,#f2c27a,#d9984a 50%,#a86a2a)'],
+  green:['مزرعة','linear-gradient(160deg,#12341a,#2f6b3a 60%,#c8a56a)']};
+function coverCSS30(){if(F.cover==='photo'){const u=LS30('me30cv');if(u)return 'url("'+u+'") center/cover'}return (COVERS30[F.cover]||COVERS30.sadu)[1]}
+const _pc30=playerCard;playerCard=function(p){const r=_pc30.apply(this,arguments);try{if(p===0){const box=document.querySelector('#ovb .card9, #ovb')||null;const host=$('pcAv')&&$('pcAv').closest('div');
+    if(host&&!document.querySelector('.cv30')){const cv=document.createElement('div');cv.className='cv30';cv.style.background=coverCSS30();const ov=$('ovb');if(ov)ov.prepend(cv)}
+    const nm=$('ovb')&&[...$('ovb').querySelectorAll('h2,h3,b')].find(e=>e.textContent.indexOf(save.name||'أنت')>=0);if(nm&&!nm.querySelector('.cw30'))nm.insertAdjacentHTML('afterbegin',crownSVG30())}}catch(e){}return r};
+
+/* ---------- 3) خلفية بصورتك (جلسة «صورتي») ---------- */
+function pickPhoto30(key,maxW,done){const i=document.createElement('input');i.type='file';i.accept='image/*';
+  i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,maxW/im.width);const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>900000&&q>.35){q-=.1;u=c.toDataURL('image/jpeg',q)}LS30(key,u);done&&done(u)};im.src=rd.result};rd.readAsDataURL(f)};i.click()}
+const _as30=applyScene;applyScene=function(){_as30.apply(this,arguments);try{const g=$('scrGame');const u=LS30('me30bg');
+  if(g&&F.myBg&&u){g.style.setProperty('--bg23','url("'+u+'")');g.style.setProperty('--bgc23','#000')}}catch(e){}};
+
+/* ---------- 4) البوت الشريك ---------- */
+const PLV30={'':['تلقائي',null],easy:['خفيف',.35],good:['زين',.7],pro:['محترف',1]};
+const _nm30=newMatch;newMatch=function(){const r=_nm30.apply(this,arguments);try{if(G&&G.pers&&F.partner&&PERS[F.partner])G.pers[2]=F.partner}catch(e){}return r};
+const _bc30=botCard;botCard=function(p){if(G&&p===2&&F.plv&&PLV30[F.plv]&&PLV30[F.plv][1]!=null){const s=G.skill;G.skill=PLV30[F.plv][1];try{return _bc30.apply(this,arguments)}finally{G.skill=s}}return _bc30.apply(this,arguments)};
+
+/* ---------- 5) وضع البث: يخفي أسماء الناس والدردشة، وورقك مقلوب إلا وقت دورك أو لما تضغط «شوف ورقي» ---------- */
+function stream30(){document.documentElement.classList.toggle('st30',!!F.stream);
+  const g=$('scrGame');if(!g)return;let b=$('pk30');
+  if(F.stream&&G&&!G.ended){if(!b){b=document.createElement('button');b.id='pk30';b.textContent='👁 شوف ورقي';
+      const on=()=>document.documentElement.classList.add('peek30'),off=()=>document.documentElement.classList.remove('peek30');
+      b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);g.appendChild(b)}}
+  else if(b)b.remove()}
+setInterval(()=>{if(!F.stream)return;document.documentElement.classList.toggle('turn30',!!(G&&typeof userResolve!=='undefined'&&userResolve))},400);
+
+/* ---------- 6) المتجر: المميزات · الجلسات · العملات ---------- */
+const FEAT30=[
+ ['♾️','لعب بلا حدود','العب صكّة أو قيم أو بطولة بلا حد يومي',()=>{close30();goMenu()}],
+ ['🚫','بدون إعلانات','ما في ولا إعلان في اللعبة',null],
+ ['🎲','جاكارو وهاند','لعبتين ثانيتين في نفس التطبيق (قريباً)',()=>toast('جاكارو وهاند: نشتغل عليهم')],
+ ['🏆','الدوريات','دوري أسبوعي مع جوائز عملات',()=>{close30();try{openLeague31()}catch(e){toast('الدوريات: قريباً')}}],
+ ['🔒','جلسة خاصة','سوّ مجلس خاص لربعك بكود',()=>{close30();goMenu();const b=[...document.querySelectorAll('#scrMenu button')].find(x=>x.textContent.indexOf('سوّ مجلس')>=0);b&&b.click()}],
+ ['🛋️','شكل الجلسة','غيّر الجلسة والطاولة',()=>tab30('ss')],
+ ['🎧','الغرف الصوتية','كلّم ربعك بالصوت داخل المجلس',()=>{close30();try{openVoice32()}catch(e){toast('الغرف الصوتية: قريباً')}}],
+ ['✉️','الرسائل الخاصة','أرسل رسائل خاصة لأصدقائك',()=>{close30();goMenu();const b=[...document.querySelectorAll('.nav9 button')].find(x=>x.textContent.indexOf('دردشة خاصة')>=0);b&&b.click()}],
+ ['👥','الصكّة الثنائية','ادخل مع صديقك كفريق واحد ضد الخصوم',()=>{close30();goMenu();const b=[...document.querySelectorAll('#scrMenu button')].find(x=>x.textContent.indexOf('سوّ مجلس')>=0);b&&b.click()}],
+ ['⚡','الاختصارات','ردود وتعابير سريعة وقت اللعب',()=>toast('داخل اللعبة اضغط «اختصارات» فوق')],
+ ['🎙️','اللعب بالصوت','قل اسم الورقة أو «صن / حكم / بس» بالمايك',()=>toast('فعّلها من الإعدادات ← الصوت')],
+ ['📺','وضع البث','يخفي الأسماء والدردشة وورقك عن المتابعين',()=>tab30('me')],
+ ['👑','تاج المشترك','تاج جنب اسمك يشوفه الكل',()=>tab30('me')],
+ ['🃏','شكل الورق','غيّر ظهر الورق وشكله',()=>{close30();goMenu();show('scrSet');renderSet()}],
+ ['🖼️','خلفية بصورتك','حط صورتك خلفية للطاولة',()=>tab30('me')],
+ ['🪪','غلاف الملف','غلاف لملفك الشخصي أو صورتك',()=>tab30('me')],
+ ['🪙','عملات هدية','100 عملة كل يوم + جلسة بعد 7 أيام',()=>{close30();try{openGift28()}catch(e){}}],
+ ['🤖','البوت الشريك','اختار طبع ومستوى خويك البوت',()=>tab30('me')]];
+const PRICE30=700;
+function close30(){const d=$('sh30');if(d)d.remove()}
+function tab30(t){const d=$('sh30');if(!d)return open30(t);d.querySelectorAll('.tb30 button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render30(t)}
+function open30(t){close30();const d=document.createElement('div');d.id='sh30';
+  d.innerHTML='<div class="bx30"><div class="hd30"><button class="x" aria-label="إغلاق">✕</button><h3>المتجر</h3><span class="cn28"><i></i><b>'+(save.coins28||0).toLocaleString('en-US')+'</b></span></div>'
+   +'<div class="tb30"><button data-t="ft">المميزات</button><button data-t="me">مميزاتي</button><button data-t="ss">الجلسات</button><button data-t="cn">العملات</button></div><div class="bd30" id="bd30"></div></div>';
+  document.body.appendChild(d);d.querySelector('.x').onclick=close30;d.onclick=e=>{if(e.target===d)close30()};
+  d.querySelectorAll('.tb30 button').forEach(b=>b.onclick=()=>tab30(b.dataset.t));tab30(t||'ft')}
+function render30(t){const B=$('bd30');if(!B)return;B.innerHTML='';
+  if(t==='ft'){B.innerHTML='<div class="free30">كل المميزات <b>مجانية</b> · بدون اشتراك</div><p class="hint30">اضغط على أي ميزة عشان تفتحها</p><div class="gr30">'+FEAT30.map((f,i)=>'<button data-i="'+i+'"><span>'+f[0]+'</span><b>'+f[1]+'</b></button>').join('')+'</div><div class="ds30" id="ds30"></div>';
+    B.querySelectorAll('.gr30 button').forEach(b=>b.onclick=()=>{const f=FEAT30[+b.dataset.i];const ds=$('ds30');ds.innerHTML='<div class="ic">'+f[0]+'</div><h4>'+f[1]+'</h4><p>'+f[2]+'</p>'+(f[3]?'<button class="go30">افتحها</button>':'<p class="ok30">✓ مفعّلة لك</p>');if(f[3])ds.querySelector('.go30').onclick=f[3];ds.scrollIntoView({behavior:'smooth',block:'nearest'})})}
+  if(t==='me'){
+    const row=(title,html)=>'<div class="rw30"><h4>'+title+'</h4>'+html+'</div>';
+    B.innerHTML=row('👑 التاج جنب اسمك','<div class="ch30" id="cr30">'+Object.keys(CROWNS30).map(k=>'<button data-k="'+k+'" class="'+(F.crown===k?'on':'')+'">'+(crownSVG30(k)||'—')+'<small>'+CROWNS30[k][0]+'</small></button>').join('')+'</div>')
+     +row('🪪 غلاف الملف','<div class="ch30 cv" id="cv30">'+Object.keys(COVERS30).map(k=>'<button data-k="'+k+'" class="'+(F.cover===k?'on':'')+'"><i style="background:'+COVERS30[k][1]+'"></i><small>'+COVERS30[k][0]+'</small></button>').join('')+'<button data-k="photo" class="'+(F.cover==='photo'?'on':'')+'"><i style="background:'+(LS30('me30cv')?'url(&quot;'+LS30('me30cv')+'&quot;) center/cover':'#333')+'">📷</i><small>صورتي</small></button></div>')
+     +row('🖼️ خلفية الطاولة بصورتك','<div class="ph30"><i style="background:'+(LS30('me30bg')?'url(&quot;'+LS30('me30bg')+'&quot;) center/cover':'#222')+'"></i><div><button id="bgup30">اختار صورة</button>'+(LS30('me30bg')?'<label class="sw30"><input type="checkbox" id="bgon30" '+(F.myBg?'checked':'')+'> استخدمها خلفية</label><button class="gh" id="bgdel30">احذفها</button>':'')+'</div></div>')
+     +row('🤖 البوت الشريك (خويك)','<p class="hint30">طبعه</p><div class="ch30 tx" id="pp30"><button data-k="" class="'+(!F.partner?'on':'')+'">تلقائي</button>'+Object.entries(PERS).map(([k,v])=>'<button data-k="'+k+'" class="'+(F.partner===k?'on':'')+'">'+v.n+'</button>').join('')+'</div><p class="hint30">مستواه</p><div class="ch30 tx" id="pl30">'+Object.entries(PLV30).map(([k,v])=>'<button data-k="'+k+'" class="'+(F.plv===k?'on':'')+'">'+v[0]+'</button>').join('')+'</div>')
+     +row('📺 وضع البث','<label class="sw30 big"><input type="checkbox" id="st30" '+(F.stream?'checked':'')+'> يخفي أسماء الناس والدردشة، وورقك يبان بس وقت دورك أو لما تضغط «شوف ورقي»</label>');
+    const sv=()=>{persist();render30('me');try{paintCrowns30();stream30();applyScene()}catch(e){}};
+    B.querySelectorAll('#cr30 button').forEach(b=>b.onclick=()=>{F.crown=b.dataset.k;sv()});
+    B.querySelectorAll('#cv30 button').forEach(b=>b.onclick=()=>{if(b.dataset.k==='photo'&&!LS30('me30cv'))return pickPhoto30('me30cv',900,()=>{F.cover='photo';sv()});F.cover=b.dataset.k;sv()});
+    const up=$('bgup30');if(up)up.onclick=()=>pickPhoto30('me30bg',1200,()=>{F.myBg=true;sv();toast('صارت صورتك خلفية الطاولة')});
+    const on=$('bgon30');if(on)on.onchange=()=>{F.myBg=on.checked;sv()};
+    const dl=$('bgdel30');if(dl)dl.onclick=()=>{LS30('me30bg',null);F.myBg=false;sv()};
+    B.querySelectorAll('#pp30 button').forEach(b=>b.onclick=()=>{F.partner=b.dataset.k;sv()});
+    B.querySelectorAll('#pl30 button').forEach(b=>b.onclick=()=>{F.plv=b.dataset.k;sv()});
+    $('st30').onchange=e=>{F.stream=e.target.checked;sv()}}
+  if(t==='ss'){const P=['mb23','sh23','hs25','tn30','dh30','fm30'].filter(k=>FLOORS[k]);const now=Date.now();
+    B.innerHTML='<p class="hint30">«المجلس» و«الديوانية» مفتوحة للكل. الجلسات المميزة تنفتح 7 أيام بهدية الأسبوع، أو تشتريها بـ'+PRICE30+' عملة.</p><div class="ss30">'+P.map(k=>{const left=(save.prem28&&save.prem28[k]||0)-now;const img=(String(FLOORS[k][1]).match(/url\("?([^")]+)/)||[])[1]||'';
+      return '<div class="it"><span style="background-image:url(\''+img+'\')"></span><b>'+FLOORS[k][0]+'</b>'+(left>0?'<small class="ok">باقي '+Math.ceil(left/864e5)+' يوم</small><button data-u="'+k+'">استخدمها</button>':'<button data-b="'+k+'">7 أيام · '+PRICE30+' عملة</button>')+'</div>'}).join('')+'</div>';
+    B.querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{if((save.coins28||0)<PRICE30)return toast('رصيدك ما يكفي · ادخل كل يوم واستلم 100 عملة');
+      save.coins28-=PRICE30;save.prem28=save.prem28||{};save.prem28[b.dataset.b]=Math.max(Date.now(),save.prem28[b.dataset.b]||0)+7*864e5;save.floor=b.dataset.b;persist();try{renderMenu();applyLook()}catch(e){}
+      const c=document.querySelector('#sh30 .hd30 .cn28 b');if(c)c.textContent=save.coins28.toLocaleString('en-US');toast('انفتحت «'+FLOORS[b.dataset.b][0]+'» 7 أيام');render30('ss')});
+    B.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{save.floor=b.dataset.u;persist();try{applyLook()}catch(e){}toast('تم: '+FLOORS[b.dataset.u][0])})}
+  if(t==='cn'){B.innerHTML='<div class="cn30"><div class="big"><i></i><b>'+(save.coins28||0).toLocaleString('en-US')+'</b><small>عملة</small></div>'
+     +'<ul><li>🎁 <b>100 عملة</b> كل يوم تدخل فيه</li><li>🏠 كمّل 7 أيام ورا بعض: جلسة مميزة 7 أيام</li><li>🏆 جوائز الدوري الأسبوعي</li><li>🛋️ تشتري فيها الجلسات المميزة</li></ul>'
+     +'<p class="hint30">العملات ما تنشرى بفلوس · كلها مجانية</p><button class="go30" id="gf30">افتح الهدايا</button></div>';$('gf30').onclick=()=>{close30();try{openGift28()}catch(e){}}}
+}
+window.openStore30=open30;
+/* the coin pill opens the store */
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#cn28');if(c){e.stopPropagation();e.preventDefault();open30('ft')}},true);
+
+const st=document.createElement('style');st.textContent=`
+.cw30{width:15px;height:12px;vertical-align:-1px;margin-inline-end:3px;display:inline-block}
+#scrMenu .tb .nm>b{overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+.cv30{height:86px;margin:-14px -14px 8px;border-radius:18px 18px 0 0}
+html.st30 #scrGame #hand .card:not(.back){filter:none}
+html.st30:not(.turn30):not(.peek30) #scrGame #hand .card{background:#7a1f2e!important}
+html.st30:not(.turn30):not(.peek30) #scrGame #hand .card>*{visibility:hidden}
+html.st30 #pubChat,html.st30 .chat9,html.st30 #scrGame .bub{display:none!important}
+#pk30{position:absolute;z-index:30;left:8px;bottom:calc(150px + env(safe-area-inset-bottom));min-height:40px;padding:0 14px;border-radius:20px;background:#000c;color:#fff;font-weight:900;border:1px solid #fff3;font-size:14px;touch-action:none}
+html.turn30 #pk30{display:none}
+#sh30{position:fixed;inset:0;z-index:85;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl}
+#sh30 .bx30{width:100%;max-width:460px;height:92vh;display:flex;flex-direction:column;background:#ece3d3;color:#1d1d1f;border-radius:22px 22px 0 0;overflow:hidden;animation:up28 .3s cubic-bezier(.2,.9,.3,1)}
+#sh30 .hd30{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#1d1d1f;color:#fff}
+#sh30 .hd30 h3{flex:1;margin:0;text-align:center;font-size:20px}
+#sh30 .hd30 .x{width:36px;height:36px;border-radius:50%;background:#333;color:#fff;border:0}
+#sh30 .tb30{display:flex;gap:6px;padding:8px;background:#1d1d1f}
+#sh30 .tb30 button{flex:1;min-height:44px;border-radius:12px;background:#2c2c2f;color:#ddd;font-weight:900;font-size:14px;border:0}
+#sh30 .tb30 button.on{background:#ffc61a;color:#1d1d1f}
+#sh30 .bd30{flex:1;overflow:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+#sh30 .free30{background:#1d1d1f;color:#fff;border-radius:14px;padding:10px;text-align:center;font-size:16px;font-weight:800}#sh30 .free30 b{color:#59d36b}
+#sh30 .hint30{text-align:center;font-size:13px;color:#6a5a48;margin:8px 0}
+#sh30 .gr30{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sh30 .gr30 button{background:#1d1d1f;color:#fff;border:3px solid #000;border-radius:14px;min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:900;padding:6px 2px}
+#sh30 .gr30 button span{font-size:26px;line-height:1}
+#sh30 .ds30:not(:empty){margin-top:12px;background:#1d1d1f;color:#fff;border-radius:16px;padding:14px;text-align:center}
+#sh30 .ds30 .ic{font-size:40px}#sh30 .ds30 h4{margin:6px 0;font-size:18px}#sh30 .ds30 p{margin:0 0 10px;color:#ccc;font-size:14px}
+#sh30 .go30{min-height:46px;padding:0 26px;border-radius:23px;background:#ffc61a;color:#1d1d1f;font-weight:900;font-size:16px;border:3px solid #000}
+#sh30 .ok30{color:#59d36b!important;font-weight:900}
+#sh30 .rw30{background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:10px;box-shadow:0 2px 8px #0001}
+#sh30 .rw30 h4{margin:0 0 8px;font-size:16px}
+#sh30 .ch30{display:flex;flex-wrap:wrap;gap:6px}
+#sh30 .ch30 button{color:#1d1d1f;min-width:64px;min-height:56px;border-radius:12px;background:#f3ede2;border:2px solid #0000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:12px;padding:4px 6px}
+#sh30 .ch30 button.on{border-color:#c8102e;background:#fff3f3}
+#sh30 .ch30 .cw30{width:28px;height:21px;margin:0}
+#sh30 .ch30.cv i{display:grid;place-items:center;width:58px;height:34px;border-radius:8px;font-style:normal}
+#sh30 .ch30.tx button{min-height:40px;font-size:14px}
+#sh30 .ph30{display:flex;gap:10px;align-items:center}#sh30 .ph30>i{width:64px;height:110px;border-radius:10px;flex:0 0 auto;border:2px solid #0002}
+#sh30 .ph30 button{min-height:40px;padding:0 14px;border-radius:12px;background:#1d1d1f;color:#fff;font-weight:800;border:0;margin:2px}#sh30 .ph30 .gh{background:#eee;color:#c62828}
+#sh30 .sw30{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:6px 0}#sh30 .sw30 input{width:22px;height:22px;accent-color:#c8102e}
+#sh30 .ss30{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#sh30 .ss30 .it{background:#1d1d1f;color:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#sh30 .ss30 .it span{width:100%;aspect-ratio:.6;border-radius:10px;background-size:cover;background-position:center}
+#sh30 .ss30 .it b{font-size:15px}#sh30 .ss30 .it small.ok{color:#59d36b;font-weight:800}
+#sh30 .ss30 .it button{width:100%;min-height:40px;border-radius:12px;background:#ffc61a;color:#1d1d1f;font-weight:900;border:0}
+#sh30 .cn30{text-align:center}#sh30 .cn30 .big{display:flex;align-items:center;justify-content:center;gap:8px;font-size:34px;font-weight:900;margin:10px 0}
+#sh30 .cn30 .big i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe27a,#f0a800);box-shadow:inset 0 -3px 0 #b97800}#sh30 .cn30 small{font-size:16px}
+#sh30 .cn30 ul{list-style:none;padding:0;margin:10px 0;text-align:right;background:#fff;border-radius:14px}#sh30 .cn30 li{padding:10px 12px;border-bottom:1px solid #0001;font-size:15px}
+`;document.head.appendChild(st);
+setTimeout(()=>{try{paintCrowns30();stream30()}catch(e){}},1700);
+}
