@@ -1,0 +1,85 @@
+/* ---------- v40: وضع المالك — ينفتح بس على الجهاز اللي يفتح رابط المفتاح السري. عملات لا محدودة، أعلى مستوى، كل الجلسات مفتوحة للأبد، ولوحة تعدّل فيها أي شي في حسابك ---------- */
+{
+const H36='c9ec31fbc28bbe092816bb17e48b82abb303195d1fcba3790b81bf8be79adcd9',K36='own36',INF=999999999,FOREVER=4102444800000;
+const isOwn=()=>{try{return localStorage.getItem(K36)==='1'}catch(e){return false}};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+(async()=>{try{const m=location.search.match(/[?&]k=([^&]+)/);if(!m)return;const ok=(await sha(decodeURIComponent(m[1])))===H36;
+  const u=new URL(location.href);u.searchParams.delete('k');history.replaceState(null,'',u.pathname+u.search+u.hash);
+  if(ok){localStorage.setItem(K36,'1');apply36(true);setTimeout(()=>{try{toast('👑 انفتح وضع المالك على هالجهاز')}catch(e){}},2200)}}catch(e){}})();
+
+function allPrem(){try{if(window.PREM28)return PREM28.slice()}catch(e){}try{return PREM28.slice()}catch(e){return ['mb23','sh23','hs25','tn30','dh30','fm30']}}
+function fname(k){try{return FLOORS[k][0]}catch(e){return k}}
+function apply36(full){if(!isOwn())return;let ch=false;
+  if(save.own36===undefined)save.own36={inf:true};
+  if(save.own36.inf&&(save.coins28||0)<INF/2){save.coins28=INF;ch=true}
+  if(full){save.pts23=Math.max(save.pts23||0,99999);
+    save.prem28=save.prem28||{};allPrem().forEach(k=>{save.prem28[k]=FOREVER});
+    try{(window.LOCKABLE||[]).forEach(id=>{if(!save.unlocked.includes(id))save.unlocked.push(id)})}catch(e){}
+    try{if(save.lg31&&save.lg31.div)Object.keys(save.lg31.div).forEach(k=>save.lg31.div[k]=3)}catch(e){}
+    try{syncPrem28()}catch(e){}ch=true}
+  if(ch){persist();try{renderMenu();applyLook()}catch(e){}}}
+setTimeout(()=>{if(isOwn()&&!(save.own36&&save.own36.done)){apply36(true);save.own36.done=1;persist()}},1500);
+setInterval(()=>apply36(false),3000);
+
+const _rm36=renderMenu;renderMenu=function(){const r=_rm36.apply(this,arguments);try{btn36();inf36()}catch(e){}return r};
+function btn36(){if(!isOwn())return;const H=document.getElementById('home35')||document.getElementById('scrMenu');if(!H||document.getElementById('ob36'))return;
+  const b=document.createElement('button');b.id='ob36';b.textContent='👑 لوحة المالك';H.appendChild(b)}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ob36'))open36()},true);
+function inf36(){if(!isOwn()||!(save.own36&&save.own36.inf))return;['cn35','cn28'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.dataset.i36){const c=e.querySelector('i');e.textContent='';if(c)e.appendChild(c);e.append('∞');e.dataset.i36=1;e.style.fontSize='20px'}})}
+setInterval(inf36,500);
+setInterval(btn36,1000);
+
+function open36(){let P=document.getElementById('op36');if(P)P.remove();P=document.createElement('div');P.id='op36';
+  const pts=save.pts23||0,O=save.own36||{};
+  const tiers=[['مبتدئ',0],['فاهم السالفة',1001],['معلم',4001],['أسطورة',10001],['لا يُقهر',20001],['GOAT',99999]];
+  const S=allPrem();
+  P.innerHTML='<div class="bx36"><div class="hd36"><b>👑 لوحة المالك</b><button id="x36">✕</button></div>'
+  +'<h4>العملات</h4><label class="rw36"><input type="checkbox" id="inf36" '+(O.inf?'checked':'')+'> عملات لا محدودة</label>'
+  +'<div class="rw36"><input type="number" id="cv36" value="'+(save.coins28||0)+'"><button id="cs36">حط الرقم</button></div>'
+  +'<h4>المستوى والنقاط ('+pts.toLocaleString('en-US')+')</h4><div class="gr36">'+tiers.map(t=>'<button data-p="'+t[1]+'">'+t[0]+'</button>').join('')+'</div>'
+  +'<div class="rw36"><input type="number" id="pv36" value="'+pts+'"><button id="ps36">حط النقاط</button></div>'
+  +'<h4>الجلسات المميزة</h4><div class="gr36">'+S.map(k=>{const on=(save.prem28&&save.prem28[k]||0)>Date.now();return '<button data-s="'+k+'" class="'+(on?'on36':'')+'">'+(on?'✓ ':'🔒 ')+fname(k)+'</button>'}).join('')+'</div>'
+  +'<div class="rw36"><button id="sa36">افتح الكل للأبد</button><button id="sl36">سكّر الكل</button></div>'
+  +'<h4>الدوريات</h4><div class="rw36"><button id="lg36">حطني في الماسي</button><button id="lr36">رجّعني برونزي</button></div>'
+  +'<h4>الهدايا</h4><div class="rw36"><button id="gr36">خلني أستلم هدية اليوم مرة ثانية</button><button id="g736">وصّلني لليوم 7</button></div>'
+  +'<h4>الاسم</h4><div class="rw36"><input id="nv36" value="'+(save.name||'').replace(/"/g,'&quot;')+'"><button id="ns36">غيّر</button></div>'
+  +'<h4>خطر</h4><div class="rw36"><button class="dg36" id="rs36">امسح كل بيانات اللعبة على هالجهاز</button></div>'
+  +'<div class="rw36"><button class="dg36" id="ex36">اطلع من وضع المالك</button></div>'
+  +'<p class="nt36">التعديلات هني على حسابك وهالجهاز بس. أي شي تبا تشيله أو تزيده في اللعبة حق كل اللاعبين قول لي وأسويه.</p></div>';
+  document.body.appendChild(P);
+  const $$=id=>P.querySelector('#'+id),done=m=>{persist();try{syncPrem28()}catch(e){}try{renderMenu();applyLook()}catch(e){}try{toast(m)}catch(e){}open36()};
+  $$('x36').onclick=()=>P.remove();P.onclick=e=>{if(e.target===P)P.remove()};
+  $$('inf36').onchange=e=>{save.own36.inf=e.target.checked;if(e.target.checked)save.coins28=INF;done(e.target.checked?'عملات لا محدودة ✓':'وقفت العملات اللا محدودة')};
+  $$('cs36').onclick=()=>{save.own36.inf=false;save.coins28=Math.max(0,parseInt($$('cv36').value)||0);done('تم')};
+  P.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{save.pts23=+b.dataset.p;done('صار مستواك '+b.textContent)});
+  $$('ps36').onclick=()=>{save.pts23=Math.max(0,parseInt($$('pv36').value)||0);done('تم')};
+  P.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;save.prem28=save.prem28||{};save.prem28[k]=(save.prem28[k]||0)>Date.now()?0:FOREVER;done('تم')});
+  $$('sa36').onclick=()=>{save.prem28=save.prem28||{};S.forEach(k=>save.prem28[k]=FOREVER);done('كل الجلسات مفتوحة ✓')};
+  $$('sl36').onclick=()=>{save.prem28={};done('تسكّرت الجلسات المميزة')};
+  const lg=v=>{try{save.lg31=save.lg31||{};save.lg31.div=save.lg31.div||{};['quick','full','tour'].forEach(k=>save.lg31.div[k]=v)}catch(e){}};
+  $$('lg36').onclick=()=>{lg(3);done('صرت في الماسي ✓')};$$('lr36').onclick=()=>{lg(0);done('رجعت برونزي')};
+  $$('gr36').onclick=()=>{save.gift28=save.gift28||{day:0};save.gift28.claimed=0;done('تقدر تستلم هدية اليوم')};
+  $$('g736').onclick=()=>{save.gift28={day:6,claimed:0};done('هدية اليوم السابع جاهزة')};
+  $$('ns36').onclick=()=>{const v=$$('nv36').value.trim();if(v){save.name=v.slice(0,20);done('تغيّر الاسم')}};
+  $$('rs36').onclick=()=>{if(confirm('أكيد؟ بينمسح كل شي في اللعبة على هالجهاز وما يرجع.')){const o=localStorage.getItem(K36);localStorage.removeItem('majlis-baloot-v3');['me30bg','me30cv'].forEach(k=>localStorage.removeItem(k));if(o)localStorage.setItem(K36,o);location.reload()}};
+  $$('ex36').onclick=()=>{if(confirm('تطلع من وضع المالك؟ تحتاج الرابط السري عشان ترجع.')){localStorage.removeItem(K36);save.own36={inf:false};persist();location.reload()}};
+}
+window.open36=open36;
+
+const st=document.createElement('style');st.textContent=`
+#ob36{display:block;margin:14px auto 0;background:linear-gradient(#ffd34d,#ffb300)!important;color:#2a1800!important;border:2.5px solid #000!important;border-radius:16px;padding:10px 22px;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer}
+#op36{position:fixed;inset:0;z-index:9999;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}
+#op36 .bx36{background:#1d1d20;color:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));border-top:3px solid #ffc61a}
+#op36 .hd36{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+#op36 h4{margin:14px 0 6px;font-size:14px;color:#ffd34d}
+#op36 button{font-family:inherit;background:#2c2c30;color:#fff;border:1.5px solid #000;border-radius:12px;padding:9px 12px;font-weight:800;font-size:13px;cursor:pointer}
+#op36 .rw36{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+#op36 .rw36 input[type=number],#op36 .rw36 input:not([type]){flex:1;min-width:0;background:#111;color:#fff;border:1.5px solid #444;border-radius:10px;padding:9px;font-size:15px;font-family:inherit;direction:ltr}
+#op36 .rw36 input:not([type]){direction:rtl}
+#op36 input[type=checkbox]{width:20px;height:20px;accent-color:#ffc61a}
+#op36 .gr36{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#op36 .on36{background:#1f4a2e;border-color:#2fae66}
+#op36 .dg36{background:#5a1414;border-color:#e0423a;width:100%}
+#op36 .nt36{font-size:12px;color:#aaa;margin-top:12px;line-height:1.6}
+`;document.head.appendChild(st);
+}
