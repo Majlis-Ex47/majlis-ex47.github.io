@@ -1,5 +1,5 @@
-/* ---------- v42 (beta): عداد الزوار — يحسب كم لاعب دخل كل يوم، من أي دولة (من توقيت الجهاز)، وأي وضع لعبوا. بدون أسامي ولا بيانات شخصية. الأرقام تطلع للمالك بس ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v42: عداد الزوار — يحسب كم لاعب دخل كل يوم، من أي دولة (من توقيت الجهاز)، وأي وضع لعبوا. بدون أسامي ولا بيانات شخصية. الأرقام تطلع للمالك بس ---------- */
+{
 const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
 const rpc=(fn,b)=>fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(r=>r.ok?r.text().then(t=>t?JSON.parse(t):null):null).catch(()=>null);
 const TZ={'Asia/Dubai':'الإمارات','Asia/Riyadh':'السعودية','Asia/Kuwait':'الكويت','Asia/Qatar':'قطر','Asia/Bahrain':'البحرين','Asia/Muscat':'عُمان','Asia/Baghdad':'العراق','Asia/Amman':'الأردن','Africa/Cairo':'مصر','Europe/London':'بريطانيا','America/New_York':'أمريكا','America/Los_Angeles':'أمريكا','America/Chicago':'أمريكا','Asia/Karachi':'باكستان','Asia/Kolkata':'الهند','Asia/Calcutta':'الهند','Asia/Beirut':'لبنان','Asia/Damascus':'سوريا','Asia/Aden':'اليمن','Africa/Casablanca':'المغرب','Europe/Istanbul':'تركيا'};

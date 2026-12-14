@@ -1,5 +1,5 @@
-/* ---------- v43 (beta): تحت اسم المشتري يطلع نوع اللعب: «صن» أو «حكم ♠ سبيت» (مع الدبل إذا فيه)، بشارة واضحة ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v43: تحت اسم المشتري يطلع نوع اللعب: «صن» أو «حكم ♠ سبيت» (مع الدبل إذا فيه)، بشارة واضحة ---------- */
+{
 function buyTag39(){try{if(!G||G.buyer==null||!G.mode)return '';let t=G.mode==='sun'?'صن':('حكم '+SUITS[G.trump]+' '+SN[G.trump]);if(G.gahwa)t+=' · قهوة';else if(G.mult>1)t+=' · '+({2:'دبل',3:'ثري',4:'فور'})[G.mult];return t}catch(e){return ''}}
 function paint39(){const t=buyTag39();
   document.querySelectorAll('.bt39').forEach(e=>e.remove());
