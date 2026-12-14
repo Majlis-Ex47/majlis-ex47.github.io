@@ -65,6 +65,12 @@ function open36(){let P=document.getElementById('op36');if(P)P.remove();P=docume
   $$('ex36').onclick=()=>{if(confirm('تطلع من وضع المالك؟ تحتاج الرابط السري عشان ترجع.')){localStorage.removeItem(K36);save.own36={inf:false};persist();location.reload()}};
 }
 window.open36=open36;
+/* تفعيل من داخل التطبيق المحفوظ في الشاشة الرئيسية: اضغط على اسمك 5 مرات ورا بعض وحط المفتاح */
+let tc36=0,tt36=0;
+document.addEventListener('click',async e=>{const w=e.target.closest&&e.target.closest('#home35 .who5z');if(!w)return;const n=Date.now();tc36=(n-tt36<1500)?tc36+1:1;tt36=n;
+  if(tc36<5)return;tc36=0;if(isOwn()){open36();return}
+  const v=prompt('المفتاح');if(!v)return;
+  if((await sha(v.trim()))===H36){localStorage.setItem(K36,'1');save.own36=undefined;apply36(true);save.own36.done=1;persist();try{toast('👑 انفتح وضع المالك على هالجهاز')}catch(e){}btn36();inf36()}else{try{toast('المفتاح غلط')}catch(e){}}},true);
 
 const st=document.createElement('style');st.textContent=`
 #ob36{display:block;margin:14px auto 0;background:linear-gradient(#ffd34d,#ffb300)!important;color:#2a1800!important;border:2.5px solid #000!important;border-radius:16px;padding:10px 22px;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer}
