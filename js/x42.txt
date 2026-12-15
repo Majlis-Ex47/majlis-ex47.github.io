@@ -1,0 +1,15 @@
+/* ---------- v46: المشاريع على حسب ورقك — إذا عندك مشاريع حقيقية تقدر تعلنها كلها مع بعض (مثل أربعمية + مية)، والأزرار تفتح بس للي في يدك. التهويش يبقى بس إذا ما عندك ولا مشروع (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const _sdb42=showDeclBar;
+showDeclBar=function(){const r=_sdb42.apply(this,arguments);
+  try{if(!G||!save.bluffOn)return r;const have=projGroups22(0).map(g=>g.name);if(!have.length)return r;
+    const b=$('decl'),row=b&&b.querySelector('.cn22');if(!row)return r;
+    const avail={};have.forEach(n=>avail[n]=(avail[n]||0)+1);const cnt={};G.pendingDecl=null;
+    const p=b.querySelector('p');if(p)p.textContent='المشاريع اللي في يدك: '+have.map(n=>({'خمسين':'50','مية':'100','أربعمية':'400'})[n]||n).join(' + ');
+    const paint=()=>row.querySelectorAll('.c22').forEach(y=>{const n=cnt[y.dataset.t]||0;y.querySelector('i').textContent=n;y.classList.toggle('on',n>0)});
+    row.querySelectorAll('.c22').forEach(x=>{const t=x.dataset.t,mx=avail[t]||0;x.disabled=!mx;x.classList.toggle('off',!mx);
+      x.onclick=()=>{cnt[t]=((cnt[t]||0)+1)%(mx+1);const list=[];for(const k in cnt)for(let j=0;j<cnt[k];j++)list.push(k);G.pendingDecl=comboKey22(list);paint()}});
+    paint()}catch(e){}
+  return r};
+if(/[?&]test=1/.test(location.search))window.__k42={sdb:()=>showDeclBar(),PG:()=>PG};
+}
