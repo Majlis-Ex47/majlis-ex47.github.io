@@ -1,0 +1,42 @@
+/* ---------- v45: صندوق الاقتراحات والشكاوي — خانة صغيرة في الرئيسية، اللي ينكتب فيها يروح للشركة والموظفين يشتغلون عليه. بدون أسامي ولا بيانات شخصية (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
+const rpc=(fn,b)=>fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(r=>r.ok?r.text().then(t=>t?JSON.parse(t):null):null).catch(()=>null);
+const KINDS=[['idea','💡 اقتراح'],['complaint','😕 شكوى'],['bug','🐞 مشكلة'],['other','💬 شي ثاني']];
+function dev41(){try{let v=localStorage.getItem('vid38');if(!v){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';v=[...crypto.getRandomValues(new Uint8Array(14))].map(x=>a[x%a.length]).join('');localStorage.setItem('vid38',v)}return v}catch(e){return ''}}
+function ctry41(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}}
+function open41(){let P=document.getElementById('fs41');if(P)P.remove();P=document.createElement('div');P.id='fs41';
+  P.innerHTML='<div class="bx41"><div class="hd41"><b>📮 صندوق الاقتراحات</b><button class="x41" aria-label="سكّر">✕</button></div>'+
+  '<p class="sb41">اكتب اللي في خاطرك، يوصل للفريق على طول ويشتغلون عليه. ما نحتاج اسمك.</p>'+
+  '<div class="ks41">'+KINDS.map((k,i)=>'<button data-k="'+k[0]+'" class="'+(i?'':'on')+'">'+k[1]+'</button>').join('')+'</div>'+
+  '<textarea maxlength="1000" placeholder="مثلاً: ودي تضيفون جلسة جديدة…"></textarea><div class="ft41"><small>0/1000</small><button class="go41">إرسال</button></div><p class="ms41"></p></div>';
+  document.body.appendChild(P);const q=s=>P.querySelector(s),ta=q('textarea'),go=q('.go41'),ms=q('.ms41');let kind='idea';
+  q('.x41').onclick=()=>P.remove();P.onclick=e=>{if(e.target===P)P.remove()};
+  P.querySelectorAll('.ks41 button').forEach(b=>b.onclick=()=>{P.querySelectorAll('.ks41 button').forEach(x=>x.classList.remove('on'));b.classList.add('on');kind=b.dataset.k});
+  ta.oninput=()=>{q('.ft41 small').textContent=ta.value.length+'/1000';ms.textContent=''};
+  go.onclick=async()=>{const t=ta.value.trim();if(t.length<3){ms.textContent='اكتب شوي أكثر 🙂';return}
+    go.disabled=true;go.textContent='يرسل…';ms.textContent='';
+    const r=await rpc('send_feedback',{p_kind:kind,p_body:t,p_dev:dev41(),p_country:ctry41()});
+    if(r==='OK'){q('.bx41').innerHTML='<div class="ok41"><div>✅</div><b>وصلت، مشكور!</b><p>رسالتك عند الفريق الحين، وبيشتغلون عليها.</p><button class="x41">تم</button></div>';q('.x41').onclick=()=>P.remove()}
+    else{go.disabled=false;go.textContent='إرسال';ms.textContent=r==='SLOW'?'أرسلت وايد الحين، جرّب بعد شوي.':'ما قدرنا نرسل، تأكد من النت وجرّب مرة ثانية.'}};
+  setTimeout(()=>ta.focus(),200)}
+window.open41=open41;
+function btn41(){const H=document.getElementById('home35');if(!H||document.getElementById('fb41'))return;const b=document.createElement('button');b.id='fb41';b.innerHTML='<span>📮</span><span><b>عندك اقتراح أو شكوى؟</b><small>اكتبها لنا، توصل للفريق على طول</small></span><i>‹</i>';
+  const c=document.getElementById('cb37');if(c)H.insertBefore(b,c);else H.appendChild(b)}
+setInterval(btn41,1000);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#fb41'))open41()},true);
+const st=document.createElement('style');st.textContent=`
+#fb41{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);max-width:480px;margin:12px auto 0;background:linear-gradient(90deg,#ffd34d1c,#ffffff0d)!important;color:#fff!important;border:1.5px solid #ffd34d55!important;border-radius:16px;padding:10px 14px;font-family:inherit;cursor:pointer;text-align:right;direction:rtl}
+#fb41>span:first-child{font-size:24px}#fb41>span:nth-child(2){flex:1;display:flex;flex-direction:column}#fb41 b{font-size:14px;color:#ffd34d}#fb41 small{font-size:11.5px;color:#ccc}#fb41 i{font-style:normal;font-size:22px;color:#ffd34d}
+#fs41{position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:inherit}
+#fs41 .bx41{background:#1d1d20;color:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom));border-top:3px solid #ffd34d}
+#fs41 .hd41{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+#fs41 button{font-family:inherit;background:#2c2c30;color:#fff;border:1.5px solid #000;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer}
+#fs41 .sb41{font-size:13px;color:#bbb;margin:8px 0 10px}
+#fs41 .ks41{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#fs41 .ks41 button{font-size:12.5px;padding:8px 4px}#fs41 .ks41 button.on{background:#ffd34d;color:#2a1a00;border-color:#c88a00}
+#fs41 textarea{width:100%;box-sizing:border-box;min-height:120px;margin-top:10px;background:#111114;color:#fff;border:1.5px solid #ffffff22;border-radius:14px;padding:10px;font-family:inherit;font-size:16px;resize:vertical}
+#fs41 .ft41{display:flex;justify-content:space-between;align-items:center;margin-top:8px}#fs41 .ft41 small{color:#888;direction:ltr}
+#fs41 .go41{background:linear-gradient(#ffd864,#e7a91d)!important;color:#3a1d00!important;border-color:#9a6410!important;padding:10px 28px;font-size:15px}#fs41 .go41:disabled{opacity:.6}
+#fs41 .ms41{color:#ff9b8a;font-size:12.5px;min-height:16px;margin:6px 0 0}
+#fs41 .ok41{text-align:center;padding:18px 0}#fs41 .ok41 div{font-size:44px}#fs41 .ok41 b{display:block;font-size:20px;color:#ffd34d;margin:6px 0}#fs41 .ok41 p{color:#ccc;font-size:14px;margin:0 0 14px}
+`;document.head.appendChild(st);
+}
