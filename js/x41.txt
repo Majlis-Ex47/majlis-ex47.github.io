@@ -1,5 +1,5 @@
-/* ---------- v45: صندوق الاقتراحات والشكاوي — خانة صغيرة في الرئيسية، اللي ينكتب فيها يروح للشركة والموظفين يشتغلون عليه. بدون أسامي ولا بيانات شخصية (beta) ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v45: صندوق الاقتراحات والشكاوي — خانة صغيرة في الرئيسية، اللي ينكتب فيها يروح للشركة والموظفين يشتغلون عليه. بدون أسامي ولا بيانات شخصية ---------- */
+{
 const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
 const rpc=(fn,b)=>fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(r=>r.ok?r.text().then(t=>t?JSON.parse(t):null):null).catch(()=>null);
 const KINDS=[['idea','💡 اقتراح'],['complaint','😕 شكوى'],['bug','🐞 مشكلة'],['other','💬 شي ثاني']];
