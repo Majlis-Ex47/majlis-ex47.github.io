@@ -1,0 +1,58 @@
+/* ---------- v49: طبع «الكبير» — بوت خامس يلعب متزن، ويعلّق بعد الدور على غلطة فعلية لك أو لخويك (ما كبّرت، ما هرّبت لخويك)، مع «ليش؟» تشرح الموقف ورأكشنات وزر يطفّ تعليقاته. ظهوره نادر وعباراته ما تتكرر ---------- */
+{
+PERS.kab={n:'الكبير',bid:.4,dbl:.4,bluff:.12,qaid:.38,acc:.85,play:1};
+try{AVC.kab='#8a6a1f'}catch(e){}
+try{LINES.dbl.kab=['دبل، وخلّوها على الكبير','دبل يا عيال']}catch(e){}
+try{for(const [k,v] of [['good',['هذا اللعب الصح','زين، كذا البلوت']],['bad',['تعلّموا منها','ما عليه، الدور الجاي']],['tease',['أشوف ورقك من عيونك 😏','على مهلك يا ولدي']]])if(LINES[k]&&!Array.isArray(LINES[k])&&!LINES[k].kab)LINES[k].kab=v}catch(e){}
+try{for(const k in CM)if(CM[k]&&!Array.isArray(CM[k])&&!CM[k].kab)CM[k].kab=CM[k].haf||Object.values(CM[k])[0]}catch(e){}
+try{if(typeof PH!=='undefined')for(const k in PH)if(PH[k]&&!Array.isArray(PH[k])&&!PH[k].kab)PH[k].kab=PH[k].haf||Object.values(PH[k])[0]}catch(e){}
+const own45=()=>{try{return localStorage.getItem('own36')==='1'}catch(e){return false}};
+const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
+const logp=m=>{if(own45())return;try{fetch(SB+'log_play',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({p_mode:m})}).catch(()=>{})}catch(e){}};
+/* rare: الكبير sits at about one table in five */
+const _nm45=newMatch;newMatch=function(){const r=_nm45.apply(this,arguments);try{if(G&&G.pers){const i=G.pers.indexOf('kab');
+  if(i>0&&Math.random()>.32){const free=['mut','hat','muh','haf'].filter(k=>!G.pers.includes(k));if(free.length)G.pers[i]=pick(free)}}}catch(e){}return r};
+const kabAt=()=>G&&G.pers?[1,2,3].find(p=>G.pers[p]==='kab'):undefined;
+const cn=c=>c.r+SUITS[c.s];
+/* spot real mistakes of you (0) and your partner (2), only as last to play, where the answer is clear */
+const _ma45=midAdd;midAdd=function(p,c,center){const r=_ma45.apply(this,arguments);
+  try{if(center||!G||!G.trick)return r;if(G.trick.length===1&&G.trickNo===0)G.mist45=[];if(p!==0&&p!==2)return r;
+    const before=G.trick.slice(0,-1);if(before.length!==3)return r;
+    const hb=G.hands[p].concat([c]);const L=legal(hb,before,G,p);if(L.length<2)return r;
+    const cur=winner(before,G),tp=before.reduce((a,x)=>a+pts(x.c,G),0)+(G.trickNo===7?10:0);
+    const wins=x=>winner(before.concat([{p,c:x}]),G).p===p;
+    if(team(cur.p)!==team(p)){const w=L.filter(wins);
+      if(w.length&&!wins(c)&&tp+pts(c,G)>=15){const best=w.slice().sort((a,b)=>pts(a,G)-pts(b,G))[0];(G.mist45=G.mist45||[]).push({p,k:'kabbar',t:G.trickNo,c,best,pts:tp+pts(c,G)+pts(best,G)-pts(c,G),wp:cur.p})}}
+    else{const gv=L.filter(x=>!(G.mode==='hokm'&&isT(x,G))&&pts(x,G)>=10);
+      if(gv.length&&pts(c,G)<=4&&!(G.mode==='hokm'&&isT(c,G))){const best=gv.slice().sort((a,b)=>pts(b,G)-pts(a,G))[0];if(pts(best,G)-pts(c,G)>=10)(G.mist45=G.mist45||[]).push({p,k:'hareb',t:G.trickNo,c,best,gain:pts(best,G)-pts(c,G)})}}
+  }catch(e){}return r};
+const SAY={
+  kabbar:['كان لازم تاخذها، الأكلة كانت عليهم بـ{P} بنط','ليش ما كبّرت؟ كان عندك {B}','الأكلة {N} راحت ببلاش، وعندك اللي يغطيها','في المجلس ما نخلي {P} بنط تروح كذا','{B} كانت تجيب الأكلة، ليش خبيتها؟','كبّر يا ولدي، الأكلة كانت مكشوفة'],
+  hareb:['خويك ماسكها، ليش ما هرّبت له {B}؟','كان تعطي خويك {B} وهو ماخذها','خويك كان ينتظر منك {B}','{G} بنط كانت بتروح لخويك ببلاش','لما خويك ماسك الأكلة، هرّب له الكبير'],
+  p_kabbar:['خويك ما كبّر في الأكلة {N}، الله يهديه','خويك خلى {P} بنط تروح عليهم','الأكلة {N} كانت لخويك لو كبّر بـ{B}'],
+  p_hareb:['خويك ما هرّب لك {B} وإنت ماسكها','خويك بخل عليك بـ{B} في الأكلة {N}']};
+function line45(m){const k=(m.p===2?'p_':'')+m.k;const pool=SAY[k];save.kab45=save.kab45||{used:{},n:0};const u=save.kab45.used[k]||[];
+  let opts=pool.map((x,i)=>i).filter(i=>!u.includes(i));if(!opts.length){opts=pool.map((x,i)=>i);save.kab45.used[k]=[]}
+  const i=pick(opts);save.kab45.used[k]=(save.kab45.used[k]||[]).concat([i]).slice(-(pool.length-1));
+  return pool[i].replace('{P}',m.pts||0).replace('{G}',m.gain||0).replace('{B}',cn(m.best)).replace('{N}',m.t+1)}
+function why45(m){const who=m.p===2?'خويك':'إنت';
+  if(m.k==='kabbar')return 'في الأكلة '+(m.t+1)+' كان '+NAMES[m.wp]+' ماسكها و'+who+' آخر واحد يلعب. '+(m.p===2?'لعب ':'لعبت ')+cn(m.c)+'، وكان '+(m.p===2?'عنده ':'عندك ')+cn(m.best)+' تاخذ الأكلة وفيها '+m.pts+' بنط.';
+  return 'في الأكلة '+(m.t+1)+' كان '+(m.p===2?'إنت':'خويك')+' ماسك الأكلة و'+who+' آخر واحد يلعب، يعني الأكلة لكم أكيد. '+(m.p===2?'لعب ':'لعبت ')+cn(m.c)+'، وكان '+(m.p===2?'يقدر يعطيك ':'تقدر تعطيه ')+cn(m.best)+' وتزيدون '+m.gain+' بنط.'}
+const _ov45=overlay;overlay=function(h){_ov45(h);try{if(!h.includes('id="xpt"'))return;setTimeout(show45,60)}catch(e){}};
+function show45(){if(!G||save.kabOff||!save.phrases&&save.phrases!==undefined)return;const kp=kabAt();if(!kp)return;const ms=(G.mist45||[]);if(!ms.length)return;
+  save.kab45=save.kab45||{used:{},n:0};save.kab45.n=(save.kab45.n||0)+1;if(save.kab45.last&&save.kab45.n-save.kab45.last<2)return;if(Math.random()>.6)return;
+  const m=ms.find(x=>x.p===0)||ms[0];save.kab45.last=save.kab45.n;persist();
+  const box=$('ovb');if(!box||box.querySelector('.kb45'))return;const B=document.createElement('div');B.className='kb45';
+  const hd=document.createElement('div');hd.className='kh45';hd.textContent='🧔 الكبير ('+NAMES[kp]+')';const q=document.createElement('p');q.className='kq45';q.textContent='«'+line45(m)+'»';
+  const d=document.createElement('details');const s=document.createElement('summary');s.textContent='ليش؟';const w=document.createElement('p');w.textContent=why45(m);d.append(s,w);d.addEventListener('toggle',()=>{if(d.open)logp('kab_why')},{once:true});
+  const rx=document.createElement('div');rx.className='kr45';[['👍','صادق','kab_r_ok'],['😅','زلّة','kab_r_oops'],['🙄','خلّه عنك','kab_r_meh']].forEach(([e,t,k])=>{const b=document.createElement('button');b.textContent=e+' '+t;b.onclick=()=>{rx.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('on');logp(k);save.st.kabReact=(save.st.kabReact||0)+1;persist()};rx.appendChild(b)});
+  const off=document.createElement('button');off.className='ko45';off.textContent='طفّ تعليقات الكبير';off.onclick=()=>{save.kabOff=true;persist();logp('kab_off');B.textContent='طفّينا تعليقات الكبير. ترجّعها من الإعدادات.';B.className='kb45 dn45'};
+  B.append(hd,q,d,rx,off);const tb=box.querySelector('table');if(tb)tb.insertAdjacentElement('afterend',B);else box.appendChild(B);logp('kab_shown')}
+/* settings: bring comments back */
+setInterval(()=>{try{const g=$('optToggles');if(!g||document.getElementById('kt45'))return;const b=document.createElement('button');b.id='kt45';b.className='ghost';const paint=()=>b.textContent='تعليقات الكبير: '+(save.kabOff?'مطفية':'شغالة');paint();b.onclick=()=>{save.kabOff=!save.kabOff;persist();paint()};g.appendChild(b)}catch(e){}},1500);
+const st=document.createElement('style');st.textContent=`.kb45{margin:10px 0;background:#2b2216;border:1.5px solid #8a6a1f;border-radius:14px;padding:10px 12px;color:#f3e6c8;text-align:right}.kh45{font-weight:800;color:#e9c46a;font-size:14px}.kq45{margin:6px 0;font-size:16px;line-height:1.6}
+.kb45 details summary{cursor:pointer;color:#e9c46a;font-size:13px}.kb45 details p{font-size:13.5px;line-height:1.7;margin:6px 0 0;color:#e8dcc4}
+.kr45{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.kr45 button{min-height:34px;padding:4px 10px;font-size:13px;background:#3a2f20;color:#fff;border:1px solid #8a6a1f;border-radius:20px}.kr45 button.on{background:#e9c46a;color:#2a1a00}
+.ko45{margin-top:8px;min-height:30px;padding:2px 8px;font-size:12px;background:transparent!important;color:#bfae8a!important;border:0;text-decoration:underline}.dn45{font-size:13px;color:#bfae8a}`;document.head.appendChild(st);
+if(/[?&]test=1/.test(location.search))window.__k45={mist:()=>G&&G.mist45,show:show45,forceKab:()=>{G.pers[1]='kab'}};
+}
