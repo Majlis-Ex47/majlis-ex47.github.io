@@ -1,0 +1,8 @@
+/* ---------- v47: ملاحظات اللعيبة — الورق أصغر وأهدى (على الطاولة وفي اليد)، وشلنا اليد اللي تمتد وقت اللعب (تقدر ترجعها من الإعدادات: «اليدين على الطاولة») ---------- */
+{
+try{if(!save.hands43){save.hands43=1;save.handsOn=false;persist()}}catch(e){}
+const st43=document.createElement('style');st43.textContent=`
+html.k25 #scrGame #mid .card:not(.dc){--cw:calc(var(--rw) * .175)!important}
+html.k25 #scrGame #hand{--cw:min(calc((100vw - 12px) / 4.7),90px)!important}
+`;document.head.appendChild(st43);
+}
