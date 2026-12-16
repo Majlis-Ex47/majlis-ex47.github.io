@@ -1,0 +1,25 @@
+/* ---------- v48: دعوة الربع ومتابعة الرجعة — رابط دعوة فيه الرمز (?ref=XXXXX) يحط الرمز بروحه، وكل جهاز يرسل عدّاد بسيط (كم يوم لعب، كم دور، كم قيم كامل) بدون أسامي، وتطلع الأرقام في «📊 الزوار» عند المالك ---------- */
+{
+const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
+const rpc=(fn,b)=>fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(r=>r.ok?r.text().then(t=>t?JSON.parse(t):null):null).catch(()=>null);
+const own=()=>{try{return localStorage.getItem('own36')==='1'}catch(e){return false}};
+/* 1) invite link: ?ref=CODE fills the invite code once */
+try{const m=/[?&]ref=([A-Za-z0-9]{5})\b/.exec(location.search);if(m){const c=m[1].toUpperCase();
+  if(!save.invitedBy&&c!==save.code){save.invitedBy=c;persist();setTimeout(()=>{try{toast('هلا! دخلت بدعوة من ربعك، خلص أول دور وينفتح لك ظهر «مجلس الربع»')}catch(e){}},3500)}
+  try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])ref=[^&]*&?/,'$1').replace(/[?&]$/,'')+location.hash)}catch(e){}}}catch(e){}
+/* 2) light per-device counters for retention (no names) */
+let last44='';
+function track44(){try{if(own())return;const v=localStorage.getItem('vid38');if(!v)return;const st=save.st||{};
+  const k=[save.code,save.invitedBy||'',st.deals|0,st.games|0,new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Dubai'})].join('|');if(k===last44)return;last44=k;
+  rpc('track_player',{p_vid:v,p_code:save.code||'',p_inv:save.invitedBy||'',p_deals:st.deals|0,p_games:st.games|0})}catch(e){}}
+setTimeout(track44,6000);setInterval(track44,30000);
+/* 3) owner: retention + invites under the visitors numbers */
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#vb38')))return;setTimeout(async()=>{
+  const bx=document.querySelector('#vs38 .bx38');if(!bx||bx.querySelector('.rt44'))return;const s=await rpc('retention_stats');if(!s)return;
+  const W=document.createElement('div');W.className='rt44';const row=(a,b)=>{const r=document.createElement('div');r.className='r44';const x=document.createElement('span');x.textContent=a;const y=document.createElement('b');y.textContent=b;r.append(x,y);return r};
+  const h=document.createElement('h4');h.textContent='🔁 الرجعة';W.append(h,row('لاعبين لعبوا دور واحد على الأقل',s.players),row('رجعوا يوم ثاني أو أكثر',s.back_d2),row('لعبوا 3 أيام أو أكثر',s.three_plus+' من 10'),row('لعبوا يوم واحد وغابوا 7 أيام',s.gone7));
+  const h2=document.createElement('h4');h2.textContent='💌 دعوات الربع';W.append(h2,row('دخلوا برمز دعوة',s.invited));
+  (s.invites||[]).slice(0,12).forEach(i=>W.appendChild(row('الرمز '+i.c,i.n+' دخل · '+i.full+' قيم كامل · '+i.d3+' لعب 3 أيام')));
+  bx.appendChild(W)},900)},true);
+const st=document.createElement('style');st.textContent=`.rt44{margin-top:12px;border-top:1px solid #ffffff22;padding-top:8px}.rt44 h4{margin:10px 0 6px;font-size:15px;color:#ffd34d}.r44{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-bottom:1px dashed #ffffff14}.r44 b{color:#fff;direction:rtl}`;document.head.appendChild(st);
+}
