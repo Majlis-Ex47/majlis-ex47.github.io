@@ -1,0 +1,71 @@
+/* ---------- v51: شرح القيد — دروس تفاعلية خطوة بخطوة لكل قيد في اللعبة (قاطع، ما دق حكم، ماكبر، قادم بالحكم، قيد المشروع، سوا خاطئ) مع سؤال في آخر كل درس (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const W=window.__46;const el=W.el;
+const RN={A:'ace',K:'king',Q:'queen',J:'jack'},SU={'♠':'spades','♥':'hearts','♣':'clubs','♦':'diamonds'};
+const card=(code,cls)=>{const r=code.slice(0,-1),s=code.slice(-1);const i=el('img','cd47'+(cls?' '+cls:''));i.src='img/c/'+(RN[r]||r)+'_of_'+SU[s]+'.webp';i.alt=r+s;return i};
+const SEAT={top:'خويك',right:'يمينك',left:'يسارك',me:'إنت'};
+const L=[
+ {id:'qat',t:'القاطع',s:'لعب من نوع ثاني وهو عنده من نوع الأرضية',ic:'✂️',steps:[
+  {x:'اللعب صن. يسارك بدا بـ♥K، يعني الأرضية هاص (♥). كل واحد لازم يلعب ♥ إذا عنده.',tr:{left:'K♥'}},
+  {x:'خويك لعب ♥7، وهذا صح.',tr:{left:'K♥',top:'7♥'}},
+  {x:'يمينك لعب ♣A، يعني يقول إنه ما عنده ♥.',tr:{left:'K♥',top:'7♥',right:'A♣'},hi:'right'},
+  {x:'بعدين في أكلة ثانية يمينك نزّل ♥10! يعني كان عنده ♥ وقطع. هذا اسمه «قاطع».',tr:{right:'10♥'},hi:'right'},
+  {q:'منو اللي يستاهل القيد؟',o:[['يمينك',1],['خويك',0],['يسارك',0]],w:'يمينك لعب ♣ وهو عنده ♥. اضغط «قيدها» واختار «قاطع»، وإذا صح ياخذ فريقك الدور.'}]},
+ {id:'dag',t:'ما دق حكم',s:'ما قطع بالحكم والخصم ماسك الأكلة',ic:'🗡️',steps:[
+  {x:'اللعب حكم والحكم ♠. يمينك بدا بـ♦A، والأكلة الحين مع الخصم.',tr:{right:'A♦'},badge:'حكم ♠'},
+  {x:'إنت ما عندك ♦. في يدك ♠9 و♣7 و♥8.',tr:{right:'A♦'},hand:['9♠','7♣','8♥'],badge:'حكم ♠'},
+  {x:'القانون: إذا ما عندك من الأرضية والأكلة مع الخصم، لازم تدق بالحكم إذا عندك.',tr:{right:'A♦'},hand:['9♠','7♣','8♥'],badge:'حكم ♠'},
+  {q:'وش الورقة اللي لازم تلعبها؟',hand:['9♠','7♣','8♥'],tr:{right:'A♦'},badge:'حكم ♠',o:[['♠9',1],['♣7',0],['♥8',0]],w:'لازم ♠9 لأنها حكم. لو لعبت ♣7 الخصم يقدر يقيّدك «ما دق حكم». وإذا الأكلة مع خويك ما يلزمك تدق.'}]},
+ {id:'kbr',t:'ماكبر',s:'ما كبّر بالحكم وهو يقدر',ic:'⬆️',steps:[
+  {x:'الحكم ♠. يسارك بدا بـ♦K، ويمينك ما عنده ♦ فدق بـ♠Q.',tr:{left:'K♦',right:'Q♠'},badge:'حكم ♠'},
+  {x:'إنت ما عندك ♦، وعندك ♠J و♠7.',tr:{left:'K♦',right:'Q♠'},hand:['J♠','7♠','9♥'],badge:'حكم ♠'},
+  {x:'الحكم نازل في الأكلة، فلازم تكبّر عليه إذا تقدر. ♠J أكبر ورقة في الحكم.',tr:{left:'K♦',right:'Q♠'},hand:['J♠','7♠','9♥'],badge:'حكم ♠'},
+  {q:'وش تلعب؟',tr:{left:'K♦',right:'Q♠'},hand:['J♠','7♠','9♥'],badge:'حكم ♠',o:[['♠J',1],['♠7',0],['♥9',0]],w:'♠J تكبّر على ♠Q. لو لعبت ♠7 وإنت عندك ♠J يقيّدونك «ماكبر».'}]},
+ {id:'qdm',t:'قادم بالحكم',s:'بدأ بالحكم والدبل مقفل',ic:'🔒',steps:[
+  {x:'الحكم ♠ والخصم دبّل، والدبل مقفل.',badge:'حكم ♠ · دبل مقفل'},
+  {x:'في الدبل المقفل ما تبدا الأكلة بورقة حكم، إلا إذا ما عندك غير الحكم.',hand:['A♠','10♥','K♣'],badge:'حكم ♠ · دبل مقفل'},
+  {q:'دورك تبدا. أي ورقة ما يصير تبدا فيها؟',hand:['A♠','10♥','K♣'],badge:'حكم ♠ · دبل مقفل',o:[['♠A',1],['♥10',0],['♣K',0]],w:'♠A حكم، وعندك غيرها، فالبداية فيها تنقيد «قادم بالحكم».'}]},
+ {id:'msh',t:'قيد المشروع (التهويش)',s:'أعلن مشروع ما عنده',ic:'🎭',steps:[
+  {x:'في أول أكلة يمينك أعلن «خمسين» (4 أوراق متتالية من نوع واحد).',tr:{right:'8♣'},hi:'right',say:{right:'خمسين'}},
+  {x:'التهويش مسموح، بس إذا شكّيت تقدر تقيّده.',tr:{right:'8♣'},say:{right:'خمسين'}},
+  {x:'بعد الأكلة الأولى يمينك نزّل ♣8 و♣9 و♣J، وما فيها ♣10. يعني ما عنده خمسين، كانت سرا بس.',tr:{right:'J♣'},hi:'right'},
+  {q:'تقيّده؟',o:[['إي، أقيّده: مشروع',1],['لا، أخليه',0]],w:'صح. القيد على المشروع ينكشف فيه ورق المشروع، وإذا طلع تهويش ياخذ فريقك الدور. وإذا قيّدت غلط تروح النقاط للخصم، فقيّد بس إذا متأكد.'}]},
+ {id:'swa',t:'سوا خاطئ',s:'قال سوا وهو ما يقدر ياخذ الأكلات',ic:'🙌',steps:[
+  {x:'«سوا» يعني: أنا بآخذ كل الأكلات الباقية، وتنكشف أوراقي.',hand:['A♥','10♥','K♥'],say:{me:'سوا'}},
+  {x:'إذا قال سوا وفي ورقة عند الخصم تقدر تاخذ أكلة منه، هذا «سوا خاطئ».',tr:{left:'Q♥'}},
+  {q:'يسارك قال سوا وعنده ♥K و♥Q، وإنت عندك ♥A. سواه صح؟',hand:['A♥','8♣'],o:[['لا، سوا خاطئ',1],['إي صح',0]],w:'♥A اللي عندك تاخذ أكلة منه، فسواه خاطئ وتقدر تقيّده.'}]}];
+const done=()=>{save.q47=save.q47||{};return save.q47};
+function table(st){const T=el('div','tb47');if(st.badge)T.appendChild(el('span','bg47',st.badge));
+  for(const k of ['top','right','left','me']){const s=el('div','st47 '+k+(st.hi===k?' hi47':''));s.appendChild(el('small',null,SEAT[k]));const c=st.tr&&st.tr[k];if(c)s.appendChild(card(c));if(st.say&&st.say[k])s.appendChild(el('em','sy47',st.say[k]));T.appendChild(s)}
+  return T}
+function lesson(i){const Ls=L[i];let k=0;W.sheet('ls47','شرح القيد: '+Ls.t,(B,S)=>{
+  const bar=el('div','pb47');const fill=el('i');bar.appendChild(fill);B.appendChild(bar);const box=el('div');B.appendChild(box);const nav=el('div','nv47');const prev=el('button','gh47','السابق'),next=el('button','pr46','التالي');nav.append(prev,next);B.appendChild(nav);
+  const draw=()=>{const st=Ls.steps[k];box.innerHTML='';fill.style.width=Math.round((k+1)/Ls.steps.length*100)+'%';
+    box.appendChild(el('small','sn47','الخطوة '+(k+1)+' من '+Ls.steps.length));if(st.tr||st.hand||st.badge||st.say)box.appendChild(table(st));
+    if(st.hand){const h=el('div','hd47');st.hand.forEach(c=>h.appendChild(card(c)));box.appendChild(h)}
+    if(st.x)box.appendChild(el('p','tx47',st.x));
+    if(st.q){box.appendChild(el('p','tx47 q47',st.q));const o=el('div','op47');let answered=false;
+      st.o.forEach(([t,ok])=>{const b=el('button','ob47',t);b.onclick=()=>{if(answered)return;answered=true;b.classList.add(ok?'ok47':'no47');if(!ok)o.querySelectorAll('button').forEach((x,j)=>{if(st.o[j][1])x.classList.add('ok47')});
+        const w=el('p','wy47',(ok?'✅ صح! ':'❌ مب هذي. ')+st.w);box.appendChild(w);if(ok){done()[Ls.id]=1;persist()}next.textContent=i<L.length-1?'الدرس اللي بعده':'خلصت الدروس 🎉';next.disabled=false};o.appendChild(b)});box.appendChild(o);next.disabled=true}
+    else{next.textContent='التالي';next.disabled=false}prev.disabled=k===0};
+  prev.onclick=()=>{if(k>0){k--;draw()}};next.onclick=()=>{if(k<Ls.steps.length-1){k++;draw()}else{S.remove();if(i<L.length-1)lesson(i+1);else open()}};draw()})}
+function open(){W.sheet('qd47','شرح القيد',B=>{const d=done();const n=L.filter(x=>d[x.id]).length;
+  const hd=el('div','bx46');hd.append(el('b',null,'تعلّم القيد خطوة بخطوة'),el('p',null,'كل درس فيه مثال من الطاولة وسؤال في آخره. خلصت '+n+' من '+L.length+'.'));B.appendChild(hd);
+  L.forEach((x,i)=>{const r=el('button','rw46');r.append(el('span','ci46',d[x.id]?'✅':x.ic),el('b',null,x.t),el('small',null,x.s+' · '+x.steps.length+' خطوات'));r.onclick=()=>lesson(i);B.appendChild(r)});
+  B.appendChild(el('p','nt46','وقت اللعب: إذا شكّيت في أحد، اضغط «قيدها» واختار نوع القيد. القيد الصح ياخذ لفريقك الدور كامل، والغلط يعطيه للخصم.'))})}
+window.__47={open};
+const st=el('style');st.textContent=`
+.pb47{height:6px;background:#ffffff14;border-radius:3px;overflow:hidden;margin-bottom:10px}.pb47 i{display:block;height:100%;background:#ffd34d;transition:width .3s}
+.sn47{color:#999;font-size:12px}
+.tb47{position:relative;margin:10px auto;width:100%;max-width:380px;aspect-ratio:1/0.9;background:radial-gradient(circle,#2f6b46 0%,#1f4a31 70%);border-radius:22px;border:4px solid #5a3a1c;box-shadow:inset 0 0 30px #0007}
+.bg47{position:absolute;top:8px;inset-inline-start:8px;background:#000a;color:#ffd34d;font-size:12px;font-weight:800;border-radius:10px;padding:2px 8px}
+.st47{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px}.st47 small{font-size:11.5px;color:#fff;background:#0007;border-radius:8px;padding:1px 7px}
+.st47.top{top:8%;left:50%;transform:translateX(-50%)}.st47.me{bottom:6%;left:50%;transform:translateX(-50%)}.st47.right{right:5%;top:34%}.st47.left{left:5%;top:34%}
+.st47.hi47 small{background:#ffd34d;color:#2a1a00}.st47.hi47 .cd47{box-shadow:0 0 0 3px #ffd34d,0 6px 14px #0008}
+.cd47{width:56px;height:81px;border-radius:6px;background:#fff;box-shadow:0 6px 14px #0008}.sy47{font-style:normal;font-weight:800;background:#fff;color:#2a1a00;border-radius:12px;padding:2px 10px;font-size:13px}
+.hd47{display:flex;justify-content:center;gap:8px;margin:6px 0 4px}.hd47 .cd47{width:64px;height:93px}
+.tx47{font-size:16px;line-height:1.8;margin:10px 0}.q47{font-weight:800;color:#ffd34d}
+.op47{display:grid;gap:8px}.ob47{background:#1f1f23;border:1.5px solid #ffffff26;color:#fff;border-radius:14px;padding:12px;font-size:15px;font-family:inherit;font-weight:700;text-align:right}.ob47.ok47{border-color:#3cb371;background:#3cb37122}.ob47.no47{border-color:#e53935;background:#e5393522}
+.wy47{background:#1f1f23;border-radius:12px;padding:10px 12px;line-height:1.75;font-size:14px;color:#e8e8e8}
+.nv47{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.gh47{background:#2c2c30;color:#fff;border:1px solid #ffffff22;border-radius:12px;padding:10px 16px;font-family:inherit}.nv47 button:disabled{opacity:.45}`;document.head.appendChild(st);
+}

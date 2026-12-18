@@ -1,0 +1,58 @@
+/* ---------- v52: الإعدادات الكاملة — صفحة بتبويبات (اللعب، الصوت، الشكل، الحساب): اهتزاز ونغمة لما يجي دورك، رفع الورقة، ترتيب الورق، سرعة اللعب، حجم الورق، ظل الورق، حركة مخففة، وكل الإعدادات القديمة في مكان واحد (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const W=window.__46;const el=W.el;
+/* --- effects of the new settings --- */
+function look48(){const h=document.documentElement;h.classList.toggle('ns48',save.shadow48===false);h.classList.toggle('lf48',!!save.lowfx48);h.classList.toggle('rz48',save.raise48!==false);
+  h.classList.toggle('cs48s',save.size48==='s');h.classList.toggle('cs48l',save.size48==='l')}
+look48();
+let AC=null;function tone(n){if(!n)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const f=[0,660,880,523][n]||660;const o=AC.createOscillator(),g=AC.createGain();o.type=n===3?'triangle':'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.25*(save.vol||.8),AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.35);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.4)}catch(e){}}
+let was=false;setInterval(()=>{try{const now=!!document.querySelector('#scrGame:not(.hide) #hand .ok');if(now&&!was){if(save.vib48&&navigator.vibrate)navigator.vibrate(45);if(save.sound!==false)tone(save.tone48|0)}was=now}catch(e){}},250);
+const _sh48=sortHand;sortHand=function(h,g){if(save.sort48==='trump'&&g&&g.mode==='hokm'&&g.trump!==undefined){const T=g.trump;return h.slice().sort((a,b)=>((a.s===T?-1:a.s)-(b.s===T?-1:b.s))||str(b,g)-str(a,g))}return _sh48(h,g)};
+/* --- page --- */
+function sw(label,desc,get,set){const r=el('div','sr48');const t=el('div');t.appendChild(el('b',null,label));if(desc)t.appendChild(el('small',null,desc));const b=el('button','tg48'+(get()?' on':''));b.setAttribute('role','switch');b.setAttribute('aria-checked',get()?'true':'false');b.setAttribute('aria-label',label);b.appendChild(el('i'));
+  b.onclick=()=>{set(!get());persist();try{applyLook()}catch(e){}look48();b.classList.toggle('on',get());b.setAttribute('aria-checked',get()?'true':'false')};r.append(t,b);return r}
+function seg(label,desc,opts,get,set){const r=el('div','sr48 col');const t=el('div');t.appendChild(el('b',null,label));if(desc)t.appendChild(el('small',null,desc));const g=el('div','sg48');
+  opts.forEach(([v,txt])=>{const b=el('button',get()===v?'on':'',txt);b.onclick=()=>{set(v);persist();try{applyLook()}catch(e){}look48();g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')};g.appendChild(b)});r.append(t,g);return r}
+const card=(t,kids)=>{const c=el('div','cr48');if(t)c.appendChild(el('h4',null,t));kids.forEach(k=>c.appendChild(k));return c};
+const TABS={
+ play:['اللعب',()=>[
+  card('قوانين اللعب',[sw('اللعب الحر (مثل المجالس)','تلعب أي ورقة والخصم يقيّد إذا خالفت',()=>save.freePlay,v=>save.freePlay=v),sw('التهويش والقيد','تقدر تعلن مشروع ما عندك والخصم يقيّد',()=>save.bluffOn,v=>save.bluffOn=v)]),
+  card('تنبيه دورك',[sw('اهتزاز الجوال','يهتز التلفون لما يجي دورك',()=>!!save.vib48,v=>save.vib48=v),seg('نغمة دورك',null,[[0,'صامت'],[1,'نغمة 1'],[2,'نغمة 2'],[3,'نغمة 3']],()=>save.tone48|0,v=>{save.tone48=v;tone(v)})]),
+  card('الورق',[sw('رفع الورقة عند اللمس','الورقة ترتفع شوي لما تضغطها',()=>save.raise48!==false,v=>save.raise48=v),seg('ترتيب الورق','',[['suit','حسب النوع'],['trump','الحكم أول']],()=>save.sort48||'suit',v=>save.sort48=v)]),
+  card('السرعة والبوتات',[seg('سرعة اللعب',null,[[1.4,'بطيء'],[1,'عادي'],[.6,'سريع']],()=>[1.4,1,.6].reduce((a,b)=>Math.abs(b-save.speed)<Math.abs(a-save.speed)?b:a),v=>save.speed=v),
+   sw('عبارات البوتات','البوتات يتكلمون ويعلّقون وقت اللعب',()=>save.phrases!==false,v=>save.phrases=v),sw('تعليقات الكبير','بعد الدور يعلّق على الغلطات ويشرح ليش',()=>!save.kabOff,v=>save.kabOff=!v)])]],
+ sound:['الصوت',()=>{const vr=el('div','sr48 col');vr.appendChild(el('b',null,'مستوى الصوت'));const i=el('input');i.type='range';i.min=0;i.max=1;i.step=.05;i.value=save.vol;i.setAttribute('aria-label','مستوى الصوت');i.oninput=()=>{save.vol=+i.value;persist();try{if(MG)MG.gain.value=save.vol}catch(e){}};i.onchange=()=>tone(1);vr.appendChild(i);
+  return[card('الصوت العام',[sw('الأصوات','كل أصوات اللعبة',()=>save.sound!==false,v=>save.sound=v),vr,sw('أصوات اللحظات الكبيرة','الكبوت والقيد والدبل',()=>save.fx!==false,v=>save.fx=v)]),
+   card('أصوات اللاعبين',[el('p','nt46','تقدر تختار صوت كل لاعب واسمه من الإعدادات المفصّلة.'),btn('اختار الأصوات والأسامي ←',old)])]}],
+ look:['الشكل',()=>[
+  card('الورق',[seg('حجم الورق',null,[['s','صغير'],['m','عادي'],['l','كبير']],()=>save.size48||'m',v=>save.size48=v),sw('ظل الورق','ظل خفيف تحت كل ورقة',()=>save.shadow48!==false,v=>save.shadow48=v)]),
+  card('الحركة',[sw('حركة الأرضية','حركة خفيفة في خلفية الطاولة',()=>save.floorAnim!==false,v=>save.floorAnim=v),sw('اليدين على الطاولة','تطلع يد اللاعب وهو يلعب الورقة',()=>!!save.handsOn,v=>save.handsOn=v),sw('حركة مخففة','يقلل الحركات، أريح للعين وللبطارية',()=>!!save.lowfx48,v=>save.lowfx48=v)]),
+  card('تصميم الطاولة',[el('p','nt46','غيّر ظهر الورق والخلفية وشكل الأرضية من المتجر. كلها مجانية بالعملات.'),btn('افتح المتجر ←',()=>{close();const b=document.getElementById('q35s');if(b)b.click()})])]],
+ acc:['الحساب',()=>{const nm=el('div','sr48 col');nm.appendChild(el('b',null,'اسمك في اللعبة'));const ni=el('input','sr46');ni.maxLength=16;ni.value=save.name||'';ni.placeholder='اكتب اسمك';ni.setAttribute('aria-label','اسمك في اللعبة');ni.oninput=()=>{save.name=ni.value.trim();persist()};nm.appendChild(ni);
+  const cd=el('div','sr48');const t=el('div');t.append(el('b',null,'رمز دعوتك'),el('small',null,'ربعك يحطونه أو يدخلون من رابطك'));const c=el('button','cp48',save.code||'—');c.onclick=()=>{const u='https://majlis-ex47.github.io/?ref='+save.code;try{navigator.clipboard.writeText(u);c.textContent='انتسخ الرابط ✓';setTimeout(()=>c.textContent=save.code,1500)}catch(e){}};cd.append(t,c);
+  return[card('الحساب',[nm,cd,btn('☁️ حفظ الحساب ونقله لتلفون ثاني',()=>{close();const b=document.getElementById('cb37');if(b)b.click()})]),
+   card('المساعدة',[btn('❓ المساعدة والأسئلة',()=>{close();W.openHelp()}),btn('📮 اكتب لنا اقتراح أو شكوى',()=>{close();window.open41&&open41()})]),
+   card('',[btn('كل الإعدادات المفصّلة ←',old)])]}]};
+function btn(t,f){const b=el('button','ln48',t);b.onclick=f;return b}
+function close(){const S=document.getElementById('set48');if(S)S.remove()}
+function old(){close();try{renderSet();show('scrSet')}catch(e){}}
+function open(tab){W.sheet('set48','الإعدادات',(B)=>{const tb=el('div','tb48');const P=el('div');B.append(tb,P);
+  const go=k=>{tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===k));P.innerHTML='';TABS[k][1]().forEach(x=>P.appendChild(x))};
+  Object.keys(TABS).forEach(k=>{const b=el('button',null,TABS[k][0]);b.dataset.k=k;b.onclick=()=>go(k);tb.appendChild(b)});go(tab||'play')})}
+window.__48={open};
+const st=el('style');st.textContent=`
+.tb48{position:sticky;top:-12px;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#141416;padding:4px 0 10px}.tb48 button{background:#1f1f23;color:#ddd;border:1px solid #ffffff1a;border-radius:20px;padding:8px 4px;font-family:inherit;font-weight:700;font-size:13.5px}.tb48 button.on{background:#ffd34d;color:#2a1a00;border-color:#c88a00}
+.cr48{background:#1f1f23;border:1px solid #ffffff14;border-radius:16px;padding:6px 12px;margin-bottom:12px}.cr48 h4{margin:8px 0 2px;color:#ffd34d;font-size:14px}
+.sr48{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff10}.sr48:last-child{border-bottom:0}.sr48.col{flex-direction:column;align-items:stretch}
+.sr48 b{font-size:14.5px}.sr48 small{display:block;color:#999;font-size:12px;margin-top:2px}.sr48 input[type=range]{width:100%;margin-top:8px}
+.tg48{flex:none;width:50px;height:30px;border-radius:15px;background:#3a3a40;border:0;position:relative;padding:0;cursor:pointer}.tg48 i{position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}.tg48.on{background:#3cb371}.tg48.on i{inset-inline-start:23px}
+.sg48{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sg48 button{flex:1;min-width:60px;background:#2c2c30;color:#ddd;border:1px solid #ffffff1a;border-radius:12px;padding:8px 6px;font-family:inherit;font-weight:700;font-size:13px}.sg48 button.on{background:#ffd34d;color:#2a1a00;border-color:#c88a00}
+.ln48{display:block;width:100%;text-align:right;background:#2c2c30;color:#fff;border:1px solid #ffffff1a;border-radius:12px;padding:11px 12px;margin:8px 0;font-family:inherit;font-weight:700;font-size:14px}
+.cp48{background:#2c2c30;color:#ffd34d;border:1px dashed #ffd34d88;border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:800;direction:ltr}
+html.ns48 .card,html.ns48 .card img{box-shadow:none!important;filter:none!important}
+html.lf48 *,html.lf48 *::before,html.lf48 *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.06s!important}
+html.rz48 #hand .ok:active{transform:translateY(-14px)}
+html.k25.cs48s #scrGame #mid .card:not(.dc){--cw:calc(var(--rw) * .15)!important}html.k25.cs48s #scrGame #hand{--cw:min(calc((100vw - 12px) / 5.4),80px)!important}
+html.k25.cs48l #scrGame #mid .card:not(.dc){--cw:calc(var(--rw) * .21)!important}html.k25.cs48l #scrGame #hand{--cw:min(calc((100vw - 12px) / 4.1),104px)!important}`;document.head.appendChild(st);
+}

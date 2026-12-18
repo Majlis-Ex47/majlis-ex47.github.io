@@ -1,0 +1,98 @@
+/* ---------- v50: مركز المساعدة والإشعارات — صف أزرار في الرئيسية (المساعدة، شرح القيد، الإشعارات، الإعدادات)، أسئلة شائعة وقوانين ونظام النقاط ومصطلحات البلوت، مركز البلاغات، وصفحة إشعارات فيها الجديد والمكافآت (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+/* shared sheet helper for x46-x48 */
+const W46=window.__46={};
+W46.sheet=(id,title,build)=>{let S=document.getElementById(id);if(S)S.remove();S=document.createElement('div');S.id=id;S.className='sh46';
+  const top=document.createElement('div');top.className='tp46';const bk=document.createElement('button');bk.className='bk46';bk.textContent='‹ عودة';bk.onclick=()=>S.remove();const h=document.createElement('b');h.textContent=title;top.append(h,bk);
+  const body=document.createElement('div');body.className='bd46';S.append(top,body);document.body.appendChild(S);build(body,S);return S};
+W46.el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const el=W46.el;
+W46.acc=(q,a)=>{const d=el('details','ac46');const s=el('summary',null,q);d.appendChild(s);(Array.isArray(a)?a:[a]).forEach(t=>{if(typeof t==='string')d.appendChild(el('p',null,t));else d.appendChild(t)});return d};
+W46.table=(head,rows)=>{const t=el('table','tb46');const tr=el('tr');head.forEach(x=>tr.appendChild(el('th',null,x)));t.appendChild(tr);rows.forEach(r=>{const x=el('tr');r.forEach(v=>x.appendChild(el('td',null,String(v))));t.appendChild(x)});return t};
+
+/* ===== help center ===== */
+const FAQ=[
+ ['هل توزيع الورق عشوائي فعلاً؟','إي. كل دور نخلط الـ32 ورقة خلط عشوائي كامل (نفس طريقة خلط الكوتشينة الصح)، ونوزعها 5 لكل واحد وبعد الشراء 3. ما في أي ترتيب يفضّل أحد، لا إنت ولا البوتات.'],
+ ['متى تخلص المباراة؟','أول فريق يوصل 152 نقطة يفوز. إذا وصل الفريقين في نفس الدور، يفوز اللي نقاطه أكثر.'],
+ ['وش ترتيب قوة الورق؟',['في الصن (من الأقوى): إكة، عشرة، شايب، بنت، ولد، تسعة، ثمانية، سبعة.','في الحكم، ورق الحكم: ولد، تسعة، إكة، عشرة، شايب، بنت، ثمانية، سبعة. وباقي الأنواع مثل الصن.']],
+ ['متى يلزمني أقطع بالحكم؟','إذا ما عندك من نوع الأرضية والأكلة مع الخصم، لازم تدق بالحكم إذا عندك. وإذا الحكم نازل في الأكلة لازم تكبّر عليه إذا تقدر. إذا الأكلة مع خويك ما يلزمك.'],
+ ['وش الفرق بين اللعب الحر والمحدود؟','في اللعب الحر (مثل المجالس) تقدر تلعب أي ورقة، والخصم يقدر يقيّدك إذا خالفت. في المحدود اللعبة ما تخليك تلعب ورقة غلط أصلاً. تغيّره من الإعدادات.'],
+ ['وش هو القيد؟','إذا شكّيت إن أحد خالف (قطع وهو عنده من النوع، ما دق بالحكم، ما كبّر، أو هوّش بمشروع) تضغط «قيدها» وتختار نوع القيد. إذا قيدك صح ياخذ فريقك نقاط الدور كاملة، وإذا غلط تروح النقاط للخصم.'],
+ ['متى تنحسب المشاريع؟','المشاريع تنعلن في أول أكلة وتنحسب في آخر الدور للفريق اللي مشروعه أكبر. البلوت (الشايب والبنت من الحكم) تنحسب لصاحبها دايماً.'],
+ ['وش يعني التهويش؟','تعلن مشروع ما عندك. إذا محد قيّدك ينحسب لك، وإذا انقيدت تخسر الدور. تقدر تطفيه من الإعدادات إذا تبا بلوت تقليدي.'],
+ ['أقدر ألعب بدون نت؟','إي. اللعبة تشتغل بدون نت بعد أول فتحة، واللعب مع البوتات كله على جهازك. النت يحتاجه بس حفظ الحساب وصندوق الاقتراحات.'],
+ ['كيف أنقل حسابي لتلفون ثاني؟','من «☁️ حسابك محفوظ» في الرئيسية: خذ رمز النقل (6 أرقام) وحطه في التلفون الثاني خلال 10 دقايق.'],
+ ['كيف أطلع مستواي؟','كل دور تلعبه يعطيك نقاط، والفوز والكبّوت والقيد الصح يعطونك أكثر. النقاط تطلّعك في المستويات والدوريات.'],
+ ['هل في اشتراك أو دفع؟','لا. كل شي في اللعبة مجاني وبدون اشتراك، والعملات تجمعها من اللعب والهدايا اليومية.']];
+const RULES=[
+ ['الأساس','4 لاعبين، كل اثنين متقابلين فريق. الورق 32 ورقة (من السبعة للإكة). اللعب عكس عقارب الساعة.'],
+ ['الشراء','بعد ما تتوزع 5 أوراق تنكشف ورقة. كل واحد بدوره يقول صن أو حكم أو بس. إذا محد اشترى في الدورة الأولى، تصير دورة ثانية ويقدر المشتري يختار نوع حكم غير المكشوفة. اللي يشتري ياخذ الورقة المكشوفة، وبعدها تتوزع الباقي.'],
+ ['اللعب','لازم تلعب من نوع الأرضية إذا عندك. في الحكم إذا ما عندك من النوع والأكلة مع الخصم لازم تدق بالحكم، وإذا الحكم نازل لازم تكبّر إذا تقدر. أكبر ورقة من نوع الأرضية تاخذ الأكلة، إلا إذا انقطعت بحكم.'],
+ ['الدبل','الخصم يقدر يدبّل على المشتري (النقاط ×2)، والمشتري يرد ثري (×3)، وبعدها فور (×4)، وبعدها قهوة (اللي ياخذ الدور ياخذ المباراة كلها). في الحكم المدبّل ما تبدا بالحكم إلا إذا ما عندك غيره.'],
+ ['الخسارة','إذا فريق المشتري جاب نقاط أقل من النص، يخسر الشراء وتروح نقاط الدور كلها للخصم.'],
+ ['الكبّوت','الفريق اللي ياخذ الأكلات الثمان كلها ياخذ 44 نقطة في الصن، و25 في الحكم.']];
+const GLOSS=[['صن','لعب بدون حكم، أبناطه تنحسب ضعف'],['حكم','نوع ورق يقطع الباقي'],['بس / ولا','ما أبا أشتري'],['الأرضية','نوع أول ورقة في الأكلة'],['الأرض','آخر أكلة، فيها 10 أبناط زيادة'],['دبل، ثري، فور، قهوة','مضاعفة نقاط الدور'],['سرا','3 أوراق متتالية من نوع واحد'],['خمسين','4 متتالية'],['مية','5 متتالية، أو 4 عشرات أو شياب أو بنات أو أولاد'],['أربعمية','4 إكك في الصن'],['بلوت','الشايب والبنت من الحكم مع بعض'],['دق','تقطع بالحكم'],['كبّر','تلعب حكم أكبر من اللي نازل'],['هرّب','تعطي خويك ورقة فيها أبناط وهو ماسك الأكلة'],['قيد','تطالب بالدور لأن الخصم خالف'],['تهويش','تعلن مشروع ما عندك'],['كبّوت','تاخذ الأكلات كلها'],['سوا','تعلن إنك بتاخذ كل الأكلات الباقية']];
+function openHelp(){W46.sheet('help46','المساعدة والدعم',(B)=>{
+  const g=el('div','gr46');[['📖','شرح القيد','دروس تفاعلية لكل قيد',()=>window.__47&&__47.open()],['📜','قوانين اللعبة','الشراء واللعب والدبل',()=>openList('قوانين اللعبة',RULES)],['🔢','نظام النقاط','كيف تنحسب الأبناط',openPts],['💬','مصطلحات البلوت','صن، هرّب، كبّوت…',openGloss],['☁️','الحساب','حفظ الحساب ونقله',()=>{const b=document.getElementById('cb37');if(b)b.click()}],['🚩','مركز البلاغات','بلّغ عن مشكلة أو شكوى',openReports]]
+   .forEach(([i,t,s,f])=>{const b=el('button','ct46');b.append(el('span','ci46',i),el('b',null,t),el('small',null,s));b.onclick=f;g.appendChild(b)});B.appendChild(g);
+  B.appendChild(el('h4','hh46','الأسئلة الشائعة'));FAQ.forEach(([q,a])=>B.appendChild(W46.acc(q,a)));
+  const sup=el('div','bx46');sup.append(el('b',null,'الدعم'),el('p',null,'عندك مشكلة أو سؤال ما لقيت جوابه؟ اكتب لنا ويوصل للفريق على طول.'));const nb=el('button','pr46','📮 اكتب لنا');nb.onclick=()=>window.open41&&open41();sup.appendChild(nb);B.appendChild(sup)})}
+function openList(title,items){W46.sheet('lst46',title,B=>items.forEach(([h,t],i)=>B.appendChild(W46.acc(h,t))))}
+function openGloss(){W46.sheet('gl46','مصطلحات البلوت',B=>{const q=el('input','sr46');q.placeholder='دوّر على كلمة…';q.setAttribute('aria-label','بحث في المصطلحات');B.appendChild(q);const L=el('div','gls46');B.appendChild(L);
+  const draw=()=>{L.innerHTML='';GLOSS.filter(([a,b])=>!q.value||a.includes(q.value)||b.includes(q.value)).forEach(([a,b])=>{const r=el('div','gi46');r.append(el('b',null,a),el('span',null,b));L.appendChild(r)})};q.oninput=draw;draw()})}
+function openPts(){W46.sheet('pt46','نظام النقاط',B=>{
+  B.appendChild(el('h4','hh46','قيمة الورق (أبناط)'));
+  B.appendChild(W46.table(['الورقة','صن','حكم (ورق الحكم)','حكم (باقي الأنواع)'],[['إكة',11,11,11],['عشرة',10,10,10],['شايب',4,4,4],['بنت',3,3,3],['ولد',2,20,2],['تسعة',0,14,0],['8 و 7',0,0,0]]));
+  B.appendChild(el('p','nt46','آخر أكلة (الأرض) فيها 10 أبناط زيادة. مجموع الدور: صن 130، حكم 162.'));
+  B.appendChild(el('h4','hh46','من الأبناط للنقاط'));B.appendChild(el('p','nt46','صن: الأبناط × 2 ÷ 10 (130 = 26 نقطة). حكم: الأبناط ÷ 10 (162 = 16 نقطة). الكسور تتقرّب.'));
+  B.appendChild(el('h4','hh46','المشاريع (نقاط)'));B.appendChild(W46.table(['المشروع','صن','حكم'],[['سرا',4,2],['خمسين',10,5],['مية',20,10],['أربعمية',40,'—'],['بلوت','—',2]]));
+  B.appendChild(el('h4','hh46','المضاعفات'));B.appendChild(W46.table(['','الضرب'],[['دبل','×2'],['ثري','×3'],['فور','×4'],['قهوة','المباراة كلها']]))})}
+function openReports(){W46.sheet('rp46','مركز البلاغات',B=>{
+  B.appendChild(el('p','nt46','بلاغك يوصل للفريق على طول ويشتغلون عليه. ما نحتاج اسمك.'));
+  [['🐞','مشكلة في اللعبة','شي ما اشتغل، أو اللعبة علقت'],['😕','شكوى','شي ما عجبك في اللعب أو البوتات'],['⚖️','قانون غلط','حسبة أو قيد طلع غلط'],['💡','اقتراح','ميزة تباها']].forEach(([i,t,s],k)=>{const b=el('button','rw46');b.append(el('span','ci46',i),el('b',null,t),el('small',null,s));
+    b.onclick=()=>{if(!window.open41)return;open41();setTimeout(()=>{const sh=document.getElementById('fs41');if(!sh)return;const kind=['bug','complaint','bug','idea'][k];const kb=sh.querySelector('[data-k='+kind+']');if(kb)kb.click();const ta=sh.querySelector('textarea');if(ta&&k===2)ta.value='قانون غلط: ';},80)};B.appendChild(b)});
+  B.appendChild(el('p','nt46','إذا شفت شي ما يناسب، الحق نفسك وطفّ عبارات البوتات أو تعليقات الكبير من الإعدادات.'))})}
+
+/* ===== notifications ===== */
+const NEWS=[['2026-12-17','🧔 طبع جديد: «الكبير»','بوت يلعب متزن ويعلّق على غلطتك بعد الدور، ويشرح لك ليش.'],['2026-12-16','🃏 الورق صار أصغر وأهدى','وشلنا اليد اللي تمتد وقت اللعب. ترجّعها من الإعدادات إذا تباها.'],['2026-12-15','📮 صندوق الاقتراحات','اكتب اقتراحك أو شكواك من الرئيسية، ويوصل للفريق على طول.'],['2026-12-14','☁️ حسابك محفوظ','تقدمك ينحفظ وتقدر تنقله لأي تلفون برمز.']];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function notes(){const L=[];
+  try{if(!save.gift28||save.gift28.claimed!==today())L.push({i:'🎁',t:'هديتك اليومية جاهزة',s:'افتح الهدية من الرئيسية قبل لا يخلص اليوم',k:'gift',go:()=>{const b=document.getElementById('gf35');if(b)b.click()}})}catch(e){}
+  try{const d=save.daily||{};if(d.date===new Date().toDateString()&&!d.done)L.push({i:'🎯',t:'تحدي اليوم',s:'باقي لك تكمّل تحدي اليوم وتاخذ جايزته',k:'daily'})}catch(e){}
+  try{const tr=save.tour||{};if(tr.stage>1&&!tr.champ)L.push({i:'🏆',t:'البطولة تنتظرك',s:'إنت في المرحلة '+tr.stage+'، كمّل لين النهائي',k:'tour',go:()=>{const b=document.getElementById('m35t');if(b)b.click()}})}catch(e){}
+  NEWS.forEach(([d,t,s])=>L.push({i:'',t,s,d,k:'n'+d,news:1}));return L}
+const unread=()=>{const seen=(save.nt46||{}).seen||'';return NEWS.filter(n=>n[0]>seen).length+notes().filter(n=>!n.news).length};
+function openNotes(){save.nt46=save.nt46||{};const seen=save.nt46.seen||'';W46.sheet('nt46','الإشعارات',B=>{
+  const L=notes();const per=L.filter(x=>!x.news),nw=L.filter(x=>x.news);
+  if(per.length){B.appendChild(el('h4','hh46','لك'));per.forEach(n=>{const r=el('button','rw46');r.append(el('span','ci46',n.i),el('b',null,n.t),el('small',null,n.s));if(n.go)r.onclick=()=>{document.getElementById('nt46').remove();n.go()};B.appendChild(r)})}
+  B.appendChild(el('h4','hh46','الجديد في اللعبة'));nw.forEach(n=>{const r=el('div','nw46'+(n.d>seen?' un46':''));r.append(el('small',null,n.d),el('b',null,n.t),el('p',null,n.s));B.appendChild(r)});
+  if(!per.length&&!nw.length)B.appendChild(el('p','nt46','ما في إشعارات للحين.'))});
+  save.nt46.seen=NEWS[0][0];persist();paintBadge()}
+function paintBadge(){const b=document.getElementById('nb46');if(!b)return;const n=unread();let d=b.querySelector('.bd46n');if(!n){if(d)d.remove();return}if(!d){d=el('span','bd46n');b.appendChild(d)}d.textContent=n>9?'9+':n}
+/* ===== home row ===== */
+function row46(){const H=document.getElementById('home35');if(!H||document.getElementById('hr46'))return;const R=el('div','hr46');R.id='hr46';
+  [['hb46','❓','المساعدة',openHelp],['qb46','📖','شرح القيد',()=>window.__47&&__47.open()],['nb46','🔔','الإشعارات',openNotes],['sb46','⚙️','الإعدادات',()=>window.__48?__48.open():(renderSet(),show('scrSet'))]].forEach(([id,i,t,f])=>{const b=el('button','hi46');b.id=id;b.append(el('span',null,i),el('small',null,t));b.onclick=f;R.appendChild(b)});
+  const top=H.querySelector('.top5z');if(top&&top.nextSibling)H.insertBefore(R,top.nextSibling);else H.appendChild(R);paintBadge()}
+setInterval(row46,800);
+W46.openHelp=openHelp;W46.openNotes=openNotes;
+const st=el('style');st.textContent=`
+#hr46{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:calc(100% - 24px);max-width:480px;margin:10px auto 0}
+.hi46{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#ffffff10!important;border:1px solid #ffffff1f!important;border-radius:14px;padding:8px 2px;color:#fff!important;font-family:inherit;cursor:pointer}.hi46 span{font-size:20px}.hi46 small{font-size:11.5px;color:#e8dcc4}
+.bd46n{position:absolute;top:4px;inset-inline-end:10px;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.sh46{position:fixed;inset:0;z-index:9990;background:#141416;color:#fff;display:flex;flex-direction:column;direction:rtl;font-family:inherit}
+.tp46{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#1d1d20;border-bottom:1px solid #ffffff14}.tp46 b{font-size:18px}
+.bk46{background:#2c2c30;color:#fff;border:1px solid #ffffff22;border-radius:20px;padding:6px 14px;font-family:inherit;font-weight:700}
+.bd46{flex:1;overflow:auto;padding:12px 14px calc(30px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.gr46{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ct46,.rw46{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:right;background:#1f1f23;border:1px solid #ffffff1a;border-radius:16px;padding:12px;color:#fff;font-family:inherit;cursor:pointer}
+.ct46 b,.rw46 b{font-size:15px}.ct46 small,.rw46 small{font-size:12px;color:#aaa}.ci46{font-size:22px}
+.rw46{width:100%;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr;column-gap:10px}.rw46 .ci46{grid-row:span 2}
+.hh46{margin:18px 0 8px;font-size:15px;color:#ffd34d}
+.ac46{background:#1f1f23;border:1px solid #ffffff14;border-radius:14px;margin-bottom:8px;padding:0 12px}.ac46 summary{padding:12px 0;font-weight:700;cursor:pointer;font-size:14.5px}.ac46 p{margin:0 0 10px;color:#ddd;font-size:14px;line-height:1.75}
+.bx46{margin-top:16px;background:#1f1f23;border:1px solid #ffd34d44;border-radius:16px;padding:12px}.bx46 p{color:#ccc;font-size:13.5px;margin:6px 0 10px}
+.pr46{background:linear-gradient(#ffd864,#e7a91d);color:#3a1d00;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-family:inherit}
+.tb46{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:6px}.tb46 th,.tb46 td{border-bottom:1px solid #ffffff14;padding:8px 6px;text-align:center}.tb46 th{color:#ffd34d;font-size:12.5px}.tb46 td:first-child{text-align:right;font-weight:700}
+.nt46{color:#ccc;font-size:13.5px;line-height:1.7}
+.sr46{width:100%;box-sizing:border-box;background:#1f1f23;border:1px solid #ffffff22;border-radius:12px;color:#fff;padding:10px;font-family:inherit;font-size:16px;margin-bottom:10px}
+.gi46{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid #ffffff12}.gi46 b{color:#ffd34d;white-space:nowrap}.gi46 span{color:#ddd;font-size:13.5px;text-align:left}
+.nw46{background:#1f1f23;border-radius:14px;padding:10px 12px;margin-bottom:8px;border-inline-start:4px solid #ffffff22}.nw46.un46{border-inline-start-color:#ffd34d}.nw46 small{color:#888;font-size:11.5px;direction:ltr;display:block}.nw46 b{display:block;margin:2px 0}.nw46 p{margin:0;color:#ccc;font-size:13.5px}`;document.head.appendChild(st);
+}
