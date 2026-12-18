@@ -1,5 +1,5 @@
-/* ---------- v51: شرح القيد — دروس تفاعلية خطوة بخطوة لكل قيد في اللعبة (قاطع، ما دق حكم، ماكبر، قادم بالحكم، قيد المشروع، سوا خاطئ) مع سؤال في آخر كل درس (beta) ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v51: شرح القيد — دروس تفاعلية خطوة بخطوة لكل قيد في اللعبة (قاطع، ما دق حكم، ماكبر، قادم بالحكم، قيد المشروع، سوا خاطئ) مع سؤال في آخر كل درس ---------- */
+{
 const W=window.__46;const el=W.el;
 const RN={A:'ace',K:'king',Q:'queen',J:'jack'},SU={'♠':'spades','♥':'hearts','♣':'clubs','♦':'diamonds'};
 const card=(code,cls)=>{const r=code.slice(0,-1),s=code.slice(-1);const i=el('img','cd47'+(cls?' '+cls:''));i.src='img/c/'+(RN[r]||r)+'_of_'+SU[s]+'.webp';i.alt=r+s;return i};
