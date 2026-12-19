@@ -84,8 +84,8 @@ async function runDeal(){
   say(NAMES[G.dealer]+' يخلط الورق…');SFX.shuffle();await sleep(1500);if(!ok())return;
   if(G.custom&&G.custom.hand){
     const rest=shuffle(deck().filter(c=>!G.custom.hand.some(x=>key(x)===key(c))));
-    G.hands=[G.custom.hand.slice(),rest.slice(0,8),rest.slice(8,16),rest.slice(16,24)];
-    G.mode=G.custom.mode;G.trump=G.custom.trump;G.buyer=0;if(G.custom.dealer==null)G.dealer=3;await dealAnim(3);if(!ok())return;renderInfo();renderHand(null,null,true);
+    G.hands=G.custom.hands?G.custom.hands.map(h=>h.slice()):[G.custom.hand.slice(),rest.slice(0,8),rest.slice(8,16),rest.slice(16,24)];
+    G.mode=G.custom.mode;G.trump=G.custom.trump;G.buyer=G.custom.buyer!=null?G.custom.buyer:0;if(G.custom.dealer==null)G.dealer=3;else G.dealer=G.custom.dealer;await dealAnim(3);if(!ok())return;renderInfo();renderHand(null,null,true);
   }else{
     let firstDeal=true;
     for(;;){

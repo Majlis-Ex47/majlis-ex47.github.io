@@ -1,0 +1,86 @@
+/* ---------- v54: (اعتمدها المالك ١٩ ديسمبر) «راجع القيم» — بعد القهوة (وبعد أي دور في الصكّة والمختبر) ترجع الأكلات وحدة وحدة: الطاولة، مين لعب شو وبأي ترتيب، ومين أخذها. «الكبير» يأشر بـ⭐ على أهم ٣ لحظات (ورقة ضاعت، ما هرّبت لخويك، أكلة كبيرة، قيد) وزر «روح لأهم لحظة». الترتيب ينحفظ في الذاكرة بس وينمسح مع القهوة الجديدة. ما يطلع في البطولة والكأس والأونلاين (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const cn50=c=>c.r+SUITS[c.s];
+const okKind50=()=>G&&G.kind!=='tour'&&!G.cup24&&!(typeof NET!=='undefined'&&NET);
+/* 1) keep every deal of this game */
+const _fd50=finishDeal;finishDeal=function(q){
+  let rec=null;try{if(G&&okKind50()&&G.hist&&G.hist.length){rec={mode:G.mode,trump:G.trump,buyer:G.buyer,mult:G.mult||1,gahwa:!!G.gahwa,
+    hist:G.hist.map(h=>({cards:h.cards.map(x=>({p:x.p,c:{r:x.c.r,s:x.c.s}})),w:h.w})),mist:(G.mist45||[]).map(m=>Object.assign({},m)),q:q?{text:q.text||q.label||'',pen:q.pen}:null}}}catch(e){rec=null}
+  const r=_fd50.apply(this,arguments);
+  try{if(rec&&G){rec.g=G.lastCalc?G.lastCalc.g.slice():null;rec.total=G.total.slice();(G.rv50=G.rv50||[]).push(rec)}}catch(e){}
+  return r};
+/* 2) the 3 key moments, judged the way الكبير judges */
+function moments50(deals){const c=[];
+  deals.forEach((d,di)=>{const g={mode:d.mode,trump:d.trump};
+    d.hist.forEach((h,ti)=>{const s=h.cards.reduce((a,x)=>a+pts(x.c,g),0)+(ti===7?10:0);const us=team(h.w)===0;
+      if(s>=20)c.push({di,ti,w:s,t:us?'هذي الأكلة اللي ترفع الراس: '+s+' بنط لكم، وأخذها '+(h.w===0?'إنت':NAMES[h.w])+'.':'هني راحت '+s+' بنط عليكم. شوف مين لعب شو، وتعلّم منها.'})});
+    d.mist.forEach(m=>{const who=m.p===2?'خويك':'إنت';
+      if(m.k==='kabbar')c.push({di,ti:m.t,w:(m.pts||15)+30,t:'يا ولدي، الأكلة كانت عليهم بـ'+(m.pts||0)+' بنط، و'+(m.p===2?'خويك عنده ':'عندك ')+cn50(m.best)+' تاخذها. '+who+' لعب'+(m.p===2?'':'ت')+' '+cn50(m.c)+' وراحت.'});
+      else if(m.k==='hareb')c.push({di,ti:m.t,w:(m.gain||10)+28,t:(m.p===2?'إنت':'خويك')+' ماسك الأكلة، و'+who+' آخر واحد. كان '+(m.p===2?'يعطيك ':'تعطيه ')+cn50(m.best)+' وتزيدون '+(m.gain||0)+' بنط، بس '+(m.p===2?'لعب ':'لعبت ')+cn50(m.c)+'.'})});
+    if(d.q){const qt=String(d.q.text||'').trim().replace(/[.。]+$/,'');c.push({di,ti:d.hist.length-1,w:60,t:'هني انتهى الدور بقيد. '+(qt?qt+'.':(d.q.pen===0?'القيد كان علينا.':'القيد كان لنا.'))})}
+    if(d.hist.length===8){const w0=d.hist.filter(h=>team(h.w)===0).length;if(w0===8||w0===0)c.push({di,ti:7,w:80,t:w0===8?'كبوت! كل الأكلات لكم، هذا اللعب.':'كبّتونا… كل الأكلات راحت لهم.'})}});
+  const seen=new Set(),out=[];c.sort((a,b)=>b.w-a.w).forEach(m=>{const k=m.di+':'+m.ti;if(out.length<3&&!seen.has(k)){seen.add(k);out.push(m)}});
+  return out.sort((a,b)=>a.di-b.di||a.ti-b.ti)}
+/* 3) the review sheet */
+function open50(deals,title){if(!deals||!deals.length){toast('ما فيه أكلات نراجعها');return}
+  save.st.rv50=(save.st.rv50||0)+1;persist();
+  const steps=[];deals.forEach((d,di)=>d.hist.forEach((h,ti)=>steps.push({di,ti})));const ms=moments50(deals);const star=(di,ti)=>ms.find(m=>m.di===di&&m.ti===ti);
+  let P=document.getElementById('rv50');if(P)P.remove();P=document.createElement('div');P.id='rv50';
+  P.innerHTML='<div class="bx50"><div class="hd50"><b>🔁 '+title+'</b><button class="x50" aria-label="سكّر">✕</button></div><div class="dl50"></div><div class="tb50"><div class="sl50 s2"></div><div class="sl50 s3"></div><div class="sl50 s1"></div><div class="sl50 s0"></div></div><div class="tr50"></div><div class="kb50"></div><div class="rl50"></div><div class="nv50"><button class="pv50">› السابق</button><button class="st50">⭐ روح لأهم لحظة</button><button class="nx50">التالي ‹</button></div></div>';
+  document.body.appendChild(P);const q=s=>P.querySelector(s);let i=0,si=-1;
+  const close=()=>P.remove();q('.x50').onclick=close;P.onclick=e=>{if(e.target===P)close()};
+  /* timeline: a dot per trick, grouped by deal, stars on the key moments */
+  const rl=q('.rl50');deals.forEach((d,di)=>{const grp=document.createElement('div');grp.className='gp50';d.hist.forEach((h,ti)=>{const k=steps.findIndex(s=>s.di===di&&s.ti===ti);const b=document.createElement('button');b.className='dt50'+(team(h.w)===0?' us':'')+(star(di,ti)?' sr':'');b.setAttribute('aria-label','الصكة '+(di+1)+' الأكلة '+(ti+1));b.onclick=()=>{i=k;paint()};grp.appendChild(b)});rl.appendChild(grp)});
+  if(!ms.length)q('.st50').style.display='none';
+  q('.st50').onclick=()=>{si=(si+1)%ms.length;const m=ms[si];i=steps.findIndex(s=>s.di===m.di&&s.ti===m.ti);paint();save.st.rvStar50=(save.st.rvStar50||0)+1;persist()};
+  q('.pv50').onclick=()=>{if(i>0){i--;paint()}};q('.nx50').onclick=()=>{if(i<steps.length-1){i++;paint()}};
+  function paint(){const {di,ti}=steps[i],d=deals[di],h=d.hist[ti],g={mode:d.mode,trump:d.trump};
+    q('.dl50').textContent=(deals.length>1?'الصكة '+(di+1)+' من '+deals.length+' · ':'')+(d.mode==='sun'?'صن':'حكم '+SUITS[d.trump]+' '+SN[d.trump])+(d.gahwa?' · قهوة':d.mult>1?' · ×'+d.mult:'')+(d.buyer!=null?' · المشتري: '+NAMES[d.buyer]:'');
+    [0,1,2,3].forEach(p=>{const sl=q('.sl50.s'+p);sl.innerHTML='';const x=h.cards.find(y=>y.p===p);const nm=document.createElement('small');nm.textContent=NAMES[p];
+      if(x){const e=cardEl(x.c);if(h.w===p)e.classList.add('wn50');const o=document.createElement('i');o.className='or50';o.textContent=h.cards.indexOf(x)+1;sl.append(e,o)}sl.appendChild(nm)});
+    const s=h.cards.reduce((a,x)=>a+pts(x.c,g),0)+(ti===7?10:0);
+    q('.tr50').textContent='الأكلة '+(ti+1)+' من '+d.hist.length+' · أخذها '+(h.w===0?'إنت':NAMES[h.w])+' (+'+s+(ti===7?' مع الأرض':'')+')';
+    const kb=q('.kb50');kb.innerHTML='';const m=star(di,ti);
+    if(m){const b=document.createElement('div');b.className='ks50';const hd=document.createElement('b');hd.textContent='⭐ الكبير:';const t=document.createElement('span');t.textContent=' «'+m.t+'»';b.append(hd,t);kb.appendChild(b)}
+    if(ti===d.hist.length-1&&d.g){const r=document.createElement('div');r.className='rs50';r.textContent='نهاية الصكة: لنا '+d.g[0]+' · لهم '+d.g[1]+(d.total&&deals.length>1?' — المجموع: لنا '+d.total[0]+' · لهم '+d.total[1]:'');kb.appendChild(r)}
+    rl.querySelectorAll('.dt50').forEach((b,k)=>b.classList.toggle('on',k===i));
+    q('.pv50').disabled=i===0;q('.nx50').disabled=i===steps.length-1}
+  paint()}
+window.open50=open50;
+/* 4) buttons: end-of-game page (whole game) and each deal's result (that deal, outside a full game) */
+const _ov50=overlay;overlay=function(h){_ov50.apply(this,arguments);try{if(typeof h==='string'&&h.includes('id="xpt"'))setTimeout(dealBtn50,40)}catch(e){}};
+function dealBtn50(){if(!okKind50()||G.kind==='full'||!G.rv50||!G.rv50.length)return;const box=$('ovb');if(!box||box.querySelector('.rb50'))return;
+  const b=document.createElement('button');b.className='ghost rb50';b.textContent='🔁 راجع الدور';const d=G.rv50[G.rv50.length-1];b.onclick=()=>open50([d],'راجع الدور');
+  const w=box.querySelector('.btns');if(w)w.prepend(b);else box.appendChild(b)}
+setInterval(()=>{try{const E=document.getElementById('end28');if(!E||E.querySelector('.rb50e')||!G||!okKind50()||!G.rv50||!G.rv50.length)return;const ng=E.querySelector('.bt28');if(!ng)return;
+  const b=document.createElement('button');b.className='rb50e';b.textContent='🔁 راجع القيم';const all=G.rv50.slice();b.onclick=()=>open50(all,'راجع القيم');ng.insertAdjacentElement('afterend',b)}catch(e){}},700);
+
+const st=document.createElement('style');st.textContent=`
+#rv50{position:fixed;inset:0;z-index:10001;background:#000c;display:flex;align-items:center;justify-content:center;direction:rtl;font-family:inherit;padding:12px;box-sizing:border-box}
+#rv50 .bx50{background:#14231d;color:#fff;width:100%;max-width:460px;max-height:96vh;overflow:auto;border-radius:20px;padding:12px 14px 16px;border:2px solid #e0b74a;box-sizing:border-box}
+#rv50 .hd50{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:#ffd54a}
+#rv50 button{font-family:inherit;background:#2c3a34;color:#fff;border:1.5px solid #0006;border-radius:12px;padding:8px 10px;font-weight:800;cursor:pointer;min-height:40px}
+#rv50 button:disabled{opacity:.35}
+#rv50 .dl50{font-size:13px;color:#cfe3d8;margin:6px 0 8px;text-align:center}
+#rv50 .tb50{position:relative;height:240px;background:radial-gradient(#1f6b4f,#0d3b2b);border-radius:16px;box-shadow:inset 0 0 30px #0008}
+#rv50 .sl50{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px}
+#rv50 .sl50 small{font-size:11px;color:#e8f3ec;background:#0006;border-radius:8px;padding:0 6px;white-space:nowrap}
+#rv50 .s0{bottom:6px;left:50%;transform:translateX(-50%)}#rv50 .s2{top:6px;left:50%;transform:translateX(-50%)}
+#rv50 .s1{right:10px;top:50%;transform:translateY(-50%)}#rv50 .s3{left:10px;top:50%;transform:translateY(-50%)}
+#rv50 .card{--cw:50px!important;position:relative!important;left:auto!important;bottom:auto!important;margin:0!important;transform:none!important;animation:none!important}
+#rv50 .card.wn50{box-shadow:0 0 0 3px #ffd54a,0 0 14px #ffd54a!important}
+#rv50 .or50{position:absolute;top:-6px;right:-6px;font-style:normal;font-size:11px;background:#000c;color:#ffd54a;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center}
+#rv50 .tr50{text-align:center;font-size:14px;margin:8px 0 4px;font-weight:700}
+#rv50 .kb50{min-height:24px}
+#rv50 .ks50{background:#2b2216;border:1.5px solid #8a6a1f;border-radius:12px;padding:8px 10px;color:#f3e6c8;font-size:14px;line-height:1.7;margin:4px 0}#rv50 .ks50 b{color:#e9c46a}
+#rv50 .rs50{font-size:12.5px;color:#cfe3d8;text-align:center;margin:4px 0}
+#rv50 .rl50{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+#rv50 .gp50{display:flex;gap:3px;padding:3px 5px;background:#0004;border-radius:10px}
+#rv50 .dt50{width:14px;height:14px;min-height:0;padding:0;border-radius:50%;background:#7c3a3a;border:0}#rv50 .dt50.us{background:#3f8f6a}
+#rv50 .dt50.sr{background:#ffd54a}#rv50 .dt50.on{outline:2px solid #fff;outline-offset:1px}
+#rv50 .nv50{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;margin-top:8px}
+#rv50 .st50{background:linear-gradient(#ffd864,#e7a91d)!important;color:#3a1d00!important}
+.rb50e{display:block;margin:8px auto 0;font-family:inherit;font-weight:800;font-size:15px;background:#ffffff14;color:#ffd54a;border:1.5px solid #e0b74a;border-radius:14px;padding:10px 20px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#rv50 *{transition:none!important}}
+`;document.head.appendChild(st);
+}

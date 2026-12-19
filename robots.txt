@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /import.html
+Sitemap: https://majlis-ex47.github.io/sitemap.xml

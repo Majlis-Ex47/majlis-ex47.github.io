@@ -1,0 +1,47 @@
+/* ---------- v55: (اعتمدها المالك ١٩ ديسمبر) دفتر القهوة — ضغطة على النتيجة فوق تفتح ورقة مخططة بخط اليد: «لنا» و«لهم»، كل صكة سطر مع علامة (صن/حكم، دبل، كبوت، قيد)، والمجموع تحت يتشطب ويتحدث. السطر الجديد ينكتب بحركة قلم (تنطفي في الوضع الخفيف). الدفتر يتسكّر بروحه لما يجي دورك، ويطلع صغير في صفحة نهاية القهوة. الورقة كلها CSS، والخط Aref Ruqaa المجاني (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const font51=()=>{if(document.querySelector('link[data-f51]'))return;const l=document.createElement('link');l.rel='stylesheet';l.dataset.f51=1;l.href='https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap';document.head.appendChild(l)};
+/* 1) one line per deal */
+const _fd51=finishDeal;finishDeal=function(q){const kab=!!(G&&G.tricks&&(G.tricks[0]===8||G.tricks[1]===8));const meta=G?{m:G.mode,mult:G.mult||1,gh:!!G.gahwa,q:!!q,kab}:null;
+  const r=_fd51.apply(this,arguments);
+  try{if(G&&meta&&G.lastCalc){(G.df51=G.df51||[]).push(Object.assign(meta,{g:G.lastCalc.g.slice(),t:G.total.slice(),at:Date.now()}));G.df51new=1}}catch(e){}
+  return r};
+const tags51=x=>[x.m==='sun'?'صن':'حكم',x.gh?'قهوة':x.mult>1?({2:'دبل',3:'ثري',4:'فور'})[x.mult]||'دبل':'',x.kab?'كبوت':'',x.q?'قيد':''].filter(Boolean).join(' · ');
+function paper51(rows,mini){const P=document.createElement('div');P.className='pp51'+(mini?' mini':'');
+  const hd=document.createElement('div');hd.className='rw51 hd';hd.innerHTML='<span>لنا</span><span>لهم</span><em></em>';P.appendChild(hd);
+  rows.forEach((x,i)=>{const r=document.createElement('div');r.className='rw51';const a=document.createElement('span'),b=document.createElement('span'),t=document.createElement('em');
+    a.textContent=x.g[0]||'—';b.textContent=x.g[1]||'—';t.textContent=tags51(x)+(x.kab?' 😅':'');r.append(a,b,t);
+    if(!mini&&i===rows.length-1&&G&&G.df51new&&!save.liteMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('pen51');P.appendChild(r)});
+  if(rows.length){const tt=document.createElement('div');tt.className='tt51';
+    const tr=(x,fin)=>{const r=document.createElement('div');r.className='rw51 tr51'+(fin?' fin':'');[x.t[0],x.t[1]].forEach(v=>{const e=document.createElement(fin?'b':'s');e.textContent=v;r.appendChild(e)});const m=document.createElement('em');m.textContent=fin?'المجموع':'';r.appendChild(m);tt.appendChild(r)};
+    rows.slice(Math.max(0,rows.length-(mini?2:4)),-1).forEach(x=>tr(x,false));tr(rows[rows.length-1],true);P.appendChild(tt)}
+  else{const e=document.createElement('div');e.className='em51';e.textContent='الدفتر فاضي، أول صكة بتنكتب هني.';P.appendChild(e)}
+  return P}
+function open51(){if(!G)return;font51();let S=document.getElementById('df51');if(S){S.remove();return}
+  S=document.createElement('div');S.id='df51';const box=document.createElement('div');box.className='bx51';
+  const h=document.createElement('div');h.className='ti51';h.textContent='دفتر القهوة';box.append(h,paper51(G.df51||[]));S.appendChild(box);
+  S.onclick=e=>{if(!box.contains(e.target))S.remove()};document.body.appendChild(S);G.df51new=0;save.st.df51=(save.st.df51||0)+1;persist()}
+window.open51=open51;
+document.addEventListener('click',e=>{try{const s=e.target.closest&&e.target.closest('#scrGame .score');if(!s)return;e.stopPropagation();open51()}catch(x){}},true);
+/* never cover the cards on your turn */
+setInterval(()=>{try{const S=document.getElementById('df51');if(S&&(!G||(G.turn===0&&!G.ended)||$('scrGame').classList.contains('hide')))S.remove();
+  const sc=document.querySelector('#scrGame .score');if(sc&&!sc.dataset.d51){sc.dataset.d51=1;sc.setAttribute('role','button');sc.setAttribute('aria-label','افتح دفتر القهوة');sc.title='دفتر القهوة'}
+  const E=document.getElementById('end28');if(E&&G&&G.df51&&G.df51.length&&!E.querySelector('.pp51')){font51();const bt=E.querySelector('.bt28');if(bt){const w=document.createElement('div');w.className='end51';w.appendChild(paper51(G.df51,true));bt.insertAdjacentElement('beforebegin',w)}}}catch(e){}},400);
+
+const st=document.createElement('style');st.textContent=`
+#scrGame .score{cursor:pointer}
+#df51{position:fixed;inset:0;z-index:9990;background:#0006;display:flex;justify-content:center;align-items:flex-start;padding:64px 12px 0;direction:rtl}
+#df51 .bx51{width:100%;max-width:340px;max-height:58vh;overflow:auto;transform:rotate(-1.2deg);filter:drop-shadow(0 8px 18px #000a)}
+.ti51{font-family:'Aref Ruqaa',serif;font-size:22px;color:#3a2a10;background:#f6edd3;border-radius:6px 6px 0 0;padding:8px 14px 0;text-align:center}
+.pp51{font-family:'Aref Ruqaa',serif;color:#1c2f6b;background-color:#fbf5e1;background-image:linear-gradient(90deg,transparent 54px,#d9534f66 54px,#d9534f66 56px,transparent 56px),repeating-linear-gradient(#fbf5e1 0 33px,#9db7d6 33px 34px);padding:4px 10px 12px 10px;border-radius:0 0 6px 6px}
+.pp51 .rw51{display:grid;grid-template-columns:1fr 1fr 1.3fr;align-items:end;height:34px;font-size:24px;line-height:34px}
+.pp51 .rw51 span{text-align:center}.pp51 .rw51 em{font-style:normal;font-size:14px;color:#6b4a1c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp51 .rw51.hd{font-weight:700;color:#8a1f1f;border-bottom:2px solid #8a1f1f55}
+.pp51 .pen51{animation:pen51 1s ease-out both}@keyframes pen51{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.pp51 .tt51{border-top:2px solid #1c2f6b88;margin-top:4px}
+.pp51 .tr51 s,.pp51 .tr51 b{text-align:center}.pp51 .tr51 s{color:#1c2f6b99;text-decoration-thickness:2px;font-size:20px}.pp51 .tr51.fin b{font-size:28px;color:#8a1f1f}.pp51 .tr51 em{color:#8a1f1f}
+.pp51 .em51{font-size:18px;text-align:center;padding:10px 0;color:#6b4a1c}
+.end51{margin:8px auto;max-width:300px;max-height:150px;overflow:auto;transform:rotate(-1deg);border-radius:6px;box-shadow:0 4px 12px #0007}
+.pp51.mini .rw51{font-size:18px;height:26px;line-height:26px}.pp51.mini{background-image:linear-gradient(90deg,transparent 54px,#d9534f66 54px,#d9534f66 56px,transparent 56px),repeating-linear-gradient(#fbf5e1 0 25px,#9db7d6 25px 26px)}.pp51.mini .tr51.fin b{font-size:20px}
+`;document.head.appendChild(st);
+}
