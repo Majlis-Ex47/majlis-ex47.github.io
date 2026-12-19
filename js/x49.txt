@@ -1,9 +1,9 @@
-/* ---------- v53: (اعتمدها المالك ١٩ ديسمبر) ١) نعرف اللاعب الجديد من وين جا — كل رابط مشاركة فيه علامة ?src= (dawa دعوة · qr رمز المجلس · natija بطاقة النتيجة · ilan الإعلانات · rules صفحة القوانين)، تنحفظ مرة وحدة لكل جهاز جديد وتطلع في «📊 الزوار» تحت «🧭 جاوا من وين». بدون أسامي. ٢) زر «تشوف شي غلط؟ قول لنا» تحت «ليش انحسبت كذا؟» يرسل البلاغ مع تفاصيل الدور كاملة ورمز التوزيع، وفي وضع المطوّر «عيد هالدور» يرجّع نفس الورق (beta) ---------- */
+/* ---------- v53: (اعتمدها المالك ١٩ ديسمبر) ١) نعرف اللاعب الجديد من وين جا — كل رابط مشاركة فيه علامة ?src= (dawa دعوة · qr رمز المجلس · natija بطاقة النتيجة · ilan الإعلانات · rules صفحة القوانين)، تنحفظ مرة وحدة لكل جهاز جديد وتطلع في «📊 الزوار» تحت «🧭 جاوا من وين». بدون أسامي. ٢) زر «تشوف شي غلط؟ قول لنا» تحت «ليش انحسبت كذا؟» يرسل البلاغ مع تفاصيل الدور كاملة ورمز التوزيع، وفي وضع المطوّر «عيد هالدور» يرجّع نفس الورق ---------- */
 {
 const SB='https://fqfhzymedjhvjdtykbmm.supabase.co/rest/v1/rpc/',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxZmh6eW1lZGpodmpkdHlrYm1tIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjY2MTYsImV4cCI6MjExMjg0MjYxNn0.W1jsb1kYx5n_Rfkioe7SEtdOZr38yhhqO33OJNvgixo';
 const rpc=(fn,b)=>fetch(SB+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b||{})}).then(r=>r.ok?r.text().then(t=>t?JSON.parse(t):null):null).catch(()=>null);
 const own=()=>{try{return localStorage.getItem('own36')==='1'}catch(e){return false}};
-const BETA49=/[?&]beta=1/.test(location.search);
+const BETA49=true;
 const vid49=()=>{try{let v=localStorage.getItem('vid38');if(!v){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';v=[...crypto.getRandomValues(new Uint8Array(14))].map(x=>a[x%a.length]).join('');localStorage.setItem('vid38',v)}return v}catch(e){return ''}};
 
 /* ===== 1) source of each new device (live for everyone, invisible) ===== */
@@ -44,7 +44,7 @@ try{const go=new URLSearchParams(location.search).get('go');if(go){setTimeout(()
   if(go==='play')newMatch('quick');else if(go==='lab'){show('scrLab');renderLab()}else if(go==='qaid'&&window.__47)__47.open()}catch(e){}
   try{const q=new URLSearchParams(location.search);q.delete('go');const t=q.toString();history.replaceState(null,'',location.pathname+(t?'?'+t:'')+location.hash)}catch(e){}},2500)}}catch(e){}
 
-/* ===== 2) «تشوف شي غلط؟» + deal code (beta) ===== */
+/* ===== 2) «تشوف شي غلط؟» + deal code ===== */
 const cc=c=>c.r+c.s;
 /* snapshot the 8-card hands the moment play starts */
 /* at the end of a deal, each player's 8 cards = what they played + what is left in hand */
