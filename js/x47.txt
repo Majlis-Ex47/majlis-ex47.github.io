@@ -35,25 +35,25 @@ const L=[
   {x:'إذا قال سوا وفي ورقة عند الخصم تقدر تاخذ أكلة منه، هذا «سوا خاطئ».',tr:{left:'Q♥'}},
   {q:'يسارك قال سوا وعنده ♥K و♥Q، وإنت عندك ♥A. سواه صح؟',hand:['A♥','8♣'],o:[['لا، سوا خاطئ',1],['إي صح',0]],w:'♥A اللي عندك تاخذ أكلة منه، فسواه خاطئ وتقدر تقيّده.'}]}];
 const done=()=>{save.q47=save.q47||{};return save.q47};
-function table(st){const T=el('div','tb47');if(st.badge)T.appendChild(el('span','bg47',st.badge));
+function table47(st){const T=el('div','tb47');if(st.badge)T.appendChild(el('span','bg47',st.badge));
   for(const k of ['top','right','left','me']){const s=el('div','st47 '+k+(st.hi===k?' hi47':''));s.appendChild(el('small',null,SEAT[k]));const c=st.tr&&st.tr[k];if(c)s.appendChild(card(c));if(st.say&&st.say[k])s.appendChild(el('em','sy47',st.say[k]));T.appendChild(s)}
   return T}
-function lesson(i){const Ls=L[i];let k=0;W.sheet('ls47','شرح القيد: '+Ls.t,(B,S)=>{
+function lesson47(i){const Ls=L[i];let k=0;W.sheet('ls47','شرح القيد: '+Ls.t,(B,S)=>{
   const bar=el('div','pb47');const fill=el('i');bar.appendChild(fill);B.appendChild(bar);const box=el('div');B.appendChild(box);const nav=el('div','nv47');const prev=el('button','gh47','السابق'),next=el('button','pr46','التالي');nav.append(prev,next);B.appendChild(nav);
   const draw=()=>{const st=Ls.steps[k];box.innerHTML='';fill.style.width=Math.round((k+1)/Ls.steps.length*100)+'%';
-    box.appendChild(el('small','sn47','الخطوة '+(k+1)+' من '+Ls.steps.length));if(st.tr||st.hand||st.badge||st.say)box.appendChild(table(st));
+    box.appendChild(el('small','sn47','الخطوة '+(k+1)+' من '+Ls.steps.length));if(st.tr||st.hand||st.badge||st.say)box.appendChild(table47(st));
     if(st.hand){const h=el('div','hd47');st.hand.forEach(c=>h.appendChild(card(c)));box.appendChild(h)}
     if(st.x)box.appendChild(el('p','tx47',st.x));
     if(st.q){box.appendChild(el('p','tx47 q47',st.q));const o=el('div','op47');let answered=false;
       st.o.forEach(([t,ok])=>{const b=el('button','ob47',t);b.onclick=()=>{if(answered)return;answered=true;b.classList.add(ok?'ok47':'no47');if(!ok)o.querySelectorAll('button').forEach((x,j)=>{if(st.o[j][1])x.classList.add('ok47')});
         const w=el('p','wy47',(ok?'✅ صح! ':'❌ مب هذي. ')+st.w);box.appendChild(w);if(ok){done()[Ls.id]=1;persist()}next.textContent=i<L.length-1?'الدرس اللي بعده':'خلصت الدروس 🎉';next.disabled=false};o.appendChild(b)});box.appendChild(o);next.disabled=true}
     else{next.textContent='التالي';next.disabled=false}prev.disabled=k===0};
-  prev.onclick=()=>{if(k>0){k--;draw()}};next.onclick=()=>{if(k<Ls.steps.length-1){k++;draw()}else{S.remove();if(i<L.length-1)lesson(i+1);else open()}};draw()})}
-function open(){W.sheet('qd47','شرح القيد',B=>{const d=done();const n=L.filter(x=>d[x.id]).length;
+  prev.onclick=()=>{if(k>0){k--;draw()}};next.onclick=()=>{if(k<Ls.steps.length-1){k++;draw()}else{S.remove();if(i<L.length-1)lesson47(i+1);else open47()}};draw()})}
+function open47(){W.sheet('qd47','شرح القيد',B=>{const d=done();const n=L.filter(x=>d[x.id]).length;
   const hd=el('div','bx46');hd.append(el('b',null,'تعلّم القيد خطوة بخطوة'),el('p',null,'كل درس فيه مثال من الطاولة وسؤال في آخره. خلصت '+n+' من '+L.length+'.'));B.appendChild(hd);
-  L.forEach((x,i)=>{const r=el('button','rw46');r.append(el('span','ci46',d[x.id]?'✅':x.ic),el('b',null,x.t),el('small',null,x.s+' · '+x.steps.length+' خطوات'));r.onclick=()=>lesson(i);B.appendChild(r)});
+  L.forEach((x,i)=>{const r=el('button','rw46');r.append(el('span','ci46',d[x.id]?'✅':x.ic),el('b',null,x.t),el('small',null,x.s+' · '+x.steps.length+' خطوات'));r.onclick=()=>lesson47(i);B.appendChild(r)});
   B.appendChild(el('p','nt46','وقت اللعب: إذا شكّيت في أحد، اضغط «قيدها» واختار نوع القيد. القيد الصح ياخذ لفريقك الدور كامل، والغلط يعطيه للخصم.'))})}
-window.__47={open};
+window.__47={open:open47};
 const st=el('style');st.textContent=`
 .pb47{height:6px;background:#ffffff14;border-radius:3px;overflow:hidden;margin-bottom:10px}.pb47 i{display:block;height:100%;background:#ffd34d;transition:width .3s}
 .sn47{color:#999;font-size:12px}
