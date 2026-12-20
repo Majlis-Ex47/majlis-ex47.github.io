@@ -1,0 +1,88 @@
+/* ---------- v57: شكل الرئيسية — 4 صفحات رئيسية جديدة (سدو، الخور، الرمال، سمر الشتاء) وصفحة «تصميمي» يرسمها اللاعب بنفسه (ألوان ونقشة وصورته). كلها بالعملات، كل وحدة 7 أيام مثل الجلسات، والأساسية «الليل الذهبي» مجانية دايماً (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const W=window.__46;const el=W.el;
+const PRICE=500,PRICE_MY=900,DAY=864e5;
+const svg=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+const PAT={
+ none:'none',
+ sadu:svg("<svg xmlns='http://www.w3.org/2000/svg' width='64' height='40'><rect width='64' height='40' fill='none'/><path d='M0 20 L16 6 L32 20 L16 34Z' fill='#d9a441' opacity='.18'/><path d='M32 20 L48 6 L64 20 L48 34Z' fill='#f1e3c6' opacity='.1'/><rect y='0' width='64' height='3' fill='#b3261e' opacity='.35'/><rect y='37' width='64' height='3' fill='#b3261e' opacity='.35'/></svg>"),
+ waves:svg("<svg xmlns='http://www.w3.org/2000/svg' width='120' height='40'><path d='M0 30 Q15 20 30 30 T60 30 T90 30 T120 30' fill='none' stroke='#7fd6d0' stroke-opacity='.16' stroke-width='2'/><path d='M0 14 Q15 4 30 14 T60 14 T90 14 T120 14' fill='none' stroke='#7fd6d0' stroke-opacity='.08' stroke-width='2'/></svg>"),
+ dunes:svg("<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300' preserveAspectRatio='none'><path d='M0 170 Q120 90 260 160 T600 130 V300 H0Z' fill='#7a3d12' opacity='.55'/><path d='M0 220 Q160 150 330 215 T600 200 V300 H0Z' fill='#4a2208' opacity='.7'/><circle cx='470' cy='70' r='34' fill='#ffd27a' opacity='.55'/></svg>"),
+ stars:svg("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='#fff'><circle cx='12' cy='20' r='1.2' opacity='.8'/><circle cx='70' cy='8' r='.8' opacity='.6'/><circle cx='120' cy='40' r='1.4' opacity='.9'/><circle cx='40' cy='90' r='.9' opacity='.5'/><circle cx='100' cy='120' r='1.1' opacity='.7'/><circle cx='150' cy='95' r='.7' opacity='.5'/><circle cx='20' cy='140' r='1' opacity='.6'/></g></svg>"),
+ dots:svg("<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22'><circle cx='11' cy='11' r='1.4' fill='#fff' opacity='.12'/></svg>")};
+const MOON=svg("<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><path d='M78 18a44 44 0 1 0 0 84a36 36 0 1 1 0-84z' fill='#f3eccf' opacity='.85'/></svg>");
+/* the themes: background, pattern, accent, tile, play button */
+const TH={
+ gold:{n:'الليل الذهبي',s:'الأساسية · مجانية',free:1,bg:'radial-gradient(130% 70% at 50% 0%,#3a2a16 0%,#17171a 55%)',acc:'#ffc61a',tile:'#ffffff0d',tb:'#ffffff1a',play:'linear-gradient(#ffd34d,#ffb300)',ptx:'#2a1800',pat:'none'},
+ sadu:{n:'سدو',s:'أحمر السدو ونقشته',bg:'linear-gradient(180deg,#5a1410 0%,#2a0a08 45%,#140504 100%)',acc:'#e9b44c',tile:'#00000040',tb:'#e9b44c40',play:'linear-gradient(#e9b44c,#c47f17)',ptx:'#2a0e00',pat:'sadu',sz:'64px 40px'},
+ creek:{n:'الخور',s:'غروب على خور دبي',bg:'linear-gradient(180deg,#f08a4b 0%,#a8456b 22%,#24345e 48%,#0e1b33 100%)',acc:'#7fd6d0',tile:'#0e1b3399',tb:'#7fd6d044',play:'linear-gradient(#8fe3dc,#3aa9a3)',ptx:'#05222a',pat:'waves',sz:'120px 40px'},
+ dunes:{n:'الرمال',s:'الصحرا وقت المغرب',bg:'linear-gradient(180deg,#3b1f4a 0%,#a2473a 34%,#e08a3c 52%,#3a1a07 100%)',acc:'#ffd27a',tile:'#2a120699',tb:'#ffd27a40',play:'linear-gradient(#ffd27a,#e7952c)',ptx:'#3a1a00',pat:'dunes',sz:'100% auto',pos:'bottom center',rep:'no-repeat'},
+ samar:{n:'سمر الشتاء',s:'ليلة نجوم وقمر',bg:'radial-gradient(120% 60% at 80% 0%,#2b3a7a 0%,#141a3a 45%,#070914 100%)',acc:'#cfd8ff',tile:'#ffffff0f',tb:'#cfd8ff30',play:'linear-gradient(#eef2ff,#aab8ef)',ptx:'#141a3a',pat:'stars',sz:'160px 160px',moon:1}};
+const S=()=>{save.hp53=save.hp53||{cur:'gold',own:{},my:{c1:'#1d4a3a',c2:'#0b1512',acc:'#ffc61a',pat:'dots',img:0}};return save.hp53};
+const left=k=>Math.max(0,(S().own[k]||0)-Date.now());
+const myImg=()=>{try{return localStorage.getItem('hp53img')||''}catch(e){return ''}};
+function themeOf(k){if(k==='my'){const m=S().my;return{n:'تصميمي',bg:(m.img&&myImg()?'linear-gradient(180deg,#0006,#000c),url('+myImg()+') center/cover no-repeat,':'')+'linear-gradient(180deg,'+m.c1+' 0%,'+m.c2+' 100%)',acc:m.acc,tile:'#00000040',tb:m.acc+'44',play:'linear-gradient('+m.acc+','+m.acc+')',ptx:lum(m.acc)>.55?'#1a1200':'#fff',pat:m.pat,sz:{sadu:'64px 40px',waves:'120px 40px',dunes:'100% auto',stars:'160px 160px',dots:'22px 22px'}[m.pat],pos:m.pat==='dunes'?'bottom center':'',rep:m.pat==='dunes'?'no-repeat':''}}return TH[k]||TH.gold}
+function lum(h){const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255}
+let preview=null;
+function apply53(k){const t=themeOf(k||S().cur);const r=document.documentElement;r.classList.toggle('hp53',(k||S().cur)!=='gold');
+  const v={'--hpBg':t.bg,'--hpAcc':t.acc,'--hpTile':t.tile,'--hpTb':t.tb,'--hpPlay':t.play,'--hpPtx':t.ptx,'--hpPat':PAT[t.pat]||'none','--hpSz':t.sz||'auto','--hpPos':t.pos||'top left','--hpRep':t.rep||'repeat','--hpMoon':t.moon?MOON:'none'};for(const n in v)r.style.setProperty(n,v[n])}
+/* expiry: back to the free page */
+function check53(){const s=S();if(s.cur!=='gold'&&!left(s.cur)){const nm=themeOf(s.cur).n;s.cur='gold';persist();try{toast('خلصت مدة «'+nm+'» ورجعت الرئيسية الأساسية')}catch(e){}}if(!preview)apply53()}
+check53();setInterval(check53,60000);
+function buy(k){const price=k==='my'?PRICE_MY:PRICE;if((save.coins28||0)<price){toast('رصيدك ما يكفي · ادخل كل يوم واستلم 100 عملة');return false}
+  save.coins28-=price;const s=S();s.own[k]=Math.max(Date.now(),s.own[k]||0)+7*DAY;s.cur=k;persist();try{renderMenu()}catch(e){}toast('انفتحت «'+themeOf(k).n+'» 7 أيام');return true}
+function use(k){S().cur=k;persist();preview=null;apply53();try{renderMenu()}catch(e){}}
+/* preview bar on top of the real home page */
+function previewBar(k){preview=k;apply53(k);document.getElementById('hp53s')?.remove();const b=el('div','pv53');b.id='pv53';const t=themeOf(k);const owned=k==='gold'||left(k)>0;
+  b.append(el('b',null,'معاينة: '+t.n));const go=el('button','pr46',owned?'استخدمها':(k==='my'?PRICE_MY:PRICE)+' عملة · 7 أيام');go.onclick=()=>{if(owned||buy(k)){use(k);b.remove();open53()}};
+  const back=el('button','gh47','رجوع');back.onclick=()=>{preview=null;apply53();b.remove();open53()};b.append(go,back);document.body.appendChild(b)}
+/* the page */
+function card53(k){const t=themeOf(k);const c=el('div','th53'+(S().cur===k?' on53':''));const sw=el('div','sw53');sw.style.background=(PAT[t.pat]&&PAT[t.pat]!=='none'?PAT[t.pat]+' '+(t.pos||'top left')+'/'+(t.sz||'auto')+' '+(t.rep||'repeat')+',':'')+t.bg;
+  if(t.moon){const m=el('i','mn53');sw.appendChild(m)}const mini=el('div','mi53');const pb=el('span','mp53');pb.style.background=t.play;const t1=el('span','mt53');t1.style.background=t.tile;t1.style.borderColor=t.tb;const t2=t1.cloneNode();mini.append(pb,t1,t2);sw.appendChild(mini);
+  c.appendChild(sw);c.appendChild(el('b',null,t.n));const L=left(k);c.appendChild(el('small',null,k==='gold'?'مجانية دايماً':L?'باقي '+Math.ceil(L/DAY)+' يوم':(k==='my'?'صمّمها بنفسك':TH[k].s)));
+  const row=el('div','bt53');if(S().cur===k)row.appendChild(el('span','cur53','مستخدمة ✓'));
+  else if(k==='gold'||L){const u=el('button','pr46','استخدمها');u.onclick=()=>{use(k);open53()};row.appendChild(u)}
+  else if(k!=='my'){const p=el('button','pr46',PRICE+' عملة');p.onclick=()=>{if(buy(k)){use(k);open53()}};row.appendChild(p)}
+  if(k==='my'){const e=el('button',L?'gh47':'pr46',L?'عدّلها':'صمّمها · '+PRICE_MY);e.onclick=designer;row.appendChild(e)}
+  else if(S().cur!==k){const v=el('button','gh47','عاين');v.onclick=()=>previewBar(k);row.appendChild(v)}
+  c.appendChild(row);return c}
+function open53(){W.sheet('hp53s','شكل الرئيسية',B=>{const top=el('div','bx46');top.append(el('b',null,'رصيدك: '+(save.coins28||0).toLocaleString('en-US')+' عملة'),el('p',null,'كل صفحة تنفتح 7 أيام بالعملات اللي تجمعها من اللعب والهدايا. ما في أي دفع بفلوس. «الليل الذهبي» مجانية دايماً.'));B.appendChild(top);
+  const g=el('div','gr53');['gold','sadu','creek','dunes','samar','my'].forEach(k=>g.appendChild(card53(k)));B.appendChild(g)})}
+/* designer for «تصميمي» */
+function designer(){const m=Object.assign({},S().my);let img=myImg();W.sheet('ds53','صمّم صفحتك',B=>{
+  const pv=el('div','sw53 big53');const mini=el('div','mi53');const pb=el('span','mp53'),t1=el('span','mt53'),t2=el('span','mt53');mini.append(pb,t1,t2);pv.appendChild(mini);B.appendChild(pv);
+  const draw=()=>{const bg=(m.img&&img?'linear-gradient(180deg,#0006,#000c),url('+img+') center/cover no-repeat,':'')+'linear-gradient(180deg,'+m.c1+','+m.c2+')';const p=PAT[m.pat];pv.style.background=(p&&p!=='none'&&!(m.img&&img)?p+(m.pat==='dunes'?' bottom center/100% auto no-repeat':'')+',':'')+bg;pb.style.background=m.acc;[t1,t2].forEach(t=>{t.style.borderColor=m.acc+'66'})};
+  const colorRow=(lab,key)=>{const r=el('div','sr48');r.appendChild(el('b',null,lab));const i=el('input');i.type='color';i.value=m[key];i.setAttribute('aria-label',lab);i.oninput=()=>{m[key]=i.value;draw()};r.appendChild(i);return r};
+  const c=el('div','cr48');c.append(el('h4',null,'الألوان'),colorRow('لون فوق','c1'),colorRow('لون تحت','c2'),colorRow('لون الأزرار والتفاصيل','acc'));B.appendChild(c);
+  const pc=el('div','cr48');pc.appendChild(el('h4',null,'النقشة'));const sg=el('div','sg48');[['none','بدون'],['dots','نقاط'],['sadu','سدو'],['waves','موج'],['dunes','رمال'],['stars','نجوم']].forEach(([k,t])=>{const b=el('button',m.pat===k?'on':'',t);b.onclick=()=>{m.pat=k;sg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw()};sg.appendChild(b)});pc.appendChild(sg);B.appendChild(pc);
+  const ic=el('div','cr48');ic.appendChild(el('h4',null,'صورتك (اختياري)'));ic.appendChild(el('p','nt46','حط صورة من تلفونك خلفية للرئيسية. تنحفظ في تلفونك بس، ونغمّقها شوي عشان الكلام يبين.'));
+  const f=el('input');f.type='file';f.accept='image/*';f.style.display='none';const pick=el('button','ln48','📷 اختار صورة');pick.onclick=()=>f.click();const rm=el('button','ln48','شيل الصورة');rm.onclick=()=>{m.img=0;img='';draw()};
+  f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const W2=720,sc=Math.min(1,W2/im.width);const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    let q=.8,u=cv.toDataURL('image/jpeg',q);while(u.length>200000&&q>.35){q-=.1;u=cv.toDataURL('image/jpeg',q)}img=u;m.img=1;draw()};im.src=rd.result};rd.readAsDataURL(file)};ic.append(f,pick,rm);B.appendChild(ic);
+  const owned=left('my')>0;const save53=el('button','pr46 full53',owned?'احفظ تصميمي':'احفظ وافتحها 7 أيام · '+PRICE_MY+' عملة');
+  save53.onclick=()=>{if(!owned&&!buy('my'))return;Object.assign(S().my,m);try{if(m.img&&img)localStorage.setItem('hp53img',img);else localStorage.removeItem('hp53img')}catch(e){toast('الصورة كبيرة وايد، جرّب صورة ثانية');return}
+    use('my');document.getElementById('ds53')?.remove();open53();toast('تم! صفحتك جاهزة')};B.appendChild(save53);draw()})}
+window.__53={open:open53,apply:apply53};
+/* entry points: a button on the home row and in settings (الشكل) */
+function btn53(){const R=document.getElementById('hr46');if(!R||document.getElementById('hb53'))return;const b=el('button','hi46');b.id='hb53';b.append(el('span',null,'🎨'),el('small',null,'شكل الرئيسية'));b.onclick=open53;R.appendChild(b);R.classList.add('three53')}
+setInterval(btn53,1500);try{const _rm53=renderMenu;renderMenu=function(){const r=_rm53.apply(this,arguments);try{btn53();if(!preview)apply53()}catch(e){}return r}}catch(e){}
+const st=el('style');st.textContent=`
+#hr46.three53{grid-template-columns:1fr 1fr 1fr}#hr46.three53 .hi46{flex-direction:column;gap:2px}#hr46.three53 .hi46 small{font-size:11.5px}
+html.h35.hp53 #scrMenu{background:var(--hpPat) var(--hpPos)/var(--hpSz) var(--hpRep),var(--hpBg)!important;background-attachment:scroll}
+html.hp53 #home35 .md5z,html.hp53 #home35 .q5z,html.hp53 #hr46 .hi46,html.hp53 #home35 #fb41{background:var(--hpTile)!important;border-color:var(--hpTb)!important}
+html.hp53 #home35 .hero5z{border-color:var(--hpAcc)!important}
+html.hp53 #home35 .hero5z .play5z{background:var(--hpPlay)!important;color:var(--hpPtx)!important}
+html.hp53 #home35 .bar5z i{background:var(--hpAcc)!important}html.hp53 #home35 .av5z{border-color:var(--hpAcc)!important}html.hp53 #home35 .pill5z{border-color:var(--hpAcc)!important}
+html.hp53 #home35 #fb41 b{color:var(--hpAcc)!important}
+.gr53{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.th53{background:#1f1f23;border:1.5px solid #ffffff14;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:3px}.th53.on53{border-color:#ffd34d}
+.th53 b{font-size:14.5px;margin-top:4px}.th53 small{color:#aaa;font-size:12px}
+.sw53{position:relative;height:150px;border-radius:12px;overflow:hidden;background-size:cover}.big53{height:240px;margin-bottom:12px;border:1px solid #ffffff22}
+.mn53{position:absolute;top:8px;right:10px;width:30px;height:30px;background:${MOON} center/contain no-repeat}
+.mi53{position:absolute;inset:auto 10px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.mp53{grid-column:span 2;height:22px;border-radius:11px;border:2px solid #000}.mt53{height:26px;border-radius:8px;border:1px solid #fff3;background:#0004}
+.bt53{display:flex;gap:6px;margin-top:6px}.bt53 button{flex:1;padding:8px 6px;font-size:13px;border-radius:10px}.cur53{flex:1;text-align:center;color:#ffd34d;font-weight:800;font-size:13px;padding:8px 0}
+.pv53{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9995;background:#141416ee;border:1.5px solid #ffd34d;border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:8px;color:#fff;direction:rtl;font-family:inherit;box-shadow:0 10px 30px #000a}.pv53 b{flex:1;font-size:14px}.pv53 button{padding:9px 12px;font-size:13px}
+.sr48 input[type=color]{width:46px;height:34px;border:0;background:none;padding:0}
+.full53{width:100%;padding:14px;font-size:16px;margin:4px 0 20px}`;document.head.appendChild(st);
+if(/[?&]test=1/.test(location.search))window.__k53={S,buy,use,left};
+}
