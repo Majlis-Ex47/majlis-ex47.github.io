@@ -7,7 +7,7 @@ function look48(){const h=document.documentElement;h.classList.toggle('ns48',sav
 look48();
 let AC=null;function tone48(n){if(!n)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const f=[0,660,880,523][n]||660;const o=AC.createOscillator(),g=AC.createGain();o.type=n===3?'triangle':'sine';o.frequency.value=f;
   g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.25*(save.vol||.8),AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.35);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.4)}catch(e){}}
-let was=false;setInterval(()=>{try{const now=!!document.querySelector('#scrGame:not(.hide) #hand .ok');if(now&&!was){if(save.vib48&&navigator.vibrate)navigator.vibrate(45);if(save.sound!==false)tone48(save.tone48|0)}was=now}catch(e){}},250);
+let was=false;const _rh48=renderHand;renderHand=function(okList){const r=_rh48.apply(this,arguments);try{const now=!!okList;if(now&&!was){if(save.vib48&&navigator.vibrate)navigator.vibrate(45);if(save.sound!==false)tone48(save.tone48|0)}was=now}catch(e){}return r};
 const _sh48=sortHand;sortHand=function(h,g){if(save.sort48==='trump'&&g&&g.mode==='hokm'&&g.trump!==undefined){const T=g.trump;return h.slice().sort((a,b)=>((a.s===T?-1:a.s)-(b.s===T?-1:b.s))||str(b,g)-str(a,g))}return _sh48(h,g)};
 /* --- page --- */
 function sw48(label,desc,get,set){const r=el('div','sr48');const t=el('div');t.appendChild(el('b',null,label));if(desc)t.appendChild(el('small',null,desc));const b=el('button','tg48'+(get()?' on':''));b.setAttribute('role','switch');b.setAttribute('aria-checked',get()?'true':'false');b.setAttribute('aria-label',label);b.appendChild(el('i'));

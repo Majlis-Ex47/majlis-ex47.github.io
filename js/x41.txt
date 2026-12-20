@@ -23,7 +23,7 @@ function open41(){let P=document.getElementById('fs41');if(P)P.remove();P=docume
 window.open41=open41;
 function btn41(){const H=document.getElementById('home35');if(!H||document.getElementById('fb41'))return;const b=document.createElement('button');b.id='fb41';b.innerHTML='<span>📮</span><span><b>عندك اقتراح أو شكوى؟</b><small>اكتبها لنا، توصل للفريق على طول</small></span><i>‹</i>';
   const c=document.getElementById('cb37');if(c)H.insertBefore(b,c);else H.appendChild(b)}
-setInterval(btn41,1000);document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#fb41'))open41()},true);
+setInterval(btn41,2500);try{const _rm41=renderMenu;renderMenu=function(){const r=_rm41.apply(this,arguments);try{btn41()}catch(e){}return r}}catch(e){}document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#fb41'))open41()},true);
 const st=document.createElement('style');st.textContent=`
 #fb41{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);max-width:480px;margin:12px auto 0;background:linear-gradient(90deg,#ffd34d1c,#ffffff0d)!important;color:#fff!important;border:1.5px solid #ffd34d55!important;border-radius:16px;padding:10px 14px;font-family:inherit;cursor:pointer;text-align:right;direction:rtl}
 #fb41>span:first-child{font-size:24px}#fb41>span:nth-child(2){flex:1;display:flex;flex-direction:column}#fb41 b{font-size:14px;color:#ffd34d}#fb41 small{font-size:11.5px;color:#ccc}#fb41 i{font-style:normal;font-size:22px;color:#ffd34d}

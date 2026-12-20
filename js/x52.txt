@@ -1,0 +1,36 @@
+/* ---------- v56: النعومة — الورقة تطير من مكانها في يدك للطاولة بحركة نابضية، الحركات كلها على البطاقة نفسها بدون ظلال متحركة (أخف على التلفون)، كل زر ينضغط تحت إصبعك، الورقة ترتفع أول ما تلمسها، الصوت يصحى من أول لمسة، وصور الورق تتحمّل مسبقاً (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+/* spring easing sampled into CSS linear() (falls back to a soft overshoot curve) */
+const SPR52=(()=>{try{if(!CSS.supports('animation-timing-function','linear(0, 1)'))return'cubic-bezier(.2,.9,.25,1.06)';
+  const k=260,d=24,dt=1/240;let x=0,v=0;const s=[];for(let i=0;i<=120;i++){s.push(x);for(let j=0;j<2;j++){const a=k*(1-x)-d*v;v+=a*dt;x+=v*dt}}
+  return'linear('+s.filter((_,i)=>i%3===0).map(n=>+n.toFixed(4)).concat([1]).join(',')+')'}catch(e){return'cubic-bezier(.2,.9,.25,1.06)'}})();
+/* where your finger was: the card flies from there */
+let tap52=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#hand .card');if(!c)return;const r=c.getBoundingClientRect();tap52={x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,t:performance.now()};
+  if(c.classList.contains('ok'))c.classList.add('lift52')},{passive:true,capture:true});
+document.addEventListener('pointerup',()=>document.querySelectorAll('#hand .lift52').forEach(c=>c.classList.remove('lift52')),{passive:true,capture:true});
+document.addEventListener('pointercancel',()=>document.querySelectorAll('#hand .lift52').forEach(c=>c.classList.remove('lift52')),{passive:true,capture:true});
+const _ma52=midAdd;midAdd=function(p,c,center){const r=_ma52.apply(this,arguments);
+  try{if(center||!G)return r;const cards=[...$('mid').querySelectorAll('.pc')];const e=cards[cards.length-1];if(!e)return r;
+    const an=e.getAnimations();const heavy=an.some(a=>{try{return a.effect.getKeyframes().some(k=>k.boxShadow)}catch(x){return false}});if(!heavy)return r;/* keep special throws (slam) as they are */
+    an.forEach(a=>a.cancel());const fin=e.style.transform;const sp=Math.max(save.speed,.35);let from;
+    if(p===0&&tap52&&performance.now()-tap52.t<1500){const m=$('mid').getBoundingClientRect(),er=e.getBoundingClientRect();const cx=m.left+m.width/2,cy=m.top+m.height/2;const sc=tap52.w/(er.width||tap52.w);
+      from=`translate(${tap52.x-cx}px,${tap52.y-cy}px) rotate(0deg) scale(${Math.min(1.6,Math.max(.8,sc))})`;tap52=null}
+    else{const f=FROM[p];from=`translate(${f[0]}px,${f[1]}px) rotate(${rnd(-40,40)}deg) scale(1.15)`}
+    e.animate([{transform:from,opacity:.85},{transform:fin}],{duration:Math.round(330*sp),easing:SPR52})}catch(err){}return r};
+/* trick collect: the same path, smoother curve, no paint */
+const _mc52=midCollect;midCollect=function(w){try{const f=FROM[w];const sp=Math.max(save.speed,.35);SFX.slide(.28);
+  [...$('mid').children].forEach((e,i)=>{try{e.getAnimations().forEach(a=>a.cancel());e.animate([{transform:e.style.transform,opacity:1},{transform:`translate(${f[0]*.6}px,${f[1]*.6}px) rotate(${rnd(-90,90)}deg) scale(.55)`,opacity:0}],{duration:300*sp,delay:i*28,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'})}catch(err){}});return}catch(e){return _mc52.apply(this,arguments)}};
+/* sound wakes up on the first touch, so the first card already makes its sound */
+document.addEventListener('pointerdown',function wake(){try{ac()}catch(e){}document.removeEventListener('pointerdown',wake,true)},true);
+/* warm the card pictures while the player is on the home screen */
+const warm=()=>{const R=['ace','king','queen','jack','10','9','8','7'],S=['spades','hearts','clubs','diamonds'];R.forEach(r=>S.forEach(s=>{const i=new Image();i.decoding='async';i.src='img/c/'+r+'_of_'+s+'.webp';i.decode&&i.decode().catch(()=>{})}))};
+(window.requestIdleCallback||(f=>setTimeout(f,1200)))(warm);
+const st=document.createElement('style');st.textContent=`
+button,[role=button],.card,.ib5z{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{transition:scale .09s ease-out}button:active:not(:disabled){scale:.965}
+#mid{contain:layout}#mid .pc{will-change:transform}
+#hand .card{transition:translate .12s cubic-bezier(.2,.9,.3,1.2)}#hand .card.lift52{translate:0 -16px}
+#hand .card,#mid .pc{backface-visibility:hidden}`;document.head.appendChild(st);
+if(/[?&]test=1/.test(location.search))window.__k52={spr:SPR52};
+}
