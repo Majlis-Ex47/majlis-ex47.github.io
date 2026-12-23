@@ -1,0 +1,104 @@
+/* ---------- v58: ترتيب الرئيسية — 4 تصاميم تغيّر شكل الرئيسية وترتيبها كله (الطاولة، الكروت، لوحة اللاعب، الإبهام). بالعملات، كل تصميم 7 أيام، و«الكلاسيكي» الحالي مجاني دايماً. تمشي مع أي ألوان من «شكل الرئيسية» (beta) ---------- */
+if(/[?&]beta=1/.test(location.search)){
+const W=window.__46;const el=W.el;const PRICE=600,DAY=864e5;
+const LO={
+ classic:{n:'الكلاسيكي',s:'الترتيب الحالي · مجاني',free:1},
+ table:{n:'الطاولة',s:'طاولة مجلس دائرية في النص، والأنواع حواليها'},
+ cards:{n:'الكروت',s:'الأنواع كروت كبيرة تسحبها بإصبعك'},
+ dash:{n:'لوحة اللاعب',s:'بروفايلك وأرقامك فوق، والأنواع ملوّنة'},
+ thumb:{n:'الإبهام',s:'زر «العب» كبير تحت إبهامك على طول'}};
+const S=()=>{save.lo54=save.lo54||{cur:'classic',own:{}};return save.lo54};
+const left=k=>Math.max(0,(S().own[k]||0)-Date.now());
+let pv=null;
+function apply54(k){k=k||S().cur;const r=document.documentElement;Object.keys(LO).forEach(x=>r.classList.remove('lo54-'+x));r.classList.toggle('lo54',k!=='classic');if(k!=='classic')r.classList.add('lo54-'+k);stats();try{thumbBtn()}catch(e){}}
+function check(){const s=S();if(s.cur!=='classic'&&!left(s.cur)){const n=LO[s.cur].n;s.cur='classic';persist();try{toast('خلصت مدة تصميم «'+n+'» ورجع الترتيب الكلاسيكي')}catch(e){}}if(!pv)apply54()}
+/* the player's numbers for «لوحة اللاعب» */
+function stats(){const T=document.querySelector('#home35 .top5z');if(!T)return;let s=T.querySelector('.st54');if(!document.documentElement.classList.contains('lo54-dash')){if(s)s.remove();return}
+  if(!s){s=el('div','st54');T.appendChild(s)}const st=save.st||{};const rows=[['الأدوار',st.deals|0],['قيمات كاملة',st.games|0],['فزت فيها',st.gw|0]];s.innerHTML='';rows.forEach(([a,b])=>{const d=el('div');d.append(el('b',null,Number(b).toLocaleString('en-US')),el('small',null,a));s.appendChild(d)})}
+check();setInterval(check,60000);
+try{const _rm=renderMenu;renderMenu=function(){const r=_rm.apply(this,arguments);try{apply54(pv||undefined)}catch(e){}return r}}catch(e){}
+function buy(k){if((save.coins28||0)<PRICE){toast('رصيدك ما يكفي · ادخل كل يوم واستلم 100 عملة');return false}save.coins28-=PRICE;const s=S();s.own[k]=Math.max(Date.now(),s.own[k]||0)+7*DAY;s.cur=k;persist();try{renderMenu()}catch(e){}toast('انفتح تصميم «'+LO[k].n+'» 7 أيام');return true}
+function use(k){S().cur=k;persist();pv=null;apply54();try{renderMenu()}catch(e){}}
+function bar(k){pv=k;apply54(k);document.getElementById('hp53s')?.remove();window.scrollTo(0,0);const b=el('div','pv53');const owned=k==='classic'||left(k)>0;b.append(el('b',null,'معاينة: '+LO[k].n));
+  const go=el('button','pr46',owned?'استخدمه':PRICE+' عملة · 7 أيام');go.onclick=()=>{if(owned||buy(k)){use(k);b.remove();window.__53&&__53.open()}};const bk=el('button','gh47','رجوع');bk.onclick=()=>{pv=null;apply54();b.remove();window.__53&&__53.open()};b.append(go,bk);document.body.appendChild(b)}
+/* little wireframes for the picker */
+const WF={
+ classic:"<rect x='8' y='6' width='64' height='8' rx='3'/><rect x='8' y='18' width='64' height='34' rx='6' class='a'/><rect x='8' y='56' width='31' height='12' rx='3'/><rect x='41' y='56' width='31' height='12' rx='3'/><rect x='8' y='71' width='31' height='12' rx='3'/><rect x='41' y='71' width='31' height='12' rx='3'/><rect x='8' y='87' width='14' height='12' rx='3'/><rect x='25' y='87' width='14' height='12' rx='3'/><rect x='42' y='87' width='14' height='12' rx='3'/><rect x='58' y='87' width='14' height='12' rx='3'/>",
+ table:"<rect x='8' y='6' width='64' height='8' rx='3'/><circle cx='40' cy='40' r='22' class='a'/><rect x='28' y='52' width='24' height='6' rx='3' class='b'/><circle cx='15' cy='74' r='6'/><circle cx='31' cy='74' r='6'/><circle cx='49' cy='74' r='6'/><circle cx='65' cy='74' r='6'/><rect x='8' y='86' width='64' height='12' rx='3'/>",
+ cards:"<rect x='8' y='6' width='64' height='8' rx='3'/><rect x='8' y='18' width='64' height='18' rx='5' class='a'/><rect x='8' y='40' width='22' height='32' rx='3' class='w'/><rect x='33' y='40' width='22' height='32' rx='3' class='w'/><rect x='58' y='40' width='22' height='32' rx='3' class='w'/><rect x='8' y='76' width='64' height='7' rx='2'/><rect x='8' y='86' width='64' height='7' rx='2'/>",
+ dash:"<rect x='8' y='5' width='64' height='36' rx='6'/><circle cx='40' cy='16' r='7' class='a'/><rect x='14' y='29' width='14' height='8' rx='2' class='w'/><rect x='33' y='29' width='14' height='8' rx='2' class='w'/><rect x='52' y='29' width='14' height='8' rx='2' class='w'/><rect x='8' y='45' width='64' height='10' rx='4' class='b'/><rect x='8' y='59' width='31' height='18' rx='4' class='g'/><rect x='41' y='59' width='31' height='18' rx='4' class='u'/><rect x='8' y='80' width='31' height='18' rx='4' class='o'/><rect x='41' y='80' width='31' height='18' rx='4' class='p'/>",
+ thumb:"<rect x='8' y='6' width='40' height='7' rx='3'/><rect x='8' y='17' width='64' height='40' rx='6' class='a'/><rect x='8' y='61' width='20' height='8' rx='4'/><rect x='30' y='61' width='20' height='8' rx='4'/><rect x='52' y='61' width='20' height='8' rx='4'/><circle cx='40' cy='86' r='12' class='b'/>"};
+function section(B){const h=el('h4','hh46','الترتيب والتصميم');B.appendChild(h);B.appendChild(el('p','nt46','كل تصميم يغيّر ترتيب الرئيسية وشكلها كله، ويمشي مع أي ألوان تختارها تحت.'));const g=el('div','gr53');
+  Object.keys(LO).forEach(k=>{const c=el('div','th53'+(S().cur===k?' on53':''));const f=el('div','wf54');f.innerHTML="<svg viewBox='0 0 80 104' aria-hidden='true'>"+WF[k]+"</svg>";c.appendChild(f);c.appendChild(el('b',null,LO[k].n));const L=left(k);
+    c.appendChild(el('small',null,k==='classic'?'مجاني دايماً':L?'باقي '+Math.ceil(L/DAY)+' يوم':LO[k].s));const row=el('div','bt53');
+    if(S().cur===k)row.appendChild(el('span','cur53','مستخدم ✓'));else if(k==='classic'||L){const u=el('button','pr46','استخدمه');u.onclick=()=>{use(k);window.__53.open()};row.appendChild(u)}else{const p=el('button','pr46',PRICE+' عملة');p.onclick=()=>{if(buy(k)){use(k);window.__53.open()}};row.appendChild(p)}
+    if(S().cur!==k){const v=el('button','gh47','عاين');v.onclick=()=>bar(k);row.appendChild(v)}c.appendChild(row);g.appendChild(c)});B.appendChild(g);B.appendChild(el('h4','hh46','الألوان'))}
+/* «الإبهام»: the big round play button lives outside the page so it floats above everything */
+function thumbBtn(){let b=document.getElementById('pt54');if(!b){b=el('button',null,'العب');b.id='pt54';b.setAttribute('aria-label','العب الحين');b.onclick=()=>{const p=document.getElementById('pl35');if(p)p.click()};document.body.appendChild(b)}
+  const m=document.getElementById('scrMenu');const vis=!!m&&!m.classList.contains('hide')&&getComputedStyle(m).display!=='none';b.classList.toggle('on54',vis&&document.documentElement.classList.contains('lo54-thumb'))}
+try{const _sh=show;show=function(){const r=_sh.apply(this,arguments);try{thumbBtn()}catch(e){}return r}}catch(e){}
+setInterval(thumbBtn,700);
+window.__54={section,apply:apply54};
+if(/[?&]test=1/.test(location.search))window.__k54={S,buy,use,apply54};
+const A='var(--hpAcc,#ffc61a)',TL='var(--hpTile,#262628)',TB='var(--hpTb,#000)';
+const st=el('style');st.textContent=`
+.wf54{height:150px;border-radius:12px;background:#0e0e10;display:grid;place-items:center;border:1px solid #ffffff14}.wf54 svg{height:136px}.wf54 rect,.wf54 circle{fill:#ffffff26}.wf54 .a{fill:#ffc61a55}.wf54 .b{fill:#ffc61a}.wf54 .w{fill:#f6f1e6cc}.wf54 .g{fill:#2f8f5e}.wf54 .u{fill:#2f62a8}.wf54 .o{fill:#b07a1c}.wf54 .p{fill:#7b47a3}
+html.lo54 #home35{display:flex;flex-direction:column}
+html.lo54 #home35>*{flex:0 0 auto}
+
+/* ===== الطاولة ===== */
+html.lo54-table #home35 .hero5z{order:2;width:300px;height:300px;margin:8px auto 0;border-radius:50%;border:7px solid ${A}!important;box-shadow:0 0 0 10px #0006,0 20px 44px #000b}
+html.lo54-table #home35 .hero5z .bg5z{opacity:.7}html.lo54-table #home35 .hero5z .sh5z{background:radial-gradient(circle,#0000 35%,#000a 100%)}
+html.lo54-table #home35 .hero5z .tag5z{left:50%;transform:translateX(-50%);top:30px;white-space:nowrap}
+html.lo54-table #home35 .hero5z .cards5z{top:66px}html.lo54-table #home35 .hero5z .sub5z{bottom:96px;font-size:11.5px;padding:0 50px}
+html.lo54-table #home35 .hero5z .play5z{left:65px;right:65px;bottom:30px;height:54px;font-size:20px}
+html.lo54-table #home35 .top5z{order:1}html.lo54-table #home35 .sec5z{order:3;justify-content:center;margin-top:14px}html.lo54-table #home35 .sec5z small{display:none}
+html.lo54-table #home35 .modes5z{order:4;grid-template-columns:repeat(4,1fr);gap:4px}
+html.lo54-table #home35 .md5z{flex-direction:column;justify-content:flex-start;height:auto;padding:4px 0;gap:6px;background:none!important;border:0!important;text-align:center}
+html.lo54-table #home35 .md5z .ic5z{width:62px;height:62px;border-radius:50%;font-size:26px;box-shadow:0 0 0 3px ${A},0 8px 18px #0008}
+html.lo54-table #home35 .md5z small{display:none}html.lo54-table #home35 .md5z b{font-size:12px;white-space:normal;line-height:1.3}
+html.lo54-table #home35 .quick5z{order:5}html.lo54-table #home35 #hr46{order:6;margin-top:14px}html.lo54-table #home35 .onl35{order:7}html.lo54-table #home35 #fb41{order:8}html.lo54-table #home35 #cb37{order:9}
+
+/* ===== الكروت ===== */
+html.lo54-cards #home35 .hero5z{height:156px}
+html.lo54-cards #home35 .hero5z .cards5z{left:auto;right:2px;transform:scale(.62);transform-origin:right top;top:44px}
+html.lo54-cards #home35 .hero5z .sub5z{display:none}
+html.lo54-cards #home35 .hero5z .tag5z{left:16px;right:auto;top:14px}
+html.lo54-cards #home35 .hero5z .play5z{right:auto;left:16px;width:50%;bottom:30px;height:62px;font-size:21px}
+html.lo54-cards #home35 .sec5z small{font-size:0}html.lo54-cards #home35 .sec5z small::after{content:'اسحب ←';font-size:12px}
+html.lo54-cards #home35 .modes5z{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:6px 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+html.lo54-cards #home35 .modes5z::-webkit-scrollbar{display:none}
+html.lo54-cards #home35 .md5z{flex:0 0 138px;height:200px;scroll-snap-align:start;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px;border-radius:14px;background:#f6f1e6!important;color:#1a1a1a;border:2px solid #000!important;box-shadow:0 10px 20px #0007;position:relative}
+html.lo54-cards #home35 .md5z::after{content:'';position:absolute;inset:6px;border:1.5px solid #00000018;border-radius:10px;pointer-events:none}
+html.lo54-cards #home35 .md5z .ic5z{width:52px;height:52px;font-size:28px;border-radius:12px}
+html.lo54-cards #home35 .md5z b{font-size:16.5px;white-space:normal;color:#1a1a1a}html.lo54-cards #home35 .md5z small{color:#555;white-space:normal;max-width:none;font-size:12px;margin-top:4px}
+html.lo54-cards #home35 .quick5z{grid-template-columns:1fr;gap:8px}
+html.lo54-cards #home35 .q5z{flex-direction:row;justify-content:flex-start;height:54px;padding:0 16px;gap:12px;font-size:14.5px;border-radius:14px}
+html.lo54-cards #home35 .q5z::after{content:'‹';margin-inline-start:auto;font-size:22px;color:${A}}
+
+/* ===== لوحة اللاعب ===== */
+html.lo54-dash #home35 .top5z{flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 16px 0;padding:18px 14px 14px;border-radius:24px;background:${TL}!important;border:1.5px solid ${TB}}
+html.lo54-dash #home35 .av5z{width:88px;height:88px;margin:0 calc(50% - 44px)}
+html.lo54-dash #home35 .who5z{flex:0 0 100%;text-align:center}html.lo54-dash #home35 .who5z b{justify-content:center;font-size:20px}html.lo54-dash #home35 .nn5z{text-align:center}
+html.lo54-dash #home35 .st54{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html.lo54-dash #home35 .st54 div{background:#0004;border-radius:14px;padding:8px 4px;text-align:center}html.lo54-dash #home35 .st54 b{display:block;font-size:20px;color:${A}}html.lo54-dash #home35 .st54 small{font-size:11.5px;color:#ccc}
+html.lo54-dash #home35 .hero5z{height:116px;margin-top:10px}html.lo54-dash #home35 .hero5z .cards5z,html.lo54-dash #home35 .hero5z .sub5z{display:none}
+html.lo54-dash #home35 .hero5z .play5z{bottom:14px;height:56px}
+html.lo54-dash #home35 .md5z{height:92px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;border:0!important}
+html.lo54-dash #home35 .md5z:nth-child(1){background:linear-gradient(135deg,#2f8f5e,#1b5638)!important}html.lo54-dash #home35 .md5z:nth-child(2){background:linear-gradient(135deg,#2f62a8,#1b3a66)!important}
+html.lo54-dash #home35 .md5z:nth-child(3){background:linear-gradient(135deg,#b07a1c,#6b470c)!important}html.lo54-dash #home35 .md5z:nth-child(4){background:linear-gradient(135deg,#7b47a3,#4a2766)!important}
+html.lo54-dash #home35 .md5z .ic5z{background:#ffffff26!important;width:34px;height:34px}html.lo54-dash #home35 .md5z small{color:#ffffffcc}
+html.lo54-dash #home35 #hr46{order:5;margin-top:12px}html.lo54-dash #home35 .quick5z{order:4}html.lo54-dash #home35 .onl35{order:6}html.lo54-dash #home35 #fb41{order:7}html.lo54-dash #home35 #cb37{order:8}
+
+/* ===== الإبهام ===== */
+html.lo54-thumb #home35{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
+html.lo54-thumb #home35 .av5z{width:40px;height:40px}html.lo54-thumb #home35 .bar5z,html.lo54-thumb #home35 .nn5z{display:none}
+html.lo54-thumb #home35 .hero5z{height:300px}html.lo54-thumb #home35 .hero5z .cards5z{top:70px;transform:translateX(-50%) scale(1.25)}html.lo54-thumb #home35 .hero5z .sub5z{bottom:22px}
+html.lo54-thumb #home35 .hero5z .play5z{display:none}
+#pt54{display:none}html.lo54-thumb #pt54.on54{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;z-index:80;background:var(--hpPlay,linear-gradient(#ffd34d,#ffb300));color:var(--hpPtx,#2a1800);border:4px solid #000;font-family:inherit;font-size:23px;font-weight:900;box-shadow:0 0 0 8px #0007,0 14px 30px #000c}html.lo54-thumb #pt54.on54:active{transform:translateX(-50%) scale(.95)}
+html.lo54-thumb #home35 .sec5z{display:none}
+html.lo54-thumb #home35 .modes5z{display:flex;overflow-x:auto;gap:8px;padding:12px 16px 0;scrollbar-width:none}html.lo54-thumb #home35 .modes5z::-webkit-scrollbar{display:none}
+html.lo54-thumb #home35 .md5z{flex:0 0 auto;height:46px;border-radius:23px;padding:0 14px 0 8px;gap:8px}html.lo54-thumb #home35 .md5z .ic5z{width:30px;height:30px;border-radius:50%;font-size:15px}html.lo54-thumb #home35 .md5z small{display:none}
+html.lo54-thumb #home35 .q5z{border-radius:50%;height:auto;aspect-ratio:1}
+`;document.head.appendChild(st);
+}

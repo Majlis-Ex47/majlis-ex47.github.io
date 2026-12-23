@@ -1,5 +1,5 @@
-/* ---------- v57: شكل الرئيسية — 4 صفحات رئيسية جديدة (سدو، الخور، الرمال، سمر الشتاء) وصفحة «تصميمي» يرسمها اللاعب بنفسه (ألوان ونقشة وصورته). كلها بالعملات، كل وحدة 7 أيام مثل الجلسات، والأساسية «الليل الذهبي» مجانية دايماً (beta) ---------- */
-if(/[?&]beta=1/.test(location.search)){
+/* ---------- v57: شكل الرئيسية — 4 صفحات رئيسية جديدة (سدو، الخور، الرمال، سمر الشتاء) وصفحة «تصميمي» يرسمها اللاعب بنفسه (ألوان ونقشة وصورته). كلها بالعملات، كل وحدة 7 أيام مثل الجلسات، والأساسية «الليل الذهبي» مجانية دايماً ---------- */
+{
 const W=window.__46;const el=W.el;
 const PRICE=500,PRICE_MY=900,DAY=864e5;
 const svg=s=>'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
@@ -46,7 +46,7 @@ function card53(k){const t=themeOf(k);const c=el('div','th53'+(S().cur===k?' on5
   if(k==='my'){const e=el('button',L?'gh47':'pr46',L?'عدّلها':'صمّمها · '+PRICE_MY);e.onclick=designer;row.appendChild(e)}
   else if(S().cur!==k){const v=el('button','gh47','عاين');v.onclick=()=>previewBar(k);row.appendChild(v)}
   c.appendChild(row);return c}
-function open53(){W.sheet('hp53s','شكل الرئيسية',B=>{const top=el('div','bx46');top.append(el('b',null,'رصيدك: '+(save.coins28||0).toLocaleString('en-US')+' عملة'),el('p',null,'كل صفحة تنفتح 7 أيام بالعملات اللي تجمعها من اللعب والهدايا. ما في أي دفع بفلوس. «الليل الذهبي» مجانية دايماً.'));B.appendChild(top);
+function open53(){W.sheet('hp53s','شكل الرئيسية',B=>{const top=el('div','bx46');top.append(el('b',null,'رصيدك: '+(save.coins28||0).toLocaleString('en-US')+' عملة'),el('p',null,'كل صفحة تنفتح 7 أيام بالعملات اللي تجمعها من اللعب والهدايا. ما في أي دفع بفلوس. «الليل الذهبي» مجانية دايماً.'));B.appendChild(top);if(window.__54)__54.section(B);
   const g=el('div','gr53');['gold','sadu','creek','dunes','samar','my'].forEach(k=>g.appendChild(card53(k)));B.appendChild(g)})}
 /* designer for «تصميمي» */
 function designer(){const m=Object.assign({},S().my);let img=myImg();W.sheet('ds53','صمّم صفحتك',B=>{
